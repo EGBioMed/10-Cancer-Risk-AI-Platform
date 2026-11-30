@@ -215,6 +215,24 @@ INSTITUTION_REPORT_RECIPIENTS={"shuangho":{"label":"雙和醫院","email":"hmc@s
 
 **同意書那句「使用我提供的姓名與 Email 辨識受試者及寄送結果報告」對這個入口不成立**，要 IRB 補件。
 
+### 身分證字號（2026-11-30，雙和要求）
+
+雙和要在個人資料裡多問一題身分證字號，用來跟院內病歷核對。這是**機構層級的開關**，不是全站功能：在那家機構的那一筆加上 `"collectNationalId": true`，只有從這個入口進來的人會被問。雙和的完整值（單行，不可換行）：
+
+```
+INSTITUTION_REPORT_RECIPIENTS={"shuangho":{"label":"雙和醫院","email":"hmc@s.tmu.edu.tw","codes":["021x29d312fc5yj9vkajrht90gpc3mkc"],"grants":[63],"collectNationalId":true}}
+```
+
+幾件要記住的事：
+
+- **跟 `staffDiagnosis` 互不相干。** 兩個旗標可以各開、同開、都不開。雙和沒有收案人員頁，所以身分證這一題是**受檢者自己填**，排在姓名後面、出生年前面。
+- **只接受 `true` 或整個不寫。** 寫成 `"yes"`、`"true"`（字串）都會讓**那一筆機構被整個丟掉**——症狀是該入口的受檢者又被問 Email。跟格式寫壞是同一種死法，見上面那段。
+- **欄位是寬鬆驗證，故意的。** 只檢查長度 5–20 與字元集（英數字加連字號），不驗身分證檢查碼。因為同一批要收的馬紹爾、印度籍病人根本沒有國民身分證，驗檢查碼會剛好把他們擋掉。題目標題已經寫明「外籍請填居留證或護照號碼」。伺服器會轉成大寫後才存。
+- **值只走 `contact_row`。** 跟姓名、Email 放在一起，不進 `rows`、`answer_code_rows` 或任何特徵向量。其他入口若送了這個鍵，伺服器回 422，不是默默丟掉。
+- **改完一樣要驗。** Render Logs 先看有沒有 `INSTITUTION_REPORT_RECIPIENTS` 開頭的錯；再從該入口進一次，同瀏覽器打 `/api/session/delivery`，應該看到 `"collect_national_id":true`。沒有這個欄位就是旗標沒吃到。
+
+⚠ **這會讓 `contact_row` 多一個屬性，所以 Power Automate 的兩張 Flow trigger schema 要先重貼再合併**，順序跟 v19.17 那次一樣：先貼 schema（新 schema 同時收 v19.18 和 v19.17，所以貼了之後舊站台照常送得出去），再讓站台上線。反過來做會有一段每一筆都被擋的空窗。
+
 ---
 
 ## 聯合品牌（夥伴 logo）

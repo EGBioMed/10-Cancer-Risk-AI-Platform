@@ -287,14 +287,14 @@ The existing `/api/submit` payload remains temporarily supported during migratio
 - `rule_input_columns`
 - `rule_input_row`
 - `excel_row`
-- `contact_row`（僅含 `record_id`、`full_name`、Email 與報告寄送欄位；與醫療／研究資料分開儲存）
+- `contact_row`（僅含 `record_id`、`full_name`、Email 與報告寄送欄位；與醫療／研究資料分開儲存。另有三個只在特定入口出現的直接識別欄位：`medical_record_number`、`hospital`（研究收案入口，v19.17）與 `national_id`（身分證／居留證／護照號碼，2026-11-30，僅機構設定 `collectNationalId` 的入口）。三者都由伺服器依入口決定可否出現，其他入口送來一律 422）
 - `data_quality`
 
 These are adapter fields, not the future browser contract. During the transition:
 
 - Power Automate model HTTP uses `ai_api_feature_row`.
 - Research Excel uses `excel_row` and must not contain Email.
-- Restricted contact storage uses `contact_row`; `full_name` and Email must never appear in the research row or model input.
+- Restricted contact storage uses `contact_row`; `full_name`, Email and the entrance-gated direct identifiers (`medical_record_number`, `hospital`, `national_id`) must never appear in the research row or model input.
 - `optimized_feature_row` is retained for compatibility and audit comparison only.
 - `answer_code_rows` is the language-neutral source for the future backend mapping
   service. It contains all 77 canonical question IDs in frozen order, including

@@ -11,7 +11,7 @@ const SUBMISSION_VERSIONS = Object.freeze({
   // v19.16 (2026-11-19): "other chronic disease" and "other cancer type" ask
   // which disease it is, and the other cancer gets the care / last-episode
   // follow-up. v19.15: the chronic follow-up table and the research-staff page.
-  questionnaire_version: "questionnaire/2026-11-23-v19.17-phase1",
+  questionnaire_version: "questionnaire/2026-11-30-v19.18-phase1",
   consent_version: "consent/2026-08-26",
   answer_code_schema_version: "question-answer-codes/1.0.0",
   feature_schema_version: "model-features/1.0.0",
@@ -1091,6 +1091,12 @@ const otherCancerQuestions = [
 let researchIntakeEntrance = false;
 const isResearchIntakeEntrance = () => researchIntakeEntrance;
 
+// An entrance whose institution carries "collectNationalId": true (2026-11-30,
+// 雙和). Independent of researchIntakeEntrance: either, both or neither.
+let collectNationalIdEntrance = false;
+const isNationalIdEntrance = () => collectNationalIdEntrance;
+const NATIONAL_ID_MAX_LENGTH = 20;
+
 // The research staff's page at a research-intake entrance (v19.17,
 // 2026-11-23): the participant's name, medical record number and hospital, so
 // the diagnosis can be filled in later from the medical record. All three are
@@ -1140,11 +1146,26 @@ const questions = [
     minSelected: 3
   },
   { id: "full_name", module: "basic", type: "name", required: true, excludeFromCanonicalContract: true, title: "請填寫受試者姓名", note: "姓名僅用於診所辨識受試者與製作報告，會與 Email 一起存放於限制權限的聯絡資料表，並與醫療資料分開，不會作為模型特徵或研究資料。", field: "contact.full_name", placeholder: "請輸入姓名", appliesIf: () => !researchIntakeEntrance },
+  // Only where the institution asked for it, and the server refuses it from
+  // anywhere else (lib/report-recipients.js, nationalIdProblems). Deliberately
+  // not 身分證字號 alone: the entrance that wants this also sees patients who
+  // hold no 國民身分證, which is why 馬紹爾群島 and 印度 joined the country
+  // question in the same change.
+  {
+    id: "national_id", module: "basic", type: "shorttext", required: true, excludeFromCanonicalContract: true,
+    maxLength: NATIONAL_ID_MAX_LENGTH,
+    title: "身分證字號（外籍請填居留證或護照號碼）",
+    titleEn: "National ID number (non-nationals: resident certificate or passport number)",
+    note: "本欄由院方與病歷核對使用，會與姓名、Email 一起存放於限制權限的聯絡資料，與醫療及研究資料分開，不會作為模型特徵或研究資料。",
+    noteEn: "Used by the hospital to match this questionnaire to your medical record. It is kept with your name and email in the restricted contact data, apart from the medical and research data, and is never used as a model feature or in research.",
+    placeholder: "例如 A123456789", placeholderEn: "For example A123456789",
+    field: "contact.national_id", appliesIf: isNationalIdEntrance
+  },
   { id: "birth_year", module: "basic", type: "number", required: true, title: "您的出生年（西元）", note: "請輸入 4 位數西元年，例如 1980。", field: "demographics.birth_year", placeholder: "輸入您的答案" },
   { id: "height_cm", module: "basic", type: "number", required: true, title: "身高（公分）", note: "請輸入目前身高。", field: "demographics.height_cm", placeholder: "例如 165" },
   { id: "weight_kg", module: "basic", type: "number", required: true, title: "體重（公斤）", note: "請輸入目前體重。", field: "demographics.weight_kg", placeholder: "例如 60" },
   { id: "sex", module: "basic", type: "single", required: true, title: "您的性別？", note: "系統會依您的選擇顯示適用題目。", field: "demographics.sex", options: ["男性", "女性"] },
-  { id: "country", module: "basic", type: "single", renderAs: "dropdown", required: true, title: "您目前居住的國家／地區？", titleEn: "Which country/region do you currently live in?", note: "請選擇最符合您目前居住地的選項。", noteEn: "Select the option that best matches where you currently live.", field: "demographics.country", options: ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南"] },
+  { id: "country", module: "basic", type: "single", renderAs: "dropdown", required: true, title: "您目前居住的國家／地區？", titleEn: "Which country/region do you currently live in?", note: "請選擇最符合您目前居住地的選項。", noteEn: "Select the option that best matches where you currently live.", field: "demographics.country", options: ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南", "馬紹爾群島", "印度"] },
   { id: "race", module: "basic", type: "single", required: true, excludeFromCanonicalContract: true, title: "您認為自己屬於哪一個人種？", note: "請選擇最符合您的選項；若不希望提供，可選擇不回答。", field: "demographics.race", options: ["亞洲裔", "白人", "黑人或非洲裔", "其他族群", "選擇不回答"] },
   { id: "weight_change", module: "basic", type: "single", required: true, title: "近半年內，您的體重是否明顯「下降」？（超過體重5%）", note: "若不確定，請選不確定。", field: "demographics.weight_change_over_5_percent", options: ["是", "否", "不確定"] },
   { id: "exercise_time", module: "basic", type: "single", required: true, title: "每週運動時間", note: "請選擇最接近您一般狀況的選項。", field: "lifestyle.weekly_exercise_time", options: ["幾乎不運動", "30-60 分鐘", "1-2 小時", "多於 2 小時"] },
@@ -1420,7 +1441,7 @@ const i18n = {
       "亞洲裔": "Asian", "白人": "White", "黑人或非洲裔": "Black or of African descent", "其他族群": "Another racial group", "選擇不回答": "Prefer not to answer",
       // 本對照表以中文原字串為鍵、全表共用，故泛用詞一旦在別題也拿來當選項就會互相蓋台。
       // 下列國別字串目前全檔僅國別題使用（人種題用的是「其他族群」），新增選項前請先 grep。
-      "臺灣": "Taiwan", "香港": "Hong Kong", "中國": "China", "美國": "United States", "日本": "Japan", "加拿大": "Canada", "馬來西亞": "Malaysia", "越南": "Vietnam",
+      "臺灣": "Taiwan", "香港": "Hong Kong", "中國": "China", "美國": "United States", "日本": "Japan", "加拿大": "Canada", "馬來西亞": "Malaysia", "越南": "Vietnam", "馬紹爾群島": "Marshall Islands", "印度": "India",
       "幾乎不運動": "Almost no exercise", "30-60 分鐘": "30-60 minutes", "1-2 小時": "1-2 hours", "多於 2 小時": "More than 2 hours",
       "12 歲以前（含 12 歲）": "Age 12 or younger", "13 歲以後（含 13 歲）": "Age 13 or older",
       "尚未停經（仍有月經）": "Not menopausal (still menstruating)", "已停經（55 歲或以前停經）": "Menopause at age 55 or earlier", "已停經（55 歲或以後停經）": "Menopause after age 55", "已切除子宮或卵巢": "Uterus or ovaries removed",
@@ -1638,7 +1659,20 @@ async function loadForcedReportRecipient() {
     const payload = await response.json();
     if (!payload || payload.forced !== true || !payload.email || !payload.label) return;
     forcedReportRecipient = { email: payload.email, label: payload.label };
+    // currentIndex is a position into getActiveQuestions(), and both flags
+    // below change which questions that returns. Nothing guarantees the
+    // respondent is still on the first screen when this lands, so hold the
+    // question by id across the change rather than by its index.
+    const idBefore = getCurrentQuestion()?.id;
     researchIntakeEntrance = payload.research_intake === true;
+    collectNationalIdEntrance = payload.collect_national_id === true;
+    if (idBefore && getCurrentQuestion()?.id !== idBefore) {
+      const moved = getActiveQuestions().findIndex((question) => question.id === idBefore);
+      // -1 means the flags removed the very question on screen (full_name at a
+      // research-intake entrance, where the staff page replaces it). Staying
+      // put is right there: the same index is now the question after it.
+      if (moved >= 0) currentIndex = moved;
+    }
   } catch (error) {
     // Unreachable or unparseable: fall back to asking for an address. The
     // server still redirects the report, so nothing is delivered wrongly --
@@ -1934,7 +1968,7 @@ function renderConsentNotice() {
           <dl>
             <div><dt>Who handles the data</dt><dd>EG BioMed Co. Ltd.</dd></div>
             <div><dt>Why we collect it</dt><dd>To organize personalized cancer-related health risk factors, produce your health information report, and support model training and validation.</dd></div>
-            <div><dt>What we collect</dt><dd>Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name and email address for identification and report delivery.</dd></div>
+            <div><dt>What we collect</dt><dd>Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name and email address for identification and report delivery. Some partner institutions also ask for an identity document number (national ID, resident certificate or passport number), used only to match the questionnaire to that institution's medical record and stored exactly as the name and email are.</dd></div>
             <div><dt>How we protect your identity</dt><dd>All questionnaire and health data are de-identified, with a coded record ID used in place of the participant name and email address. The name, email, and code mapping are stored separately in a restricted contact record. The name and email are used only to identify the participant and prepare or deliver the report; they are not used as model features or included in research analysis.</dd></div>
             <div><dt>Where it is stored</dt><dd>Microsoft cloud servers in the United States, which meet GDPR and SOC 2 Type II security standards.</dd></div>
             <div><dt>How long it is kept</dt><dd>Research and contact records are kept separately for 5 years from the date of completion. At the end of this period, the contact record and the mapping between your identity and coded record ID will be deleted. The research record will either be destroyed or retained only in a form that can no longer be linked back to you.</dd></div>
@@ -1973,7 +2007,7 @@ function renderConsentNotice() {
         <dl>
           <div><dt>由誰處理資料</dt><dd>愛立基生醫股份有限公司（EG BioMed Co. Ltd.）。</dd></div>
           <div><dt>為什麼收集</dt><dd>用來整理個人化癌症相關健康風險因子、製作您的健康資訊報告，以及進行模型訓練與驗證。</dd></div>
-          <div><dt>會收集哪些資料</dt><dd>年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與寄送報告所需的姓名及 Email。</dd></div>
+          <div><dt>會收集哪些資料</dt><dd>年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與寄送報告所需的姓名及 Email。部分合作院所另會要求身分證明文件號碼（身分證字號，或居留證、護照號碼），僅用於與該院病歷核對，存放方式與姓名、Email 相同。</dd></div>
           <div><dt>如何保護您的身分</dt><dd>問卷與健康資料皆已去識別化處理，並以代碼編號取代姓名與 Email。姓名、Email 與代碼的對應資料會另外存放在限制權限的聯絡資料表中。姓名與 Email 只用來辨識受試者、製作及寄送結果報告，不會作為模型特徵，也不會納入研究分析。</dd></div>
           <div><dt>資料存放在哪裡</dt><dd>Microsoft 位於美國的雲端伺服器，符合 GDPR 與 SOC 2 Type II 安全標準。</dd></div>
           <div><dt>保存多久</dt><dd>研究資料與聯絡資料會分開保存，自填寫日起保存 5 年。期滿後會刪除聯絡資料及可將代碼連回個人的對應關係；研究資料則會銷毀，或僅以無法再連回您的形式保留。</dd></div>
@@ -3408,7 +3442,9 @@ const AI_API_COUNTRY_CODES = {
   "日本": "TW",
   "加拿大": "CA",
   "馬來西亞": "TW",
-  "越南": "TW"
+  "越南": "TW",
+  "馬紹爾群島": "TW",
+  "印度": "TW"
 };
 
 // ai_api_feature_row 是唯一容許超出所屬 columns 清單的向量：這些欄位不是模型特徵，
@@ -3479,6 +3515,11 @@ function buildContactRow(optimizedFeatureRow, submittedAt) {
     ...(researchIntakeEntrance ? {
       medical_record_number: getAnswerValue(answers, "contact.medical_record_number") || "",
       hospital: getAnswerValue(answers, "contact.hospital") || ""
+    } : {}),
+    // Likewise: present only where the entrance asks for it, and refused by
+    // the server anywhere else (nationalIdProblems).
+    ...(collectNationalIdEntrance ? {
+      national_id: getAnswerValue(answers, "contact.national_id") || ""
     } : {})
   };
 }

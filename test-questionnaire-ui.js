@@ -174,7 +174,7 @@ test("country question is a canonical dropdown with the requested bilingual choi
   // end silently repoints every code after it at a different country, and
   // every answer already stored under the old numbering with it. New
   // options go on the end.
-  assert.deepEqual([...country.options], ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南"]);
+  assert.deepEqual([...country.options], ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南", "馬紹爾群島", "印度"]);
   assert.deepEqual(Array.from(country.options, (option) => i18n.en.options[option]), [
     "Taiwan",
     "Hong Kong",
@@ -183,7 +183,9 @@ test("country question is a canonical dropdown with the requested bilingual choi
     "Japan",
     "Canada",
     "Malaysia",
-    "Vietnam"
+    "Vietnam",
+    "Marshall Islands",
+    "India"
   ]);
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "contracts", "v1", "answer-code-manifest.json"), "utf8"));
   assert(manifest.questions.some((question) => question.question_id === "country"));
@@ -218,7 +220,10 @@ test("country reaches the API body and the server fallback agrees with the clien
   // （報告走國健署基準，並在該行印出 "(Taiwan baseline)" 說明分母）。
   const expected = {
     "臺灣": "TW", "香港": "TW", "中國": "TW", "美國": "US",
-    "日本": "TW", "加拿大": "CA", "馬來西亞": "TW", "越南": "TW"
+    "日本": "TW", "加拿大": "CA", "馬來西亞": "TW", "越南": "TW",
+    // 2026-11-30, 雙和: neither has a population baseline in the backend, so
+    // both take the Taiwan one and the report says so on that line.
+    "馬紹爾群島": "TW", "印度": "TW"
   };
   assert.deepEqual(grab(source), expected);
   // server.js rebuilds this row when the client did not supply one; if it forgot

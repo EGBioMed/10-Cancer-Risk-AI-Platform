@@ -83,9 +83,9 @@ so this placement required no flow change. The cost, accepted knowingly, is that
 object is no longer a pure `model-features/1.0.0` vector; every other field in it
 still is.
 
-The question offers seven options, of which only 美國 and 加拿大 map to their own
-baseline (`US`, `CA`); 臺灣, 香港, 中國, 日本 and 馬來西亞 all send `TW`, as does an
-unanswered question. That is not a shortcut but the limit of the backend's data:
+The question offers ten options, of which only 美國 and 加拿大 map to their own
+baseline (`US`, `CA`); 臺灣, 香港, 中國, 日本, 馬來西亞, 越南, 馬紹爾群島 and 印度
+all send `TW`, as does an unanswered question. That is not a shortcut but the limit of the backend's data:
 `CALIB_TRUE_INCIDENCE_GLOBOCAN` holds population baselines for the United States and
 Canada only. In those `TW` cases the report uses the Taiwan (Health Promotion
 Administration) baseline, and the English report states `(Taiwan baseline)` inline on
