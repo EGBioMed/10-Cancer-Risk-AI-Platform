@@ -199,11 +199,40 @@ SSO hand-off refused: unknown_org (JoiiUp)
 
 ### 報告統一寄送
 
-雙和的報告不寄給受檢者，統一寄到院方信箱由他們列印。這是伺服器端的機構白名單，設在 Render 的環境變數。**2026-11-04 已設定上線，2026-11-25 收件信箱由 `4800@s.tmu.edu.tw` 改為 `hmc@s.tmu.edu.tw`**，值如下（單行，不可換行）：
+雙和的報告不寄給受檢者，統一寄到院方信箱由他們列印。這是伺服器端的機構白名單，設在 Render 的環境變數。**2026-11-04 已設定上線，2026-11-25 收件信箱由 `4800@s.tmu.edu.tw` 改為 `hmc@s.tmu.edu.tw`。**
 
-```
-INSTITUTION_REPORT_RECIPIENTS={"shuangho":{"label":"雙和醫院","email":"hmc@s.tmu.edu.tw","codes":["021x29d312fc5yj9vkajrht90gpc3mkc"],"grants":[63]}}
-```
+⚠️ **本文件不再登載這個變數的完整值，請不要從這裡複製整串貼上去。**
+
+它是一行 JSON，裡面同時放著**所有**機構。2026-11-30 這一節只記了雙和一家，而線上
+實際有兩家——照著貼會把另一家**安靜地刪掉**：`parseReportRecipients` 不會報錯，
+`problems` 是空的，因為少一家的 JSON 本身完全合法。那個入口只是不再特別：受檢者
+重新被問 Email、收案人員頁消失。症狀看起來像問卷壞了，不像設定壞了。
+
+**改法：以線上現值為準，只做你要做的那一個改動。**
+
+1. 在要改的那個 service 的 **Render Shell** 先看現在有什麼（值已經在環境裡，不必
+   經過任何人的剪貼簿）：
+
+   ```bash
+   node scripts/show-report-recipients.js
+   ```
+
+   它印出每一家的代號、名稱、收件信箱與旗標，**不印存取碼**，所以輸出可以直接貼
+   進工單或對話。
+
+2. 到 Environment 複製現值，只加上或改掉你要動的那一個鍵，其他機構一個字都不要動。
+3. 存檔後 Render 會重新部署。跑完再執行一次第 1 步，確認**家數沒有少**、旗標是你
+   要的。
+
+2026-11-30 當時線上是兩家：
+
+| 代號 | 名稱 | 收件信箱 | 旗標 |
+|---|---|---|---|
+| `shuangho` | 雙和醫院 | `hmc@s.tmu.edu.tw` | `collectNationalId` |
+| `egr` | 收案 | `egbiomedai@eg-bio.com` | `staffDiagnosis` |
+
+這張表是那一天的快照，不是權威來源——權威來源永遠是第 1 步的輸出。`egr` 在那天
+之前從未被記在任何文件裡，這正是上面那個陷阱會成立的原因。
 
 ⚠ **2026-10-20 改過格式。** 之前這裡寫的是用 grant_id 當 key 的 `{"63":{...}}`，那個形狀現在不會被解析，啟動時會記一筆錯誤然後整筆丟掉——症狀是受檢者照常被問 Email。改用上面這個：key 是機構代號，底下列這家機構用的代碼。`codes` 和 `grants` 擇一即可（這裡兩個都寫是因為雙和那組 32 字元代碼兩條路都能進，寫滿最省事）。
 
@@ -217,11 +246,16 @@ INSTITUTION_REPORT_RECIPIENTS={"shuangho":{"label":"雙和醫院","email":"hmc@s
 
 ### 身分證字號（2026-11-30，雙和要求）
 
-雙和要在個人資料裡多問一題身分證字號，用來跟院內病歷核對。這是**機構層級的開關**，不是全站功能：在那家機構的那一筆加上 `"collectNationalId": true`，只有從這個入口進來的人會被問。雙和的完整值（單行，不可換行）：
+雙和要在個人資料裡多問一題身分證字號，用來跟院內病歷核對。這是**機構層級的開關**，不是全站功能：只有從這個入口進來的人會被問。
+
+要加的就是一個鍵：
 
 ```
-INSTITUTION_REPORT_RECIPIENTS={"shuangho":{"label":"雙和醫院","email":"hmc@s.tmu.edu.tw","codes":["021x29d312fc5yj9vkajrht90gpc3mkc"],"grants":[63],"collectNationalId":true}}
+"collectNationalId": true
 ```
+
+放進 `shuangho` 那一筆裡（例如接在 `"grants":[63]` 後面），**其他機構一個字都不要
+動**。完整的值請照上一節的做法從線上取得，不要從本文件拼出來。
 
 幾件要記住的事：
 
@@ -238,7 +272,10 @@ INSTITUTION_REPORT_RECIPIENTS={"shuangho":{"label":"雙和醫院","email":"hmc@s
 ## 聯合品牌（夥伴 logo）
 
 有些夥伴把人從自己的落地頁送進來，希望頁面不要看起來完全是別人的公司。這跟報
-告寄送是兩回事，所以是另一份白名單，設在 Render 的環境變數：
+告寄送是兩回事，所以是另一份白名單，設在 Render 的環境變數。
+
+⚠️ **同一個陷阱在這裡也成立**：這也是「所有夥伴擠在同一行」，而下面這一串同樣
+可能已經不是線上現值。改之前先到 Render 看現值，以現值為基礎改，不要照貼。
 
 ```
 INSTITUTION_BRANDING={"numia":{"name":"Numia Health","logo":"brand/numia-health-colour.svg","logoOnDark":"brand/numia-health-white.svg","codes":["EGNUMEDJ","EGNUMEDEMO"],"hostName":"english","footer":{"summary":"Preventive blood testing, physician care and ongoing health guidance, all from home.","website":"https://numiahealth.ca/"}},"hwakang":{"name":"華康生醫","logo":"brand/hwakang-colour.png","logoOnDark":"brand/hwakang-white.png","codes":["EGHK3FV","EGHKDEMO"],"grants":["43","74"],"logoScale":1.3,"footer":{"summary":{"zh":"專注於高科技基因檢測服務，精準守護華人健康。","en":"Specialists in high-tech genetic testing, safeguarding the health of Chinese communities with precision."},"email":"HuaKangDNA@gmail.com","phone":"0909-956-886","qr":"brand/hwakang-qr.png","phoneLabel":{"zh":"諮詢專線","en":"Consultation line"},"emailLabel":{"zh":"信箱","en":"Email"}}},"shuangho":{"name":"雙和健康檢查中心","logo":"brand/shuangho-colour.svg","logoOnDark":"brand/shuangho-white.svg","codes":["021x29d312fc5yj9vkajrht90gpc3mkc"],"grants":[63]}}
