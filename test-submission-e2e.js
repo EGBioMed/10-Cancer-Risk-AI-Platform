@@ -50,7 +50,8 @@ fillEveryQuestion();
 // 國家無關：只要 country 存在，每一筆都會被擋。
 for (const [label, expectedCode] of [
   ["臺灣", "TW"], ["香港", "TW"], ["中國", "TW"], ["美國", "US"],
-  ["日本", "TW"], ["加拿大", "CA"], ["馬來西亞", "TW"]
+  ["日本", "TW"], ["加拿大", "CA"], ["馬來西亞", "TW"],
+  ["馬紹爾群島", "TW"], ["印度", "TW"]
 ]) {
   test(`a completed questionnaire submitted from ${label} passes both contract validators`, () => {
     const submission = submitAs(label);
