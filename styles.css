@@ -922,6 +922,21 @@ html[lang="en"] h1 {
   letter-spacing: 0;
 }
 
+/* The heading takes focus on every new question (app.js, focusQuestionHeading)
+   so that it is read out and Tab carries on from the question instead of from
+   the top of the page. It is a heading, not a control, so it is marked only
+   when the keyboard is what put the focus there -- answering with a mouse
+   leaves nothing behind. */
+.question-title:focus {
+  outline: none;
+}
+
+.question-title:focus-visible {
+  outline: 3px solid rgba(15, 118, 110, 0.34);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 .question-note {
   margin: 0;
   color: var(--muted);
