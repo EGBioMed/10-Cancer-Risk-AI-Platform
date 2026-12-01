@@ -6,6 +6,15 @@ const { execFileSync } = require("child_process");
 
 const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
 
+// The one place the price is written. Read out of the generator's source so
+// this file cannot quietly disagree with it.
+const REPORT_PRICE = (() => {
+  const source = read(path.join("scripts", "build-email-templates.js"));
+  const match = source.match(/const REPORT_PRICE = "([^"]+)";/);
+  assert(match, "REPORT_PRICE is no longer declared in build-email-templates.js");
+  return match[1];
+})();
+
 const PAID = { zh: read("power-automate-email-zh.html"), en: read("power-automate-email-en.html") };
 const FREE = { zh: read("power-automate-email-free-zh.html"), en: read("power-automate-email-free-en.html") };
 
@@ -339,8 +348,20 @@ for (const lang of ["zh", "en"]) {
     }
 
     // The price is the offer. A call to action that has lost it is selling
-    // nothing, and a wrong one is worse -- the store charges US$10.
-    assert.equal(cta.includes("US$10"), true, "the price is missing from the call to action");
+    // nothing, and a wrong one is worse -- what the reader is actually
+    // charged is whatever WooCommerce has on the product, and they find out
+    // at checkout.
+    //
+    // Read from the generator rather than written out here, because the point
+    // this can still check is that the two languages quote the SAME number.
+    // Nothing in this repo can reach the store, so "is it the number the
+    // store charges" is not a question a test can answer -- that one is
+    // pinned by the comment on REPORT_PRICE and by re-pasting both templates
+    // at the same time as the product changes.
+    assert.equal(cta.includes(REPORT_PRICE), true, "the price is missing from the call to action");
+    assert.equal(/US\$\d+/.test(cta), true, "the price is not a US dollar amount");
+    const quoted = new Set(cta.match(/US\$\d+/g));
+    assert.equal(quoted.size, 1, `the call to action quotes more than one price: ${[...quoted].join(", ")}`);
   });
 
   // The page count appears three times: the contents entry, the badge, and

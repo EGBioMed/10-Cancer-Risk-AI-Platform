@@ -14,6 +14,25 @@ const root = path.resolve(__dirname, "..");
 // something else.
 const REPORT_PRODUCT_ID = 1062;
 
+// What the email says the report costs.
+//
+// **This is a label, not a price.** The amount actually charged is whatever
+// WooCommerce has on product REPORT_PRODUCT_ID -- changing this line alone
+// makes the email quote a number the store will not honour, which is worse
+// than quoting none: the reader finds out at checkout.
+//
+// So: change the product in WooCommerce and this line together, and re-paste
+// both templates into flow B. It is one line because it used to be typed out
+// once per language per mention -- six places, which is five chances to leave
+// one behind -- the same way the page count once said 50~70
+// in the contents box and 超過 60 twice below it.
+//
+// Outstanding tickets are the part that is easy to miss: a report_ticket link
+// is good for 30 days, so everyone who was sent a free email in the last
+// month holds a link that quotes the old price and will be charged the new
+// one. See FREEMIUM_SPEC.md on the ticket's lifetime.
+const REPORT_PRICE = "US$50";
+
 // The page the payment link is made against -- deliberately the product's own
 // page rather than the site root.
 //
@@ -129,10 +148,10 @@ const LANGS = {
     cta: `<div style="border:2px solid #0f766e;border-radius:16px;background:#f9fcfb;padding:26px 24px;margin-bottom:26px;">
           <div style="font-size:20px;font-weight:800;color:#12312d;line-height:1.5;margin-bottom:14px;">想更完整了解自己的癌症風險？</div>
           <div style="margin:0 0 16px;">
-            <span style="display:inline-block;background:#0f766e;color:#ffffff;font-size:19px;font-weight:800;padding:7px 16px;border-radius:999px;">US$10</span>
+            <span style="display:inline-block;background:#0f766e;color:#ffffff;font-size:19px;font-weight:800;padding:7px 16px;border-radius:999px;">${REPORT_PRICE}</span>
             <span style="display:inline-block;margin-left:10px;font-size:15px;font-weight:700;color:#0f766e;line-height:2.1;">50~70 頁的完整報告</span>
           </div>
-          <p style="margin:0 0 20px;font-size:15px;line-height:1.9;color:#40514f;">只需 <strong style="color:#12312d;">US$10</strong>，即可取得一份 <strong style="color:#12312d;">50~70 頁</strong>的完整個人化 AI 癌症風險評估報告。報告結合 AI 模型與醫學文獻實證規則，依據您的健康史、生活型態與症狀等資訊，分析整體與各癌別風險，找出值得優先關注的癌症、重要風險因子與症狀警訊，並提供後續追蹤與健康管理方向，同時附有可供醫療專業人員快速參考的重點摘要與科學文獻依據。只需 US$10，換來一份更完整的健康風險全貌，以及更清楚的下一步。</p>
+          <p style="margin:0 0 20px;font-size:15px;line-height:1.9;color:#40514f;">只需 <strong style="color:#12312d;">${REPORT_PRICE}</strong>，即可取得一份 <strong style="color:#12312d;">50~70 頁</strong>的完整個人化 AI 癌症風險評估報告。報告結合 AI 模型與醫學文獻實證規則，依據您的健康史、生活型態與症狀等資訊，分析整體與各癌別風險，找出值得優先關注的癌症、重要風險因子與症狀警訊，並提供後續追蹤與健康管理方向，同時附有可供醫療專業人員快速參考的重點摘要與科學文獻依據。只需 ${REPORT_PRICE}，換來一份更完整的健康風險全貌，以及更清楚的下一步。</p>
           <a href="${REPORT_PRODUCT_URL}?add-to-cart=${REPORT_PRODUCT_ID}&amp;egbio_ticket=@{triggerBody()?['report_ticket']}" style="display:inline-block;padding:15px 32px;background:#0f766e;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;border-radius:999px;">立即取得完整報告</a>
           <p style="margin:16px 0 0;font-size:12px;line-height:1.7;color:#6b7976;">此連結僅對應您本次的評估結果，請勿轉寄他人。連結有效期限為 30 天。</p>
           ${reportNumberBlock({
@@ -160,10 +179,10 @@ const LANGS = {
     cta: `<div style="border:2px solid #0f766e;border-radius:16px;background:#f9fcfb;padding:26px 24px;margin-bottom:26px;">
           <div style="font-size:20px;font-weight:800;color:#12312d;line-height:1.45;margin-bottom:14px;">Want a deeper understanding of your personal cancer risk?</div>
           <div style="margin:0 0 16px;">
-            <span style="display:inline-block;background:#0f766e;color:#ffffff;font-size:19px;font-weight:800;padding:7px 16px;border-radius:999px;">US$10</span>
+            <span style="display:inline-block;background:#0f766e;color:#ffffff;font-size:19px;font-weight:800;padding:7px 16px;border-radius:999px;">${REPORT_PRICE}</span>
             <span style="display:inline-block;margin-left:10px;font-size:15px;font-weight:700;color:#0f766e;line-height:2.1;">50&ndash;70 pages</span>
           </div>
-          <p style="margin:0 0 20px;font-size:15px;line-height:1.9;color:#40514f;">For just <strong style="color:#12312d;">US$10</strong>, you can access a comprehensive Personalized AI Cancer Risk Assessment Report of <strong style="color:#12312d;">50&ndash;70 pages</strong>. By combining AI-based risk modeling with evidence from medical literature, the report evaluates your overall and cancer-specific risks based on your health history, lifestyle, and symptoms. It highlights the cancers that may deserve greater attention, identifies key personal risk factors and symptom alerts, and provides clear guidance for follow-up and health management. A concise summary for healthcare professionals and supporting scientific references are also included. For just US$10, gain a more complete picture of your health risks&mdash;and greater clarity on what to consider next.</p>
+          <p style="margin:0 0 20px;font-size:15px;line-height:1.9;color:#40514f;">For just <strong style="color:#12312d;">${REPORT_PRICE}</strong>, you can access a comprehensive Personalized AI Cancer Risk Assessment Report of <strong style="color:#12312d;">50&ndash;70 pages</strong>. By combining AI-based risk modeling with evidence from medical literature, the report evaluates your overall and cancer-specific risks based on your health history, lifestyle, and symptoms. It highlights the cancers that may deserve greater attention, identifies key personal risk factors and symptom alerts, and provides clear guidance for follow-up and health management. A concise summary for healthcare professionals and supporting scientific references are also included. For just ${REPORT_PRICE}, gain a more complete picture of your health risks&mdash;and greater clarity on what to consider next.</p>
           <a href="${REPORT_PRODUCT_URL}?add-to-cart=${REPORT_PRODUCT_ID}&amp;egbio_ticket=@{triggerBody()?['report_ticket']}" style="display:inline-block;padding:15px 32px;background:#0f766e;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;border-radius:999px;">Access your full report</a>
           <p style="margin:16px 0 0;font-size:12px;line-height:1.7;color:#6b7976;">This link corresponds only to your own assessment. Please do not forward it. It expires after 30 days.</p>
           ${reportNumberBlock({
