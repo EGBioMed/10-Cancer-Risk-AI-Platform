@@ -2315,6 +2315,13 @@ function setupConsentGate(question) {
   // which is exactly when it is too late to be a hint.
   const updateReadingMeter = () => {
     if (!scrollPanel) return;
+    // A panel that is not laid out yet reports 0 for both heights, which reads
+    // as "there is nothing left to scroll". Until it can be measured, saying
+    // nothing is the only honest answer. This is reachable: at a forced-
+    // recipient entrance applyForcedConsentCopy re-renders this question when
+    // the delivery flags arrive, and the meter was then showing 100% at the
+    // top of a notice nobody had read.
+    if (!scrollPanel.clientHeight) return;
     const scrollable = scrollPanel.scrollHeight - scrollPanel.clientHeight;
     const atEnd = scrollable <= END_SLACK || distanceToEnd() <= END_SLACK;
     const ratio = scrollable <= END_SLACK ? 1 : Math.min(1, Math.max(0, scrollPanel.scrollTop / scrollable));
@@ -2367,7 +2374,10 @@ function setupConsentGate(question) {
     // Runs on every scroll now, not only until the gate opens: the veil and
     // the pill describe where the reader is, and someone who scrolls back up
     // to check a sentence does have content below them again.
-    if (!consentNoticeReachedEnd && distanceToEnd() <= END_SLACK) {
+    // Same measurement, same reason to distrust it -- and here the stakes are
+    // higher: an unmeasurable panel would open the gate on its own, which is
+    // the one thing this gate exists to prevent.
+    if (!consentNoticeReachedEnd && scrollPanel.clientHeight > 0 && distanceToEnd() <= END_SLACK) {
       consentNoticeReachedEnd = true;
       updateConsentControls();
       return;

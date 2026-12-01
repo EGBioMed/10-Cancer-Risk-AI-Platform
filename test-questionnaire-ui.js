@@ -476,4 +476,8 @@ test("the gate still needs the end of the notice, not just the button", () => {
   assert.match(gate[0], /if \(!consentNoticeReachedEnd\) return;/);
   // 內容短到不需要捲的時候要算已讀，否則閘門會卡在一個永遠到不了的終點。
   assert.match(gate[0], /scrollable <= END_SLACK/);
+  // 但「量不到」不等於「不用捲」。還沒排版的框兩個高度都回 0，看起來就像已經讀完
+  // ——強制收件者入口會在寄送旗標回來時重繪這一題，實際撞到過。
+  assert.match(gate[0], /if \(!scrollPanel\.clientHeight\) return;/);
+  assert.match(gate[0], /scrollPanel\.clientHeight > 0 && distanceToEnd\(\) <= END_SLACK/);
 });
