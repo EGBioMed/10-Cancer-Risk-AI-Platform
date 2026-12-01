@@ -254,9 +254,9 @@
   "counts": {
     "answer_code_rows": 129,
     "optimized_feature_columns": 71,
-    "symptom_feature_columns": 84,
+    "symptom_feature_columns": 91,
     "vnext_feature_columns": 33,
     "research_feature_columns": 1,
-    "rule_input_columns": 30
+    "rule_input_columns": 36
   }
 }
