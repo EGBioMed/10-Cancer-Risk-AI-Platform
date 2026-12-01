@@ -1,10 +1,10 @@
 # 問卷逐題審核文字與邏輯規格
 
-問卷版本：`questionnaire/2026-11-30-v19.18-phase1`  
+問卷版本：`questionnaire/2026-12-01-v19.19-phase1`  
 答案代碼版本：`question-answer-codes/1.0.0`  
 知情同意版本：`consent/2026-08-26`  
-審核範圍：受試者實際會被詢問的 133 個題目定義（含知情同意、姓名與人種題）。
-其中 125 題納入正式資料契約（answer_code_rows）；其餘 8 題分別為知情同意紀錄、聯絡用途（姓名、Email）與刻意排除於契約外的人種題，皆不進入模型特徵或規則引擎運算。各題「資料處理方式」欄已個別註明。
+審核範圍：受試者實際會被詢問的 139 個題目定義（含知情同意、姓名與人種題）。
+其中 131 題納入正式資料契約（answer_code_rows）；其餘 8 題分別為知情同意紀錄、聯絡用途（姓名、Email）與刻意排除於契約外的人種題，皆不進入模型特徵或規則引擎運算。各題「資料處理方式」欄已個別註明。
 
 ## 共通規則
 
@@ -709,6 +709,9 @@
 | `symptom_tenesmus` | 頻繁想排便但感覺排不乾淨（裡急後重） | Frequent urge to have a bowel movement with incomplete emptying |
 | `symptom_abnormal_fobt` | 糞便潛血檢查曾發現異常 | Previous abnormal fecal occult blood test |
 | `symptoms_bowel_abdominal.option_08` | 便秘（排便困難或排便次數減少） | Constipation (difficulty passing stool or fewer bowel movements) |
+| `symptoms_bowel_abdominal.option_09` | 經常腹瀉（稀便或水便，持續或反覆） | Frequent diarrhea with loose or watery stools, persistent or recurrent |
+| `symptoms_bowel_abdominal.option_10` | 排便次數明顯增加 | A clear increase in how often you have a bowel movement |
+| `symptoms_bowel_abdominal.option_11` | 突然很想排便、難以忍住（排便急迫感） | A sudden urgent need to have a bowel movement that is hard to hold |
 | `none` | 以上皆無 | None of the above |
 | `unknown` | 不確定 | Not sure |
 
@@ -1284,6 +1287,7 @@
 | `symptom_oral_white_red_patch` | 口腔白斑或紅斑 | A white or red patch in the mouth |
 | `symptom_sore_throat` | 持續或反覆喉嚨痛（非一般感冒） | Persistent or recurrent sore throat not explained by a common cold |
 | `symptom_otalgia` | 持續或反覆耳痛，且耳部檢查沒有明確原因 | Persistent or recurrent ear pain without a clear ear-related cause |
+| `symptom_aspiration_on_liquids` | 喝水或喝湯時容易嗆到 | Choking or coughing when drinking water or soup |
 | `none` | 以上皆無 | None of the above |
 | `unknown` | 不確定 | Not sure |
 
@@ -1445,6 +1449,12 @@
 | `symptom_head_neck_mass` | 頭部、臉部或頸部出現新的腫塊 | A new mass in the head, face, or neck |
 | `symptom_nasal_mass` | 鼻腔內或鼻部出現腫塊 | A mass in or around the nose |
 | `symptom_nasal_discharge` | 持續、反覆或單側鼻塞／鼻漏 | Persistent, recurrent, or one-sided nasal blockage or discharge |
+| `symptom_epistaxis` | 不明原因流鼻血 | Unexplained nosebleeds |
+| `symptom_blood_streaked_nasal_discharge` | 鼻涕或痰中帶血絲 | Blood-streaked nasal discharge or phlegm |
+| `symptom_unilateral_aural_fullness_or_hearing_loss` | 單側耳朵悶塞感或聽力變差 | A blocked feeling or reduced hearing in one ear |
+| `symptom_tinnitus` | 耳鳴 | Ringing in the ears |
+| `symptom_diplopia` | 看東西出現雙影（複視） | Double vision |
+| `symptom_unilateral_facial_numbness` | 單側臉部麻木 | Numbness on one side of the face |
 | `none` | 以上皆無 | None of the above |
 | `unknown` | 不確定 | Not sure |
 
@@ -1814,7 +1824,106 @@
 
 ---
 
-## 55. 最近 6 個月內，您的乳房是否曾有疼痛或脹痛？
+## 55. 最近 6 個月內，您是否經常腹瀉（稀便或水便，持續或反覆）？
+
+- **段落**：近期症狀
+- **question_id**：`diarrhea`
+- **資料欄位**：`rule_inputs.symptom_diarrhea`
+- **中文題目**：最近 6 個月內，您是否經常腹瀉（稀便或水便，持續或反覆）？
+- **English**：During the past 6 months, have you often had diarrhea with loose or watery stools, persistent or recurrent?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 56. 最近 6 個月內，您的排便次數是否明顯增加？
+
+- **段落**：近期症狀
+- **question_id**：`stool_frequency_increased`
+- **資料欄位**：`rule_inputs.symptom_stool_frequency_increased`
+- **中文題目**：最近 6 個月內，您的排便次數是否明顯增加？
+- **English**：During the past 6 months, has the number of bowel movements you have clearly increased?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 57. 最近 6 個月內，您是否曾突然很想排便、難以忍住？
+
+- **段落**：近期症狀
+- **question_id**：`bowel_urgency`
+- **資料欄位**：`rule_inputs.symptom_bowel_urgency`
+- **中文題目**：最近 6 個月內，您是否曾突然很想排便、難以忍住？
+- **English**：During the past 6 months, have you had a sudden urgent need to have a bowel movement that was hard to hold?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 58. 最近 6 個月內，您的乳房是否曾有疼痛或脹痛？
 
 - **段落**：近期症狀
 - **question_id**：`mastalgia`
@@ -1847,7 +1956,7 @@
 
 ---
 
-## 56. 初經（第一次月經）來潮年齡
+## 59. 初經（第一次月經）來潮年齡
 
 - **段落**：女性相關資訊
 - **question_id**：`menarche_age`
@@ -1879,7 +1988,7 @@
 
 ---
 
-## 57. 目前停經（更年期）狀態
+## 60. 目前停經（更年期）狀態
 
 - **段落**：女性相關資訊
 - **question_id**：`menopause_status`
@@ -1913,7 +2022,7 @@
 
 ---
 
-## 58. 第一胎懷孕年齡
+## 61. 第一胎懷孕年齡
 
 - **段落**：女性相關資訊
 - **question_id**：`first_pregnancy_age`
@@ -1948,7 +2057,7 @@
 
 ---
 
-## 59. 產後是否曾哺餵母乳？若有，哺乳時間多長？
+## 62. 產後是否曾哺餵母乳？若有，哺乳時間多長？
 
 - **段落**：女性相關資訊
 - **question_id**：`breastfeeding`
@@ -1982,7 +2091,7 @@
 
 ---
 
-## 60. 是否曾做過子宮頸抹片檢查？結果如何？
+## 63. 是否曾做過子宮頸抹片檢查？結果如何？
 
 - **段落**：女性相關資訊
 - **question_id**：`pap_smear`
@@ -2015,7 +2124,7 @@
 
 ---
 
-## 61. 您最近一次子宮頸抹片檢查是在什麼時候？
+## 64. 您最近一次子宮頸抹片檢查是在什麼時候？
 
 - **段落**：女性相關資訊
 - **question_id**：`pap_smear_timing`
@@ -2049,7 +2158,7 @@
 
 ---
 
-## 62. 過去是否曾使用賀爾蒙藥物？
+## 65. 過去是否曾使用賀爾蒙藥物？
 
 - **段落**：女性相關資訊
 - **question_id**：`hormone_medication`
@@ -2082,7 +2191,7 @@
 
 ---
 
-## 63. 醫師是否曾診斷您有子宮肌瘤、卵巢囊腫、子宮內膜異位或其他婦科良性疾病？
+## 66. 醫師是否曾診斷您有子宮肌瘤、卵巢囊腫、子宮內膜異位或其他婦科良性疾病？
 
 - **段落**：女性相關資訊
 - **question_id**：`benign_gynae_disease`
@@ -2115,7 +2224,7 @@
 
 ---
 
-## 64. 是否有抽菸習慣（現在或過去）？
+## 67. 是否有抽菸習慣（現在或過去）？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`smoking_ever`
@@ -2147,7 +2256,7 @@
 
 ---
 
-## 65. 若有抽菸習慣，是否已戒菸？
+## 68. 若有抽菸習慣，是否已戒菸？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`smoking_quit`
@@ -2179,7 +2288,7 @@
 
 ---
 
-## 66. 是否長期處在二手菸的生活或工作環境？
+## 69. 是否長期處在二手菸的生活或工作環境？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`secondhand_smoke`
@@ -2211,7 +2320,7 @@
 
 ---
 
-## 67. 是否有嚼檳榔習慣（現在或過去）？
+## 70. 是否有嚼檳榔習慣（現在或過去）？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`betel_nut`
@@ -2243,7 +2352,7 @@
 
 ---
 
-## 68. 工作或生活環境是否經常接觸油煙？
+## 71. 工作或生活環境是否經常接觸油煙？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`cooking_fume`
@@ -2275,7 +2384,7 @@
 
 ---
 
-## 69. 每週平均烹調次數
+## 72. 每週平均烹調次數
 
 - **段落**：菸草與環境暴露
 - **question_id**：`cooking_frequency`
@@ -2309,7 +2418,7 @@
 
 ---
 
-## 70. 工作或生活是否長期暴露在空氣污染環境？
+## 73. 工作或生活是否長期暴露在空氣污染環境？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`air_pollution`
@@ -2341,7 +2450,7 @@
 
 ---
 
-## 71. 工作或生活是否常接觸輻射？
+## 74. 工作或生活是否常接觸輻射？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`radiation`
@@ -2373,7 +2482,7 @@
 
 ---
 
-## 72. 過去一個月，每週感到緊張或焦慮的頻率
+## 75. 過去一個月，每週感到緊張或焦慮的頻率
 
 - **段落**：心理健康
 - **question_id**：`stress`
@@ -2407,7 +2516,7 @@
 
 ---
 
-## 73. 過去一個月，每週睡不好或失眠的頻率
+## 76. 過去一個月，每週睡不好或失眠的頻率
 
 - **段落**：心理健康
 - **question_id**：`sleep_problem`
@@ -2441,7 +2550,7 @@
 
 ---
 
-## 74. 過去一個月，每週情緒低落或憂鬱的頻率
+## 77. 過去一個月，每週情緒低落或憂鬱的頻率
 
 - **段落**：心理健康
 - **question_id**：`low_mood`
@@ -2475,7 +2584,7 @@
 
 ---
 
-## 75. 過去一個月，我會反覆回想已經發生的事，想著當時應該怎麼說或怎麼做才對。
+## 78. 過去一個月，我會反覆回想已經發生的事，想著當時應該怎麼說或怎麼做才對。
 
 - **段落**：心理健康
 - **question_id**：`psych_rumination`
@@ -2510,7 +2619,7 @@
 
 ---
 
-## 76. 當我遇到困難或需要幫助時，身邊有人可以依靠。
+## 79. 當我遇到困難或需要幫助時，身邊有人可以依靠。
 
 - **段落**：心理健康
 - **question_id**：`psych_social_support`
@@ -2545,7 +2654,7 @@
 
 ---
 
-## 77. 身邊的人（家人、朋友、同事）曾說過我容易緊張、想太多，或太容易受影響。
+## 80. 身邊的人（家人、朋友、同事）曾說過我容易緊張、想太多，或太容易受影響。
 
 - **段落**：心理健康
 - **question_id**：`psych_neuroticism_informant`
@@ -2580,7 +2689,7 @@
 
 ---
 
-## 78. 以下哪一項最接近您平常的飲食方式？
+## 81. 以下哪一項最接近您平常的飲食方式？
 
 - **段落**：飲食習慣
 - **question_id**：`diet_type`
@@ -2615,7 +2724,7 @@
 
 ---
 
-## 79. 肉類、加工及高溫烹調食物
+## 82. 肉類、加工及高溫烹調食物
 
 - **段落**：飲食習慣
 - **question_id**：`meat_processed_foods`
@@ -2650,7 +2759,7 @@
 
 ---
 
-## 80. 高糖與高脂食物
+## 83. 高糖與高脂食物
 
 - **段落**：飲食習慣
 - **question_id**：`sugar_fat_foods`
@@ -2684,7 +2793,7 @@
 
 ---
 
-## 81. 蔬果、豆類與乳製品
+## 84. 蔬果、豆類與乳製品
 
 - **段落**：飲食習慣
 - **question_id**：`plant_dairy_habits`
@@ -2720,7 +2829,7 @@
 
 ---
 
-## 82. 飲品習慣
+## 85. 飲品習慣
 
 - **段落**：飲食習慣
 - **question_id**：`beverage_habits`
@@ -2754,7 +2863,7 @@
 
 ---
 
-## 83. 您目前是否正在罹患癌症，或過去曾被診斷為癌症？
+## 86. 您目前是否正在罹患癌症，或過去曾被診斷為癌症？
 
 - **段落**：病史與家族史
 - **question_id**：`personal_cancer`
@@ -2787,7 +2896,7 @@
 
 ---
 
-## 84. 目前或過去曾被診斷的癌別為何？
+## 87. 目前或過去曾被診斷的癌別為何？
 
 - **段落**：病史與家族史
 - **question_id**：`personal_cancer_types`
@@ -2818,6 +2927,9 @@
 | `personal_cancer_types.option_10` | 膀胱癌 | Bladder cancer |
 | `personal_cancer_types.option_11` | 腎癌 | Kidney cancer |
 | `personal_cancer_types.option_12` | 其他癌種 | Other cancer type |
+| `personal_cancer_types.option_13` | 鼻咽癌 | Nasopharyngeal cancer |
+| `personal_cancer_types.option_14` | 卵巢癌 | Ovarian cancer |
+| `personal_cancer_types.option_15` | 食道癌 | Esophageal cancer |
 
 **審核結果**
 
@@ -2829,7 +2941,7 @@
 
 ---
 
-## 85. 您勾選的「其他癌種」是什麼癌症？
+## 88. 您勾選的「其他癌種」是什麼癌症？
 
 - **段落**：病史與家族史
 - **question_id**：`personal_cancer_other_name`
@@ -2854,7 +2966,7 @@
 
 ---
 
-## 86. 您勾選的「其他癌種」：是否已就診？
+## 89. 您勾選的「其他癌種」：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`personal_cancer_other_care`
@@ -2887,7 +2999,7 @@
 
 ---
 
-## 87. 您勾選的「其他癌種」：最近一次發病距今多久？
+## 90. 您勾選的「其他癌種」：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`personal_cancer_other_last_episode`
@@ -2922,7 +3034,7 @@
 
 ---
 
-## 88. 是否有以下慢性疾病？
+## 91. 是否有以下慢性疾病？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_conditions`
@@ -2968,7 +3080,7 @@
 
 ---
 
-## 89. 您曾被診斷的肝病種類為何？
+## 92. 您曾被診斷的肝病種類為何？
 
 - **段落**：病史與家族史
 - **question_id**：`liver_disease_etiology`
@@ -3005,7 +3117,7 @@
 
 ---
 
-## 90. 您勾選的「其他慢性疾病」是什麼疾病？
+## 93. 您勾選的「其他慢性疾病」是什麼疾病？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_other_name`
@@ -3030,7 +3142,7 @@
 
 ---
 
-## 91. 高血壓：是否已就診？
+## 94. 高血壓：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_hypertension`
@@ -3063,7 +3175,7 @@
 
 ---
 
-## 92. 高血壓：最近一次發病距今多久？
+## 95. 高血壓：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_hypertension`
@@ -3098,7 +3210,7 @@
 
 ---
 
-## 93. 糖尿病／高血糖：是否已就診？
+## 96. 糖尿病／高血糖：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_diabetes`
@@ -3131,7 +3243,7 @@
 
 ---
 
-## 94. 糖尿病／高血糖：最近一次發病距今多久？
+## 97. 糖尿病／高血糖：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_diabetes`
@@ -3166,7 +3278,7 @@
 
 ---
 
-## 95. 高血脂／高膽固醇：是否已就診？
+## 98. 高血脂／高膽固醇：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_hyperlipidemia`
@@ -3199,7 +3311,7 @@
 
 ---
 
-## 96. 高血脂／高膽固醇：最近一次發病距今多久？
+## 99. 高血脂／高膽固醇：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_hyperlipidemia`
@@ -3234,7 +3346,7 @@
 
 ---
 
-## 97. 肝病（B 型肝炎／C 型肝炎／肝硬化）：是否已就診？
+## 100. 肝病（B 型肝炎／C 型肝炎／肝硬化）：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_liver_disease`
@@ -3267,7 +3379,7 @@
 
 ---
 
-## 98. 肝病（B 型肝炎／C 型肝炎／肝硬化）：最近一次發病距今多久？
+## 101. 肝病（B 型肝炎／C 型肝炎／肝硬化）：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_liver_disease`
@@ -3302,7 +3414,7 @@
 
 ---
 
-## 99. 胃食道逆流：是否已就診？
+## 102. 胃食道逆流：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_gerd`
@@ -3335,7 +3447,7 @@
 
 ---
 
-## 100. 胃食道逆流：最近一次發病距今多久？
+## 103. 胃食道逆流：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_gerd`
@@ -3370,7 +3482,7 @@
 
 ---
 
-## 101. 心臟病／心律不整：是否已就診？
+## 104. 心臟病／心律不整：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_heart_disease`
@@ -3403,7 +3515,7 @@
 
 ---
 
-## 102. 心臟病／心律不整：最近一次發病距今多久？
+## 105. 心臟病／心律不整：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_heart_disease`
@@ -3438,7 +3550,7 @@
 
 ---
 
-## 103. 甲狀腺疾病：是否已就診？
+## 106. 甲狀腺疾病：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_thyroid`
@@ -3471,7 +3583,7 @@
 
 ---
 
-## 104. 甲狀腺疾病：最近一次發病距今多久？
+## 107. 甲狀腺疾病：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_thyroid`
@@ -3506,7 +3618,7 @@
 
 ---
 
-## 105. 氣喘／慢性肺阻塞（COPD）：是否已就診？
+## 108. 氣喘／慢性肺阻塞（COPD）：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_asthma_copd`
@@ -3539,7 +3651,7 @@
 
 ---
 
-## 106. 氣喘／慢性肺阻塞（COPD）：最近一次發病距今多久？
+## 109. 氣喘／慢性肺阻塞（COPD）：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_asthma_copd`
@@ -3574,7 +3686,7 @@
 
 ---
 
-## 107. 痛風／高尿酸：是否已就診？
+## 110. 痛風／高尿酸：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_gout`
@@ -3607,7 +3719,7 @@
 
 ---
 
-## 108. 痛風／高尿酸：最近一次發病距今多久？
+## 111. 痛風／高尿酸：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_gout`
@@ -3642,7 +3754,7 @@
 
 ---
 
-## 109. 關節炎（含類風濕性）：是否已就診？
+## 112. 關節炎（含類風濕性）：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_arthritis`
@@ -3675,7 +3787,7 @@
 
 ---
 
-## 110. 關節炎（含類風濕性）：最近一次發病距今多久？
+## 113. 關節炎（含類風濕性）：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_arthritis`
@@ -3710,7 +3822,7 @@
 
 ---
 
-## 111. 憂鬱症／焦慮症：是否已就診？
+## 114. 憂鬱症／焦慮症：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_mental`
@@ -3743,7 +3855,7 @@
 
 ---
 
-## 112. 憂鬱症／焦慮症：最近一次發病距今多久？
+## 115. 憂鬱症／焦慮症：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_mental`
@@ -3778,7 +3890,7 @@
 
 ---
 
-## 113. 中風病史：是否已就診？
+## 116. 中風病史：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_stroke`
@@ -3811,7 +3923,7 @@
 
 ---
 
-## 114. 中風病史：最近一次發病距今多久？
+## 117. 中風病史：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_stroke`
@@ -3846,7 +3958,7 @@
 
 ---
 
-## 115. 腎臟病／洗腎：是否已就診？
+## 118. 腎臟病／洗腎：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_kidney`
@@ -3879,7 +3991,7 @@
 
 ---
 
-## 116. 腎臟病／洗腎：最近一次發病距今多久？
+## 119. 腎臟病／洗腎：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_kidney`
@@ -3914,7 +4026,7 @@
 
 ---
 
-## 117. 自體免疫疾病（乾燥症、紅斑性狼瘡等）：是否已就診？
+## 120. 自體免疫疾病（乾燥症、紅斑性狼瘡等）：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_autoimmune`
@@ -3947,7 +4059,7 @@
 
 ---
 
-## 118. 自體免疫疾病（乾燥症、紅斑性狼瘡等）：最近一次發病距今多久？
+## 121. 自體免疫疾病（乾燥症、紅斑性狼瘡等）：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_autoimmune`
@@ -3982,7 +4094,7 @@
 
 ---
 
-## 119. 其他慢性疾病：是否已就診？
+## 122. 其他慢性疾病：是否已就診？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_care_other_unclassified`
@@ -4015,7 +4127,7 @@
 
 ---
 
-## 120. 其他慢性疾病：最近一次發病距今多久？
+## 123. 其他慢性疾病：最近一次發病距今多久？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_last_episode_other_unclassified`
@@ -4050,7 +4162,7 @@
 
 ---
 
-## 121. 是否曾有以下經醫療人員確認的病史或事件？
+## 124. 是否曾有以下經醫療人員確認的病史或事件？
 
 - **段落**：病史與家族史
 - **question_id**：`vnext_diagnosed_conditions`
@@ -4087,7 +4199,7 @@
 
 ---
 
-## 122. 醫師是否曾診斷您得過「急性胰臟炎」？
+## 125. 醫師是否曾診斷您得過「急性胰臟炎」？
 
 - **段落**：病史與家族史
 - **question_id**：`acute_pancreatitis`
@@ -4120,7 +4232,7 @@
 
 ---
 
-## 123. 急性胰臟炎總共發作過幾次？
+## 126. 急性胰臟炎總共發作過幾次？
 
 - **段落**：病史與家族史
 - **question_id**：`acute_pancreatitis_episodes`
@@ -4154,7 +4266,7 @@
 
 ---
 
-## 124. 最近一次急性胰臟炎發作，大約是多久以前？
+## 127. 最近一次急性胰臟炎發作，大約是多久以前？
 
 - **段落**：病史與家族史
 - **question_id**：`acute_pancreatitis_last_episode`
@@ -4189,7 +4301,7 @@
 
 ---
 
-## 125. 醫師說急性胰臟炎主要是什麼原因引起的？
+## 128. 醫師說急性胰臟炎主要是什麼原因引起的？
 
 - **段落**：病史與家族史
 - **question_id**：`acute_pancreatitis_cause`
@@ -4226,7 +4338,7 @@
 
 ---
 
-## 126. 醫師是否曾診斷您有睪丸炎或副睪炎？
+## 129. 醫師是否曾診斷您有睪丸炎或副睪炎？
 
 - **段落**：病史與家族史
 - **question_id**：`orchitis_epididymitis`
@@ -4259,7 +4371,41 @@
 
 ---
 
-## 127. 您過去是否做過 PSA（攝護腺特異抗原）檢查？結果是否曾被告知偏高？
+## 130. 醫師是否曾告訴您有鼻息肉？目前處理狀況是？
+
+- **段落**：病史與家族史
+- **question_id**：`nasal_polyp`
+- **資料欄位**：`rule_inputs.nasal_polyp_untreated`
+- **中文題目**：醫師是否曾告訴您有鼻息肉？目前處理狀況是？
+- **English**：Has a clinician ever told you that you have a nasal polyp, and was it treated?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `nasal_polyp.option_01` | 是，但尚未治療 | 是，但尚未治療 |
+| `nasal_polyp.option_02` | 是，已接受治療 | 是，已接受治療 |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 131. 您過去是否做過 PSA（攝護腺特異抗原）檢查？結果是否曾被告知偏高？
 
 - **段落**：病史與家族史
 - **question_id**：`psa_history`
@@ -4293,7 +4439,7 @@
 
 ---
 
-## 128. 家族成員（一等親內）是否有癌症史？
+## 132. 家族成員（一等親內）是否有癌症史？
 
 - **段落**：病史與家族史
 - **question_id**：`family_cancer`
@@ -4326,7 +4472,7 @@
 
 ---
 
-## 129. 承上題，若有家族成員（一等親內）癌症史，請列出是什麼癌症？
+## 133. 承上題，若有家族成員（一等親內）癌症史，請列出是什麼癌症？
 
 - **段落**：病史與家族史
 - **question_id**：`family_self_types`
@@ -4357,6 +4503,9 @@
 | `family_self_types.option_10` | 膀胱癌 | Bladder cancer |
 | `family_self_types.option_11` | 腎癌 | Kidney cancer |
 | `family_self_types.option_12` | 其他癌種 | Other cancer type |
+| `family_self_types.option_13` | 鼻咽癌 | Nasopharyngeal cancer |
+| `family_self_types.option_14` | 卵巢癌 | Ovarian cancer |
+| `family_self_types.option_15` | 食道癌 | Esophageal cancer |
 
 **審核結果**
 
@@ -4368,7 +4517,77 @@
 
 ---
 
-## 130. 請填寫您的 Email
+## 134. 罹患肺癌的一等親是哪一位？
+
+- **段落**：病史與家族史
+- **question_id**：`family_lung_relatives`
+- **資料欄位**：`rule_inputs.family_cancer_history_lung_sibling`
+- **中文題目**：罹患肺癌的一等親是哪一位？
+- **English**：Which first-degree relative had lung cancer?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：複選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：已回答時：勾選選項=1、未勾選選項=0；整題不確定或不適用時保留 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `family_lung_relatives.option_01` | 父親 | Father |
+| `family_lung_relatives.option_02` | 母親 | Mother |
+| `family_lung_relatives.option_03` | 兄弟姊妹 | Sibling |
+| `family_lung_relatives.option_04` | 子女 | Child |
+| `none` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 135. 罹患肝癌的一等親是哪一位？
+
+- **段落**：病史與家族史
+- **question_id**：`family_liver_relatives`
+- **資料欄位**：`rule_inputs.family_cancer_history_liver_mother`
+- **中文題目**：罹患肝癌的一等親是哪一位？
+- **English**：Which first-degree relative had liver cancer?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：複選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：已回答時：勾選選項=1、未勾選選項=0；整題不確定或不適用時保留 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `family_liver_relatives.option_01` | 父親 | Father |
+| `family_liver_relatives.option_02` | 母親 | Mother |
+| `family_liver_relatives.option_03` | 兄弟姊妹 | Sibling |
+| `family_liver_relatives.option_04` | 子女 | Child |
+| `none` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 136. 請填寫您的 Email
 
 - **段落**：聯絡資料
 - **question_id**：`email`
@@ -4393,7 +4612,7 @@
 
 ---
 
-## 131. 【收案人員填寫】受試者姓名
+## 137. 【收案人員填寫】受試者姓名
 
 - **段落**：staff
 - **question_id**：`staff_patient_name`
@@ -4418,7 +4637,7 @@
 
 ---
 
-## 132. 【收案人員填寫】病歷號碼
+## 138. 【收案人員填寫】病歷號碼
 
 - **段落**：staff
 - **question_id**：`staff_medical_record_number`
@@ -4443,7 +4662,7 @@
 
 ---
 
-## 133. 【收案人員填寫】醫院
+## 139. 【收案人員填寫】醫院
 
 - **段落**：staff
 - **question_id**：`staff_hospital`
