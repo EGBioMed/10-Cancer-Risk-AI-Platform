@@ -372,3 +372,80 @@ test("the focused question heading is marked only for keyboard users", () => {
   assert(visible, "關掉了 :focus 卻沒有補 :focus-visible，鍵盤使用者會看不到焦點在哪");
   assert.match(visible[0], /outline: 3px solid/);
 });
+
+// 同意書閱讀框的回饋是「不知道裡面的內容要往下捲到底」。原本的設計沒有任何一個
+// 持續存在的訊號：手機不畫捲軸，而底部那條操作列是不透明、絕對定位的，疊在內容
+// 上面，看起來就是框的下緣——文字在它底下被切掉，讀起來像是「就這樣而已」。
+//
+// 下面幾條釘住的是補上的那幾層訊號。它們彼此獨立，所以少任何一層，其他層還在。
+const consentNoticeSource = source.match(/\nfunction renderConsentNotice\([\s\S]*?\n}\n/);
+
+test("the consent steps stay outside the box they tell you to scroll", () => {
+  assert(consentNoticeSource, "找不到 renderConsentNotice");
+  const markup = consentNoticeSource[0];
+
+  // 兩種語言各一份版面。
+  const guides = [...markup.matchAll(/class="consent-step-guide"/g)].map((m) => m.index);
+  const panels = [...markup.matchAll(/class="consent-scroll-panel"/g)].map((m) => m.index);
+  assert.equal(guides.length, 2, "中英各應該有一份步驟條");
+  assert.equal(panels.length, 2, "中英各應該有一個閱讀框");
+
+  for (let i = 0; i < 2; i += 1) {
+    assert(
+      guides[i] < panels[i],
+      "步驟條又被放回閱讀框裡了。步驟 1 寫著『在框裡往下滑』，而它一旦在框裡，"
+      + "開始往下滑的第一件事就是把這句話捲掉。"
+    );
+  }
+});
+
+test("the consent box shows that there is more below it", () => {
+  const markup = consentNoticeSource[0];
+
+  // 漸層：文字看起來是被遮住，不是結束了。
+  assert.equal(
+    [...markup.matchAll(/consent-reader__veil/g)].length, 2,
+    "中英都要有框底的漸層"
+  );
+  // 一顆真的會幫你往下捲的按鈕——說明只能告訴人要做什麼，按鈕直接做掉。
+  assert.equal(
+    [...markup.matchAll(/id="consentScrollMoreBtn"/g)].length, 2,
+    "中英都要有『繼續往下讀』按鈕"
+  );
+  assert.equal(
+    [...markup.matchAll(/aria-controls="consentScrollPanel"/g)].length, 2,
+    "那顆按鈕要指向它捲的那個框"
+  );
+
+  const styles = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  // 到底之後兩者都要收起來，否則就是在說一句假話。
+  assert.match(styles, /\.consent-reader\.is-at-end \.consent-reader__veil \{[^}]*opacity: 0;/);
+  assert.match(styles, /\.consent-reader\.is-at-end \.consent-reader__more \{[^}]*opacity: 0;/);
+  // 捲軸自己也是一層訊號：拉桿很短就等於下面還有很多。
+  assert.match(styles, /\.consent-scroll-panel::-webkit-scrollbar-thumb \{/);
+});
+
+test("reading progress is shown without being read out on every scroll", () => {
+  const markup = consentNoticeSource[0];
+  assert.equal([...markup.matchAll(/id="consentReadProgressBar"/g)].length, 2);
+  assert.equal([...markup.matchAll(/role="progressbar"/g)].length, 2);
+
+  // 百分比每捲一下就變一次，而旁邊的狀態列是 aria-live。把百分比唸出來
+  // ——「31%…34%…38%」——本身就會變成另一道障礙。
+  const percentTags = [...markup.matchAll(/<span class="consent-read-percent"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(percentTags.length, 2);
+  for (const tag of percentTags) assert.match(tag, /aria-hidden="true"/);
+
+  const liveTags = [...markup.matchAll(/<span class="consent-scroll-status"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(liveTags.length, 2);
+  for (const tag of liveTags) assert.match(tag, /aria-live="polite"/);
+});
+
+test("the gate still needs the end of the notice, not just the button", () => {
+  const gate = source.match(/\nfunction setupConsentGate\([\s\S]*?\n}\n/);
+  assert(gate, "找不到 setupConsentGate");
+  // 視覺上做得再清楚，閘門本身不能鬆：沒有讀到最後，按鈕按下去也不算。
+  assert.match(gate[0], /if \(!consentNoticeReachedEnd\) return;/);
+  // 內容短到不需要捲的時候要算已讀，否則閘門會卡在一個永遠到不了的終點。
+  assert.match(gate[0], /scrollable <= END_SLACK/);
+});

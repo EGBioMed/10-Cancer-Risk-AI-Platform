@@ -1315,10 +1315,13 @@ const i18n = {
       multiRequired: "Please select at least one option, or use \"Not sure how to answer\".",
       consentRequired: "Please select all three confirmation statements before continuing.",
       consentStepsTitle: "How to complete this page",
-      consentStep1: "Scroll through the complete notice below",
-      consentStep2: "After reaching the bottom, press the unlocked button",
-      consentStep3: "Select all three confirmation items, then continue",
-      consentOptionsLocked: "The three confirmation items are locked. Scroll through the notice and press the floating button when it becomes available.",
+      consentStep1: "Scroll through the whole notice inside the box below",
+      consentStep2: "Press the button once it unlocks",
+      consentStep3: "Select all three confirmation items",
+      consentKeepReading: "Keep reading",
+      consentReadProgress: "Reading progress",
+      consentReadPercent: "{percent}% read",
+      consentOptionsLocked: "The three confirmation items are locked. Scroll to the end inside the notice box above, then press the button below it.",
       consentOptionsReady: "Now select all three confirmation items below.",
       consentScrollPrompt: "Scroll to the bottom to finish reading and unlock this button.",
       consentScrollReady: "You have reached the end. Press the button to continue.",
@@ -1616,6 +1619,8 @@ const zhUi = {
   of: "題 / 共",
   voice: "語音回答（建立中）",
   saveContinue: "儲存並繼續",
+  consentKeepReading: "繼續往下讀",
+  consentReadProgress: "閱讀進度",
   consentUnlock: "我已閱讀上述告知事項",
   consentUnlocked: "已可勾選同意事項",
   consentScrollPrompt: "請向下滑動閱讀完整內容，即可開啟此按鈕。",
@@ -1954,15 +1959,16 @@ function renderConsentNotice() {
   if (currentLang === "en") {
     return `
       <section class="consent-notice" aria-labelledby="consentNoticeTitle">
-        <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="Consent notice. Scroll to the bottom to continue.">
-        <div class="consent-step-guide" aria-label="${i18n.en.ui.consentStepsTitle}">
+        <div class="consent-step-guide" id="consentStepGuide" aria-label="${i18n.en.ui.consentStepsTitle}">
           <strong>${i18n.en.ui.consentStepsTitle}</strong>
           <ol>
-            <li>${i18n.en.ui.consentStep1}</li>
-            <li>${i18n.en.ui.consentStep2}</li>
-            <li>${i18n.en.ui.consentStep3}</li>
+            <li class="is-current"><span>${i18n.en.ui.consentStep1}</span></li>
+            <li><span>${i18n.en.ui.consentStep2}</span></li>
+            <li><span>${i18n.en.ui.consentStep3}</span></li>
           </ol>
         </div>
+        <div class="consent-reader" id="consentReader">
+        <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="Consent notice. Scroll to the bottom to continue.">
         <div class="consent-notice__section">
           <h3 id="consentNoticeTitle">Data Use and Privacy Notice</h3>
           <dl>
@@ -1984,7 +1990,16 @@ function renderConsentNotice() {
           <button class="text-link inline-info-link" type="button" data-open-service-info>View full service information and limitations</button>
         </div>
         </div>
-        <div class="consent-read-dock">
+        <div class="consent-reader__veil" aria-hidden="true"></div>
+        <button class="consent-reader__more" id="consentScrollMoreBtn" type="button" aria-controls="consentScrollPanel">${i18n.en.ui.consentKeepReading}</button>
+        </div>
+        <div class="consent-read-dock" id="consentReadDock">
+          <div class="consent-read-meter">
+            <div class="consent-read-progress" id="consentReadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${i18n.en.ui.consentReadProgress}">
+              <span class="consent-read-progress__bar" id="consentReadProgressBar"></span>
+            </div>
+            <span class="consent-read-percent" id="consentReadPercent" aria-hidden="true">0%</span>
+          </div>
           <span class="consent-scroll-status" id="consentScrollStatus" aria-live="polite">${ui("consentScrollPrompt")}</span>
           <button class="secondary-action consent-read-action" id="unlockConsentBtn" type="button" disabled>${i18n.en.ui.consentUnlock}</button>
         </div>
@@ -1993,15 +2008,16 @@ function renderConsentNotice() {
   }
   return `
     <section class="consent-notice" aria-labelledby="consentNoticeTitle">
-      <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="知情同意告知事項，請滑動至最後以繼續">
-      <div class="consent-step-guide" aria-label="本頁操作方式">
+      <div class="consent-step-guide" id="consentStepGuide" aria-label="本頁操作方式">
         <strong>請依照以下 3 個步驟完成知情同意</strong>
         <ol>
-            <li>在區塊內向下滑動，完整閱讀告知事項</li>
-            <li>滑到最後後，按下已開啟的大型按鈕</li>
-          <li>勾選三個確認項目，再繼續填寫</li>
+          <li class="is-current"><span>在下面這個框<b>裡面</b>往下滑，讀完告知事項</span></li>
+          <li><span>按下開啟後的按鈕</span></li>
+          <li><span>勾選三個確認項目</span></li>
         </ol>
       </div>
+      <div class="consent-reader" id="consentReader">
+      <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="知情同意告知事項，請滑動至最後以繼續">
       <div class="consent-notice__section">
         <h3 id="consentNoticeTitle">資料使用與隱私告知事項</h3>
         <dl>
@@ -2023,7 +2039,16 @@ function renderConsentNotice() {
         <button class="text-link inline-info-link" type="button" data-open-service-info>查看完整服務說明與限制</button>
       </div>
       </div>
-      <div class="consent-read-dock">
+      <div class="consent-reader__veil" aria-hidden="true"></div>
+      <button class="consent-reader__more" id="consentScrollMoreBtn" type="button" aria-controls="consentScrollPanel">繼續往下讀</button>
+      </div>
+      <div class="consent-read-dock" id="consentReadDock">
+        <div class="consent-read-meter">
+          <div class="consent-read-progress" id="consentReadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="閱讀進度">
+            <span class="consent-read-progress__bar" id="consentReadProgressBar"></span>
+          </div>
+          <span class="consent-read-percent" id="consentReadPercent" aria-hidden="true">0%</span>
+        </div>
         <span class="consent-scroll-status" id="consentScrollStatus" aria-live="polite">${ui("consentScrollPrompt")}</span>
         <button class="secondary-action consent-read-action" id="unlockConsentBtn" type="button" disabled>我已閱讀上述告知事項</button>
       </div>
@@ -2223,7 +2248,59 @@ function setupConsentGate(question) {
   const optionHint = document.querySelector("#consentOptionHint");
   const scrollPanel = document.querySelector("#consentScrollPanel");
   const scrollStatus = document.querySelector("#consentScrollStatus");
+  const reader = document.querySelector("#consentReader");
+  const readDock = document.querySelector("#consentReadDock");
+  const progressTrack = document.querySelector("#consentReadProgress");
+  const progressBar = document.querySelector("#consentReadProgressBar");
+  const progressLabel = document.querySelector("#consentReadPercent");
+  const moreButton = document.querySelector("#consentScrollMoreBtn");
+  const steps = Array.from(document.querySelectorAll("#consentStepGuide li"));
   consentNoticeReachedEnd = consentNoticeReachedEnd || consentNoticeRead;
+
+  // 12px rather than 0: sub-pixel layout, a trailing margin, or a browser that
+  // rounds the scroll position can leave a couple of pixels that nobody can
+  // scroll away, and the gate would never open.
+  const END_SLACK = 12;
+  const distanceToEnd = () => (scrollPanel
+    ? scrollPanel.scrollHeight - scrollPanel.scrollTop - scrollPanel.clientHeight
+    : 0);
+
+  // Which of the three steps is being done right now. The strip sits outside
+  // the scrolling box, so this is on screen the whole time -- the previous
+  // version put the instructions inside the box, where step 1 told you to
+  // scroll and then scrolled away.
+  const markCurrentStep = () => {
+    const current = consentNoticeRead ? 2 : consentNoticeReachedEnd ? 1 : 0;
+    steps.forEach((step, index) => {
+      step.classList.toggle("is-current", index === current);
+      step.classList.toggle("is-done", index < current);
+    });
+  };
+
+  // The bar answers the question the old design left open: how much of this is
+  // there? A short thumb on a scrollbar says it too, but only on a desktop --
+  // a phone draws no scrollbar at all until the finger is already moving,
+  // which is exactly when it is too late to be a hint.
+  const updateReadingMeter = () => {
+    if (!scrollPanel) return;
+    const scrollable = scrollPanel.scrollHeight - scrollPanel.clientHeight;
+    const atEnd = scrollable <= END_SLACK || distanceToEnd() <= END_SLACK;
+    const ratio = scrollable <= END_SLACK ? 1 : Math.min(1, Math.max(0, scrollPanel.scrollTop / scrollable));
+    // Position drives the veil and the pill, because both are claims about
+    // what is below the fold right now. The bar follows the gate instead: once
+    // the end has been reached it stays full, so scrolling back to re-read
+    // something never looks like progress being taken away.
+    const percent = consentNoticeReachedEnd ? 100 : Math.round(ratio * 100);
+
+    if (progressBar) progressBar.style.width = `${percent}%`;
+    if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(percent));
+    // aria-hidden, and deliberately: the percentage changes on every frame of
+    // a scroll, and the status line beside it is a live region. Announcing
+    // "31%... 34%... 38%" over the top of the notice would be its own barrier.
+    if (progressLabel) progressLabel.textContent = `${percent}%`;
+    reader?.classList.toggle("is-at-end", atEnd);
+    readDock?.classList.toggle("is-complete", consentNoticeReachedEnd);
+  };
   const updateConsentControls = () => {
     document.querySelectorAll(".option-button").forEach((button) => {
       button.disabled = !consentNoticeRead;
@@ -2234,7 +2311,7 @@ function setupConsentGate(question) {
     if (optionHint) {
       optionHint.textContent = consentNoticeRead
         ? (currentLang === "en" ? i18n.en.ui.consentOptionsReady : "現在請勾選下方三個確認項目。三項都勾選後，再按「三項都已勾選，繼續填寫」。")
-        : (currentLang === "en" ? i18n.en.ui.consentOptionsLocked : "下方三個確認項目目前尚未開啟。請在上方閱讀區向下滑到最後，再按下懸浮按鈕。");
+        : (currentLang === "en" ? i18n.en.ui.consentOptionsLocked : "下方三個確認項目目前尚未開啟。請在上方的閱讀框「裡面」往下滑到最後，再按下框下方的按鈕。");
       optionHint.classList.toggle("is-ready", consentNoticeRead);
     }
     if (unlockButton) {
@@ -2249,18 +2326,48 @@ function setupConsentGate(question) {
         ? (currentLang === "en" ? i18n.en.ui.consentOptionsReady : "已完成閱讀，請勾選下方三個確認項目。")
         : ui(consentNoticeReachedEnd ? "consentScrollReady" : "consentScrollPrompt");
     }
+    markCurrentStep();
+    updateReadingMeter();
   };
   updateConsentControls();
   const checkScrollProgress = () => {
-    if (!scrollPanel || consentNoticeReachedEnd) return;
-    const remaining = scrollPanel.scrollHeight - scrollPanel.scrollTop - scrollPanel.clientHeight;
-    if (remaining <= 12) {
+    if (!scrollPanel) return;
+    // Runs on every scroll now, not only until the gate opens: the veil and
+    // the pill describe where the reader is, and someone who scrolls back up
+    // to check a sentence does have content below them again.
+    if (!consentNoticeReachedEnd && distanceToEnd() <= END_SLACK) {
       consentNoticeReachedEnd = true;
       updateConsentControls();
+      return;
     }
+    updateReadingMeter();
   };
   scrollPanel?.addEventListener("scroll", checkScrollProgress, { passive: true });
   requestAnimationFrame(checkScrollProgress);
+
+  // An instruction tells people what to do; this does it for them. "Scroll
+  // inside the box" is the step the feedback said nobody realised was being
+  // asked of them, and on a phone the box and the page scroll the same way,
+  // so the instruction alone is ambiguous in a way a button is not.
+  moreButton?.addEventListener("click", () => {
+    if (!scrollPanel) return;
+    // Just under a full screenful, so the last couple of lines stay on screen
+    // and the sentence can be picked back up -- the same overlap Page Down
+    // has always had.
+    const step = Math.max(120, Math.round(scrollPanel.clientHeight * 0.82));
+    // Assigning scrollTop, not scrollBy({ behavior: "smooth" }). Measured in
+    // the preview: with smooth, every other press was swallowed -- the scroll
+    // position did not move at all, twice out of four presses. A button whose
+    // whole purpose is "move me down" cannot do nothing half the time; that
+    // is the same dead end the feedback is about. Instant and certain beats
+    // animated and occasionally ignored.
+    scrollPanel.scrollTop += step;
+    // Update straight away rather than waiting for the scroll event. The
+    // browser coalesces those and can deliver them a frame or two later, and
+    // a meter that does not move the instant the button is pressed reads as a
+    // button that did not work.
+    checkScrollProgress();
+  });
   unlockButton?.addEventListener("click", () => {
     if (!consentNoticeReachedEnd) return;
     consentNoticeRead = true;
