@@ -139,6 +139,53 @@ test("Power Automate answer-row limits match the canonical answer contract", () 
   assert.equal(schema.properties.answer_code_rows.maxItems, expectedCount);
 });
 
+// The test above pinned one array, answer_code_rows, and that is exactly how
+// far the protection went: on 2026-12-01 a questionnaire change added seven
+// symptom columns and six rule inputs, answer_code_rows was updated because a
+// test said so, and the other two were not. 563 tests passed. Every
+// submission was then refused at the Flow's trigger -- "Array item count 91
+// exceeds maximum count of 84" -- which from the respondent's side is a
+// questionnaire that will not send, and from ours looked like a quiet day.
+//
+// The manifest even disagreed with itself: its `counts` block still said 84
+// while the list of 91 column names sat above it in the same file. So the
+// check runs in both directions, for every list, with no file named twice.
+test("the field manifest's counts match its own column lists", () => {
+  for (const [name, expected] of Object.entries(fieldManifest.counts)) {
+    const list = fieldManifest[name];
+    if (!Array.isArray(list)) continue;
+    assert.equal(
+      list.length,
+      expected,
+      `transitional-field-manifest.json lists ${list.length} ${name} but counts says ${expected}`
+    );
+  }
+});
+
+test("Power Automate array limits match the field manifest, every list of them", () => {
+  const schema = require("./contracts/power-automate/transitional-submission.schema.json");
+  const deployed = require("./contracts/power-automate/deployed-flow-trigger.schema.json");
+  const deployedPublic = require("./contracts/power-automate/deployed-flow-trigger-public.schema.json");
+
+  let checked = 0;
+  for (const [name, expected] of Object.entries(fieldManifest.counts)) {
+    for (const [label, candidate] of [
+      ["transitional-submission.schema.json", schema],
+      ["deployed-flow-trigger.schema.json", deployed],
+      ["deployed-flow-trigger-public.schema.json", deployedPublic]
+    ]) {
+      const property = candidate.properties[name];
+      if (!property || property.type !== "array" || property.minItems === undefined) continue;
+      assert.equal(property.minItems, expected, `${label}: ${name} minItems`);
+      assert.equal(property.maxItems, expected, `${label}: ${name} maxItems`);
+      checked += 1;
+    }
+  }
+  // Guards the loop itself: a renamed property would otherwise make this test
+  // pass by checking nothing at all.
+  assert(checked >= 12, `expected the limits to be pinned in several schemas, checked ${checked}`);
+});
+
 test("Power Automate adapter converts the validated 1.2 payload to the deployed 1.0 trigger shape", () => {
   const submission = buildValidSubmission();
   const payload = buildPowerAutomatePayload(submission);

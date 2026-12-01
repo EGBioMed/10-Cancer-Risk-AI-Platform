@@ -162,8 +162,8 @@
     },
     "symptom_feature_columns": {
       "type": "array",
-      "minItems": 84,
-      "maxItems": 84,
+      "minItems": 91,
+      "maxItems": 91,
       "uniqueItems": true,
       "items": {
         "type": "string"
@@ -234,8 +234,8 @@
     },
     "rule_input_columns": {
       "type": "array",
-      "minItems": 30,
-      "maxItems": 30,
+      "minItems": 36,
+      "maxItems": 36,
       "uniqueItems": true,
       "items": {
         "type": "string"
