@@ -457,13 +457,21 @@ The Power Automate trigger schemas accept both v19.17 and v19.16; re-paste them
 before the site is deployed (flow A: `deployed-flow-trigger.schema.json`, flow
 B: `deployed-flow-trigger-public.schema.json`).
 
-## 14. v19.18: the clinician review of head-and-neck and male reproductive factors (2026-11-23)
+## 14. v19.19: the clinician review of head-and-neck and male reproductive factors (2026-12-01)
 
 Two clinicians reviewed the factor-and-symptom overview and named what was
 missing. Everything they asked for that does not need a consent or IRB change
 is in this version.
 
-- `questionnaire_version` is `questionnaire/2026-11-23-v19.18-phase1`.
+> **Why v19.19 and not v19.18.** This work was written against v19.17 and
+> called itself v19.18. While it waited, a different change shipped under
+> that number — `questionnaire/2026-11-30-v19.18-phase1`, the identity
+> document number and the two added country options — and rows carrying it
+> are already stored. Reusing the name for a second, larger field set would
+> leave no way to tell from a stored row which questions it was answering.
+> So the merged result is v19.19, and it contains both.
+
+- `questionnaire_version` is `questionnaire/2026-12-01-v19.19`.
 - `answer_code_rows` has **129** rows (was 123): six new questions.
 - `symptom_feature_row` has **91** columns (was 84): the nasopharyngeal cluster
   (`symptom_epistaxis`, `symptom_blood_streaked_nasal_discharge`,
@@ -506,6 +514,12 @@ does not mention collecting anything about sexual history, and the IRB
 submission would need changing first. HPV has the strongest evidence of the
 group and serves head-and-neck cancer rather than prostate.
 
-The Power Automate trigger schemas accept both v19.18 and v19.17; re-paste them
-before the site is deployed (flow A: `deployed-flow-trigger.schema.json`, flow
-B: `deployed-flow-trigger-public.schema.json`).
+The Power Automate trigger schemas accept both v19.19 and
+`v19.18-phase1`; **re-paste them before the site is deployed** (flow A:
+`deployed-flow-trigger.schema.json`, flow B:
+`deployed-flow-trigger-public.schema.json`). The order is not a preference:
+the deployed trigger pins `questionnaire_version` to an enum, so a site
+sending v19.19 at a Flow that has not been re-pasted is refused at the
+trigger — every submission, silently, and looking exactly like "nobody has
+filled it in today". Pasting first is safe in the other direction, because
+the new schema still accepts what the current site sends.
