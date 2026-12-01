@@ -2185,6 +2185,38 @@ function scrollQuestionIntoView() {
   requestAnimationFrame(align);
 }
 
+// Arriving at a new question is two things, and they belong together: the
+// block goes to the top of the window, and its heading takes focus. One entry
+// point, so a path cannot pick up one half and miss the other.
+function enterQuestion() {
+  scrollQuestionIntoView();
+  focusQuestionHeading();
+}
+
+// Without this, whoever is not using a mouse loses the thread. The option
+// button just pressed is gone with the rest of the old question, so focus
+// falls back to <body>: a screen reader says nothing about the question that
+// replaced it, and the next Tab restarts from the top of the page -- through
+// the language buttons and the whole landing page -- to get back to the
+// answer being given.
+//
+// The heading is the right thing to focus, not the first option: it is what
+// the question actually is, it is read out on focus, and Tab from there goes
+// straight into the options. Focusing the input instead would be convenient
+// on a desktop and wrong on a phone, where it raises the keyboard over a
+// question nobody has read yet.
+function focusQuestionHeading() {
+  const heading = questionArea?.querySelector(".question-title");
+  if (!heading) return;
+  // Reachable by script, never by Tab: it is a heading, not a control.
+  heading.setAttribute("tabindex", "-1");
+  // preventScroll because scrollQuestionIntoView is already handling where
+  // the page sits. A browser without it ignores the option and scrolls the
+  // heading into view instead -- the same destination by a rougher road, and
+  // the held alignment corrects it on the next frame.
+  heading.focus({ preventScroll: true });
+}
+
 function setupConsentGate(question) {
   if (question.id !== "consent_acknowledgement") return;
   const unlockButton = document.querySelector("#unlockConsentBtn");
@@ -2618,7 +2650,7 @@ function finishCompositeQuestion(question) {
   const nextQuestion = getCurrentQuestion();
   moduleFeedback = getModuleFeedback(question.module, nextQuestion?.module || "confirm");
   renderQuestion();
-  scrollQuestionIntoView();
+  enterQuestion();
 }
 
 function renderFrequencyMatrix(question) {
@@ -2851,7 +2883,7 @@ function saveAnswer(value, source, structured = null) {
   const nextQuestion = getCurrentQuestion();
   moduleFeedback = getModuleFeedback(fromModuleId, nextQuestion?.module || "confirm");
   renderQuestion();
-  scrollQuestionIntoView();
+  enterQuestion();
 }
 
 function renderConfirmation() {
@@ -3966,7 +3998,7 @@ backBtn.addEventListener("click", () => {
     skipBtn.hidden = false;
     panelFooter.hidden = false;
     renderQuestion();
-    scrollQuestionIntoView();
+    enterQuestion();
   }
 });
 

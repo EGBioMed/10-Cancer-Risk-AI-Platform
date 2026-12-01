@@ -311,8 +311,8 @@ test("every move between questions scrolls the question block to the top of the 
     assert(match, `${name} 在 app.js 裡找不到，這條測試已經對不上程式碼了`);
     assert.match(
       match[0],
-      /renderQuestion\(\);\n\s*scrollQuestionIntoView\(\);/,
-      `${name} 換了題卻沒有捲到新題目`
+      /renderQuestion\(\);\n\s*enterQuestion\(\);/,
+      `${name} 換了題卻沒有走 enterQuestion——捲動與焦點都會缺一半`
     );
   }
 });
@@ -321,18 +321,18 @@ test("every move between questions scrolls the question block to the top of the 
 // 從伺服器回來時都會跑，這三件都不是換題；在那些時候捲動，等於把正在讀的人從畫面上
 // 拉走。所以 scrollQuestionIntoView 的出現次數必須剛好是「一個定義 ＋ 三條換題路徑」。
 test("rendering a question for a reason other than moving to it does not scroll", () => {
-  const occurrences = source.match(/scrollQuestionIntoView\(\)/g) || [];
+  const occurrences = source.match(/enterQuestion\(\)/g) || [];
   assert.equal(
     occurrences.length,
     4,
-    "scrollQuestionIntoView 應該只有一個定義與三個呼叫；多出來的那一個要先確認它真的是換題"
+    "enterQuestion 應該只有一個定義與三個呼叫；多出來的那一個要先確認它真的是換題"
   );
 
   const languageToggle = source.match(/\nlanguageButtons\.forEach\([\s\S]*?\n\}\);\n/);
   assert(languageToggle, "找不到語言切換的處理");
   assert(
-    !languageToggle[0].includes("scrollQuestionIntoView"),
-    "切換語言不是換題，不應該捲動"
+    !languageToggle[0].includes("enterQuestion"),
+    "切換語言不是換題，不應該捲動，也不該把焦點搬走"
   );
 });
 
@@ -343,4 +343,32 @@ test("the question block is excluded from scroll anchoring", () => {
   const rule = styles.match(/\.question-area \{[\s\S]*?\n\}/);
   assert(rule, "styles.css 裡找不到 .question-area");
   assert.match(rule[0], /overflow-anchor: none;/);
+});
+
+// 捲動解決的是看得見的人的問題，焦點解決的是另一半人的問題：剛按下的那個選項按鈕
+// 連同舊題目一起消失，焦點掉回 <body>，讀螢幕對新題目一句話都不說，而下一個 Tab
+// 要從頁面最上方重新走一遍，才回得到正在作答的地方。
+test("arriving at a question moves focus to its heading", () => {
+  const entry = source.match(/\nfunction enterQuestion\([\s\S]*?\n}\n/);
+  assert(entry, "找不到 enterQuestion");
+  assert.match(entry[0], /scrollQuestionIntoView\(\);/, "換題沒有捲動");
+  assert.match(entry[0], /focusQuestionHeading\(\);/, "換題沒有把焦點交給題目標題");
+
+  const focusFn = source.match(/\nfunction focusQuestionHeading\([\s\S]*?\n}\n/);
+  assert(focusFn, "找不到 focusQuestionHeading");
+  assert.match(focusFn[0], /querySelector\("\.question-title"\)/);
+  // 標題不是控制項，不可以進 Tab 順序；但必須能被程式聚焦。
+  assert.match(focusFn[0], /setAttribute\("tabindex", "-1"\)/);
+  // 捲動已經由 scrollQuestionIntoView 負責，focus() 不可以再捲一次跟它搶。
+  assert.match(focusFn[0], /focus\(\{ preventScroll: true \}\)/);
+});
+
+// 用滑鼠作答的人不該看到焦點框，用鍵盤的人一定要看到。預設的 :focus 關掉之後，
+// :focus-visible 必須補回來，否則就是把焦點藏起來——那比不做還糟。
+test("the focused question heading is marked only for keyboard users", () => {
+  const styles = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  assert.match(styles, /\.question-title:focus \{\n  outline: none;\n\}/);
+  const visible = styles.match(/\.question-title:focus-visible \{[\s\S]*?\n\}/);
+  assert(visible, "關掉了 :focus 卻沒有補 :focus-visible，鍵盤使用者會看不到焦點在哪");
+  assert.match(visible[0], /outline: 3px solid/);
 });
