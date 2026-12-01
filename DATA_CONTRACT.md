@@ -287,14 +287,14 @@ The existing `/api/submit` payload remains temporarily supported during migratio
 - `rule_input_columns`
 - `rule_input_row`
 - `excel_row`
-- `contact_row`（僅含 `record_id`、`full_name`、Email 與報告寄送欄位；與醫療／研究資料分開儲存）
+- `contact_row`（僅含 `record_id`、`full_name`、Email 與報告寄送欄位；與醫療／研究資料分開儲存。另有三個只在特定入口出現的直接識別欄位：`medical_record_number`、`hospital`（研究收案入口，v19.17）與 `national_id`（身分證／居留證／護照號碼，2026-11-30，僅機構設定 `collectNationalId` 的入口）。三者都由伺服器依入口決定可否出現，其他入口送來一律 422）
 - `data_quality`
 
 These are adapter fields, not the future browser contract. During the transition:
 
 - Power Automate model HTTP uses `ai_api_feature_row`.
 - Research Excel uses `excel_row` and must not contain Email.
-- Restricted contact storage uses `contact_row`; `full_name` and Email must never appear in the research row or model input.
+- Restricted contact storage uses `contact_row`; `full_name`, Email and the entrance-gated direct identifiers (`medical_record_number`, `hospital`, `national_id`) must never appear in the research row or model input.
 - `optimized_feature_row` is retained for compatibility and audit comparison only.
 - `answer_code_rows` is the language-neutral source for the future backend mapping
   service. It contains all 77 canonical question IDs in frozen order, including
@@ -428,3 +428,31 @@ re-pasted into the flows before the site is deployed. **Paste
 `deployed-flow-trigger-public.schema.json` into flow B (free line)** -- on
 2026-11-19 the public one ended up in flow A and every institution submission
 was refused with `TriggerInputSchemaMismatch` until it was swapped back.
+
+## 13. v19.17: the staff page asks for identity, not a diagnosis (2026-11-23)
+
+At a research-intake entrance the research staff's page now asks for the
+participant's name, medical record number and hospital. The diagnosis is filled
+in later from the medical record, outside the form.
+
+- `questionnaire_version` is `questionnaire/2026-11-23-v19.17-phase1`.
+- `staff_diagnosis` (free text) and `staff_diagnosis_basis` (coded) are gone:
+  `answer_code_rows` has 123 rows (was 124), and neither question can appear in
+  `rows`.
+- `contact_row` may carry two more keys, `medical_record_number` (at most 30
+  characters) and `hospital` (at most 50). They are present only for a
+  research-intake entrance (`"staffDiagnosis": true`); the server requires both
+  there and refuses them from every other entrance with a 422. They never
+  appear in `rows`, `answer_code_rows` or any feature row.
+- At a research-intake entrance the participant's name comes from the staff
+  page (`staff_patient_name`); everywhere else from `full_name` as before.
+- `/api/session/delivery` returns `research_intake: true` for a research-intake
+  entrance (v19.15-v19.16 returned `staff_diagnosis: true`).
+- No feature row changes.
+
+Whether the flow writes `medical_record_number` and `hospital` into the research
+Excel depends on the flow's own mapping; check it with a Compose action.
+
+The Power Automate trigger schemas accept both v19.17 and v19.16; re-paste them
+before the site is deployed (flow A: `deployed-flow-trigger.schema.json`, flow
+B: `deployed-flow-trigger-public.schema.json`).
