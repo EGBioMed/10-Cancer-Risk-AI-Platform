@@ -18,7 +18,7 @@ const SUBMISSION_VERSIONS = Object.freeze({
   // v19.16 (2026-11-19): "other chronic disease" and "other cancer type" ask
   // which disease it is, and the other cancer gets the care / last-episode
   // follow-up. v19.15: the chronic follow-up table and the research-staff page.
-  questionnaire_version: "questionnaire/2026-12-01-v19.19",
+  questionnaire_version: "questionnaire/2026-12-01-v19.19-phase1",
   consent_version: "consent/2026-08-26",
   answer_code_schema_version: "question-answer-codes/1.0.0",
   feature_schema_version: "model-features/1.0.0",

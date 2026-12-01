@@ -1,6 +1,6 @@
 {
   "schema_version": "question-answer-codes/1.0.0",
-  "questionnaire_version": "questionnaire/2026-12-01-v19.19",
+  "questionnaire_version": "questionnaire/2026-12-01-v19.19-phase1",
   "status_values": [
     "answered",
     "unknown",

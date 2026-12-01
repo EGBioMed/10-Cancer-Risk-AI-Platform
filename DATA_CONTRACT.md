@@ -471,7 +471,7 @@ is in this version.
 > leave no way to tell from a stored row which questions it was answering.
 > So the merged result is v19.19, and it contains both.
 
-- `questionnaire_version` is `questionnaire/2026-12-01-v19.19`.
+- `questionnaire_version` is `questionnaire/2026-12-01-v19.19-phase1`.
 - `answer_code_rows` has **129** rows (was 123): six new questions.
 - `symptom_feature_row` has **91** columns (was 84): the nasopharyngeal cluster
   (`symptom_epistaxis`, `symptom_blood_streaked_nasal_discharge`,
