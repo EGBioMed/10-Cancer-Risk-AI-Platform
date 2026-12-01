@@ -1,6 +1,6 @@
 {
   "schema_version": "question-answer-codes/1.0.0",
-  "questionnaire_version": "questionnaire/2026-11-23-v19.18-phase1",
+  "questionnaire_version": "questionnaire/2026-12-01-v19.19",
   "status_values": [
     "answered",
     "unknown",
@@ -161,6 +161,16 @@
           "code": "country.option_08",
           "label_zh": "越南",
           "label_en": "Vietnam"
+        },
+        {
+          "code": "country.option_09",
+          "label_zh": "馬紹爾群島",
+          "label_en": "Marshall Islands"
+        },
+        {
+          "code": "country.option_10",
+          "label_zh": "印度",
+          "label_en": "India"
         }
       ]
     },

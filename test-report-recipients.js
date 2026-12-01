@@ -259,6 +259,71 @@ test("only the email question is reworded", async () => {
   }
 });
 
+// The consent item the respondent ticks is the other place the stock copy
+// promises something a forced entrance never does: it has them agree to us
+// using "my name and Email ... to deliver the result report", on an entrance
+// that never asks for an address and sends the report somewhere else. Asking
+// for consent to a thing that does not happen is the one wording mistake on
+// this page that is not merely untidy.
+test("a forced entrance also rewrites the consent item about email", async () => {
+  const app = loadApp({ fetch: reply(CLINIC) });
+  const consent = app.questions.find((question) => question.id === "consent_acknowledgement");
+  assert.match(consent.options[0], /我提供的姓名與 Email/, "the stock wording moved");
+
+  await app.loadForcedReportRecipient();
+
+  assert.doesNotMatch(consent.options[0], /我提供的姓名與 Email/);
+  assert.match(consent.options[0], /機構信箱/);
+  // The other two items are about the model's limits, not about delivery.
+  assert.equal(consent.options.length, 3);
+  assert.match(consent.options[1], /準確度受限/);
+});
+
+test("an entrance with no forced recipient keeps the stock consent item", async () => {
+  const app = loadApp({ fetch: reply({ ok: true, forced: false }) });
+  const consent = app.questions.find((question) => question.id === "consent_acknowledgement");
+  await app.loadForcedReportRecipient();
+  assert.match(consent.options[0], /我提供的姓名與 Email/);
+});
+
+// The告知事項 the respondent scrolls through lists what we collect and how we
+// protect it, and both entries name an email address they are about to be
+// asked for. On a forced entrance they are not asked, so both entries are
+// wrong in the same direction as the consent item above them. Checked in both
+// languages: the Chinese branch is the one a clinic's respondents read.
+test("a forced entrance rewrites the two notice entries that name an email (zh)", async () => {
+  const app = loadApp({ fetch: reply(CLINIC), navigatorLanguage: "zh-TW" });
+
+  const before = app.renderConsentNotice();
+  assert.match(before, /姓名及 Email/);
+  assert.match(before, /取代姓名與 Email/);
+
+  await app.loadForcedReportRecipient();
+
+  const after = app.renderConsentNotice();
+  assert.doesNotMatch(after, /姓名及 Email/);
+  assert.doesNotMatch(after, /取代姓名與 Email/);
+  assert.match(after, /此入口不會向您索取個人 Email/);
+  assert.match(after, /雙和醫院的信箱/);
+  // The entries that have nothing to do with delivery are left alone.
+  assert.match(after, /Microsoft 位於美國的雲端伺服器/);
+  assert.match(after, /保存 5 年/);
+});
+
+test("a forced entrance rewrites the two notice entries that name an email (en)", async () => {
+  const app = loadApp({ fetch: reply(CLINIC) });
+
+  const before = app.renderConsentNotice();
+  assert.match(before, /participant name and email address for identification/);
+
+  await app.loadForcedReportRecipient();
+
+  const after = app.renderConsentNotice();
+  assert.doesNotMatch(after, /participant name and email address for identification/);
+  assert.match(after, /does not ask you for a personal email address/);
+  assert.match(after, /Reports are delivered to the mailbox for 雙和醫院/);
+});
+
 test("an entrance with no forced recipient is untouched", async () => {
   const app = loadApp({ fetch: reply({ ok: true, forced: false }) });
   const email = app.questions.find((question) => question.type === "email");
@@ -296,4 +361,74 @@ test("the delivery endpoint is not in the gate exemption list", () => {
 
   const server = fs.readFileSync(path.join(__dirname, "server.js"), "utf8");
   assert.match(server, /pathname === "\/api\/session\/delivery"/, "the endpoint is not registered");
+});
+
+// --- scripts/show-report-recipients.js ---------------------------------------
+//
+// INSTITUTION_REPORT_RECIPIENTS holds every institution in one JSON line and is
+// changed by pasting a replacement over it. Pasting a copy that is missing an
+// institution is valid JSON, parses without a single problem, and quietly
+// un-special-cases that entrance -- its respondents are asked for their Email
+// again and its staff page disappears. On 2026-11-30 a stale copy out of
+// VENDOR_CODE_DISTRIBUTION.md would have done exactly that to the research
+// intake, which is why this dump exists: read the live value before editing it.
+
+const { describeRecipients } = require("./scripts/show-report-recipients");
+
+const LIVE_SHAPE = JSON.stringify({
+  shuangho: {
+    label: "雙和醫院",
+    email: "hmc@s.tmu.edu.tw",
+    codes: ["aaaa1111bbbb2222cccc3333dddd4444"],
+    grants: [63],
+    collectNationalId: true
+  },
+  egr: {
+    label: "收案",
+    email: "research@example.org",
+    codes: ["eeee5555ffff6666"],
+    staffDiagnosis: true
+  }
+});
+
+test("the dump shows every institution and which flags it carries", () => {
+  const out = describeRecipients(LIVE_SHAPE).join("\n");
+
+  assert.match(out, /institutions: 2/);
+  // Both slugs, so a missing one is visible at a glance -- the whole point.
+  assert.match(out, /\bshuangho\b/);
+  assert.match(out, /\begr\b/);
+  assert.match(out, /雙和醫院/);
+  assert.match(out, /collectNationalId/);
+  assert.match(out, /staffDiagnosis/);
+});
+
+test("the dump never prints a usable access code", () => {
+  // It is meant to be pasted into a ticket or a chat. The codes are the
+  // credential -- an entry link made from one needs no password.
+  const out = describeRecipients(LIVE_SHAPE).join("\n");
+
+  assert.doesNotMatch(out, /aaaa1111bbbb2222cccc3333dddd4444/, "a code reached the output");
+  assert.doesNotMatch(out, /eeee5555ffff6666/, "a code reached the output");
+});
+
+test("the dump says so when the value is unset, and names a dropped institution", () => {
+  const unset = describeRecipients("").join("\n");
+  assert.match(unset, /is not set/);
+  assert.match(unset, /asks the respondent for their own Email/);
+
+  // A flag written as a string drops the whole institution rather than being
+  // coerced, so the count and the problem line are the only warning.
+  const typo = describeRecipients(JSON.stringify({
+    shuangho: {
+      label: "雙和醫院",
+      email: "hmc@s.tmu.edu.tw",
+      codes: ["aaaa1111bbbb2222cccc3333dddd4444"],
+      collectNationalId: "true"
+    }
+  })).join("\n");
+
+  assert.match(typo, /institutions: 0/);
+  assert.match(typo, /problems: 1/);
+  assert.match(typo, /collectNationalId/);
 });

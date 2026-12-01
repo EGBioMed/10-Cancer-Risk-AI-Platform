@@ -17,3 +17,41 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm test
+
+  # QUESTIONNAIRE_ITEM_BY_ITEM_REVIEW.md is generated from the questionnaire
+  # definitions by scripts/generate-questionnaire-review.js. It had silently
+  # fallen behind them -- a copy generated from v19.10 sources sat in the repo
+  # while the questionnaire had moved on to v19.17 (85 reviewed items committed
+  # against 132 actual ones) -- because nothing re-ran the generator. This job
+  # re-runs it and fails if the committed copy differs, so the drift is caught
+  # on the pull request that causes it rather than months later.
+  questionnaire-review-current:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      # No npm ci: the generator imports only Node builtins and ./answer-codes.
+      - run: npm run generate:questionnaire-review
+      - name: Fail if the committed review is out of date
+        run: |
+          if git diff --quiet -- QUESTIONNAIRE_ITEM_BY_ITEM_REVIEW.md; then
+            echo "QUESTIONNAIRE_ITEM_BY_ITEM_REVIEW.md is current."
+            exit 0
+          fi
+          echo "::error file=QUESTIONNAIRE_ITEM_BY_ITEM_REVIEW.md::The committed review is out of date with its generator. Run 'npm run generate:questionnaire-review' AND 'npm run generate:questionnaire-review-docx', then commit both files."
+          echo
+          echo "Drift against the generator:"
+          git diff --stat -- QUESTIONNAIRE_ITEM_BY_ITEM_REVIEW.md
+          echo
+          echo "First 80 lines of the diff:"
+          git diff -- QUESTIONNAIRE_ITEM_BY_ITEM_REVIEW.md | head -80
+          exit 1
+      # The .docx build is deliberately not diffed here. It is a zip whose bytes
+      # change on every build even when word/document.xml is byte-identical, so
+      # it cannot be checked this way. It is built from the same review model
+      # this generator exports (scripts/build-questionnaire-review-docx.js
+      # requires that module rather than reading the Markdown), so whatever
+      # makes the .docx stale normally makes the .md stale too and trips the
+      # step above -- which is why that error message says to regenerate both.

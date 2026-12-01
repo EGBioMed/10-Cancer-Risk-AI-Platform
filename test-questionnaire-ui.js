@@ -10,9 +10,9 @@ const cutoff = source.indexOf("const answers = {};");
 const sandbox = { EGAnswerCodes: answerCodes };
 vm.createContext(sandbox);
 vm.runInContext(`${source.slice(0, cutoff)}
-globalThis.__uiDefinitions = { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions };`, sandbox);
+globalThis.__uiDefinitions = { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient };`, sandbox);
 
-const { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions } = sandbox.__uiDefinitions;
+const { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient } = sandbox.__uiDefinitions;
 const byId = (id) => questions.find((question) => question.id === id);
 
 test("mental matrix preserves all three canonical answer fields", () => {
@@ -176,7 +176,7 @@ test("country question is a canonical dropdown with the requested bilingual choi
   // end silently repoints every code after it at a different country, and
   // every answer already stored under the old numbering with it. New
   // options go on the end.
-  assert.deepEqual([...country.options], ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南"]);
+  assert.deepEqual([...country.options], ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南", "馬紹爾群島", "印度"]);
   assert.deepEqual(Array.from(country.options, (option) => i18n.en.options[option]), [
     "Taiwan",
     "Hong Kong",
@@ -185,7 +185,9 @@ test("country question is a canonical dropdown with the requested bilingual choi
     "Japan",
     "Canada",
     "Malaysia",
-    "Vietnam"
+    "Vietnam",
+    "Marshall Islands",
+    "India"
   ]);
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "contracts", "v1", "answer-code-manifest.json"), "utf8"));
   assert(manifest.questions.some((question) => question.question_id === "country"));
@@ -220,7 +222,10 @@ test("country reaches the API body and the server fallback agrees with the clien
   // （報告走國健署基準，並在該行印出 "(Taiwan baseline)" 說明分母）。
   const expected = {
     "臺灣": "TW", "香港": "TW", "中國": "TW", "美國": "US",
-    "日本": "TW", "加拿大": "CA", "馬來西亞": "TW", "越南": "TW"
+    "日本": "TW", "加拿大": "CA", "馬來西亞": "TW", "越南": "TW",
+    // 2026-11-30, 雙和: neither has a population baseline in the backend, so
+    // both take the Taiwan one and the report says so on that line.
+    "馬紹爾群島": "TW", "印度": "TW"
   };
   assert.deepEqual(grab(source), expected);
   // server.js rebuilds this row when the client did not supply one; if it forgot
@@ -329,4 +334,190 @@ test("the nasopharyngeal cluster sits in the head and neck group with its own co
 
   const throat = symptomGroups.find((item) => item.id === "symptoms_oral_throat");
   assert.equal(throat.options.at(-1)[2], "symptom_aspiration_on_liquids");
+});
+
+// A 雙和-style entrance forces every report to one mailbox and never asks the
+// respondent for an address, so the stock first consent item -- which has them
+// agree to us using "my name and Email ... to deliver the result report" --
+// describes something that does not happen to them. The forced wording has to
+// exist, has to be translated, and has to be reachable: the questions array
+// holds a reference to consentOptions, so swapping index 0 in place is what
+// makes it show, and a copy would silently keep the stock sentence on screen.
+test("the consent item about name and email has a forced-recipient wording", () => {
+  const consentQuestion = byId("consent_acknowledgement");
+  assert.equal(consentQuestion.options, consentOptions, "the question must hold the live array, not a copy");
+  assert.equal(consentOptions[0], consentDataUseOwnEmail);
+
+  assert(consentDataUseOwnEmail.includes("我提供的姓名與 Email"));
+  assert(!consentDataUseForcedRecipient.includes("我提供的姓名與 Email"),
+    "the forced wording must not have the respondent consent to an address they never give");
+  assert(!consentDataUseForcedRecipient.includes("寄送結果報告。"),
+    "the forced wording must not promise delivery to the respondent");
+  assert(consentDataUseForcedRecipient.includes("機構信箱"));
+
+  for (const sentence of [consentDataUseOwnEmail, consentDataUseForcedRecipient]) {
+    const english = i18n.en.options[sentence];
+    assert(typeof english === "string" && english.length > 0, "both wordings need a translation");
+  }
+  assert(i18n.en.options[consentDataUseOwnEmail].includes("email address"));
+  assert(!i18n.en.options[consentDataUseForcedRecipient].includes("and email address to identify"));
+  assert(i18n.en.options[consentDataUseForcedRecipient].includes("institution mailbox"));
+});
+
+// 捲動行為只存在於瀏覽器裡，這裡能釘住的是「有沒有漏掉某一條換題路徑」——而那正是
+// 原本的毛病：換了題，瀏覽器卻留在上一題選項的位置，題目標題、進度條與「第 N 題」
+// 全在畫面上方看不見，一打開就是一個沒有題目的輸入框。
+test("every move between questions scrolls the question block to the top of the window", () => {
+  const navigationPaths = [
+    ["saveAnswer", /\nfunction saveAnswer\([\s\S]*?\n}\n/],
+    ["finishCompositeQuestion", /\nfunction finishCompositeQuestion\([\s\S]*?\n}\n/],
+    ["the 上一題 button", /\nbackBtn\.addEventListener\("click"[\s\S]*?\n\}\);\n/]
+  ];
+
+  for (const [name, pattern] of navigationPaths) {
+    const match = source.match(pattern);
+    assert(match, `${name} 在 app.js 裡找不到，這條測試已經對不上程式碼了`);
+    assert.match(
+      match[0],
+      /renderQuestion\(\);\n\s*enterQuestion\(\);/,
+      `${name} 換了題卻沒有走 enterQuestion——捲動與焦點都會缺一半`
+    );
+  }
+});
+
+// 另一半：renderQuestion() 本身不可以捲。它在首次載入、切換語言，以及入口的寄送旗標
+// 從伺服器回來時都會跑，這三件都不是換題；在那些時候捲動，等於把正在讀的人從畫面上
+// 拉走。所以 scrollQuestionIntoView 的出現次數必須剛好是「一個定義 ＋ 三條換題路徑」。
+test("rendering a question for a reason other than moving to it does not scroll", () => {
+  const occurrences = source.match(/enterQuestion\(\)/g) || [];
+  assert.equal(
+    occurrences.length,
+    4,
+    "enterQuestion 應該只有一個定義與三個呼叫；多出來的那一個要先確認它真的是換題"
+  );
+
+  const languageToggle = source.match(/\nlanguageButtons\.forEach\([\s\S]*?\n\}\);\n/);
+  assert(languageToggle, "找不到語言切換的處理");
+  assert(
+    !languageToggle[0].includes("enterQuestion"),
+    "切換語言不是換題，不應該捲動，也不該把焦點搬走"
+  );
+});
+
+// 捲到定位之後，瀏覽器的 scroll anchoring 會想把「原本看得到的東西」留在原位，於是
+// 偶爾把剛剛捲好的位置還原回去——偶爾，比從來不做更難查。
+test("the question block is excluded from scroll anchoring", () => {
+  const styles = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  const rule = styles.match(/\.question-area \{[\s\S]*?\n\}/);
+  assert(rule, "styles.css 裡找不到 .question-area");
+  assert.match(rule[0], /overflow-anchor: none;/);
+});
+
+// 捲動解決的是看得見的人的問題，焦點解決的是另一半人的問題：剛按下的那個選項按鈕
+// 連同舊題目一起消失，焦點掉回 <body>，讀螢幕對新題目一句話都不說，而下一個 Tab
+// 要從頁面最上方重新走一遍，才回得到正在作答的地方。
+test("arriving at a question moves focus to its heading", () => {
+  const entry = source.match(/\nfunction enterQuestion\([\s\S]*?\n}\n/);
+  assert(entry, "找不到 enterQuestion");
+  assert.match(entry[0], /scrollQuestionIntoView\(\);/, "換題沒有捲動");
+  assert.match(entry[0], /focusQuestionHeading\(\);/, "換題沒有把焦點交給題目標題");
+
+  const focusFn = source.match(/\nfunction focusQuestionHeading\([\s\S]*?\n}\n/);
+  assert(focusFn, "找不到 focusQuestionHeading");
+  assert.match(focusFn[0], /querySelector\("\.question-title"\)/);
+  // 標題不是控制項，不可以進 Tab 順序；但必須能被程式聚焦。
+  assert.match(focusFn[0], /setAttribute\("tabindex", "-1"\)/);
+  // 捲動已經由 scrollQuestionIntoView 負責，focus() 不可以再捲一次跟它搶。
+  assert.match(focusFn[0], /focus\(\{ preventScroll: true \}\)/);
+});
+
+// 用滑鼠作答的人不該看到焦點框，用鍵盤的人一定要看到。預設的 :focus 關掉之後，
+// :focus-visible 必須補回來，否則就是把焦點藏起來——那比不做還糟。
+test("the focused question heading is marked only for keyboard users", () => {
+  const styles = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  assert.match(styles, /\.question-title:focus \{\n  outline: none;\n\}/);
+  const visible = styles.match(/\.question-title:focus-visible \{[\s\S]*?\n\}/);
+  assert(visible, "關掉了 :focus 卻沒有補 :focus-visible，鍵盤使用者會看不到焦點在哪");
+  assert.match(visible[0], /outline: 3px solid/);
+});
+
+// 同意書閱讀框的回饋是「不知道裡面的內容要往下捲到底」。原本的設計沒有任何一個
+// 持續存在的訊號：手機不畫捲軸，而底部那條操作列是不透明、絕對定位的，疊在內容
+// 上面，看起來就是框的下緣——文字在它底下被切掉，讀起來像是「就這樣而已」。
+//
+// 下面幾條釘住的是補上的那幾層訊號。它們彼此獨立，所以少任何一層，其他層還在。
+const consentNoticeSource = source.match(/\nfunction renderConsentNotice\([\s\S]*?\n}\n/);
+
+test("the consent steps stay outside the box they tell you to scroll", () => {
+  assert(consentNoticeSource, "找不到 renderConsentNotice");
+  const markup = consentNoticeSource[0];
+
+  // 兩種語言各一份版面。
+  const guides = [...markup.matchAll(/class="consent-step-guide"/g)].map((m) => m.index);
+  const panels = [...markup.matchAll(/class="consent-scroll-panel"/g)].map((m) => m.index);
+  assert.equal(guides.length, 2, "中英各應該有一份步驟條");
+  assert.equal(panels.length, 2, "中英各應該有一個閱讀框");
+
+  for (let i = 0; i < 2; i += 1) {
+    assert(
+      guides[i] < panels[i],
+      "步驟條又被放回閱讀框裡了。步驟 1 寫著『在框裡往下滑』，而它一旦在框裡，"
+      + "開始往下滑的第一件事就是把這句話捲掉。"
+    );
+  }
+});
+
+test("the consent box shows that there is more below it", () => {
+  const markup = consentNoticeSource[0];
+
+  // 漸層：文字看起來是被遮住，不是結束了。
+  assert.equal(
+    [...markup.matchAll(/consent-reader__veil/g)].length, 2,
+    "中英都要有框底的漸層"
+  );
+  // 一顆真的會幫你往下捲的按鈕——說明只能告訴人要做什麼，按鈕直接做掉。
+  assert.equal(
+    [...markup.matchAll(/id="consentScrollMoreBtn"/g)].length, 2,
+    "中英都要有『繼續往下讀』按鈕"
+  );
+  assert.equal(
+    [...markup.matchAll(/aria-controls="consentScrollPanel"/g)].length, 2,
+    "那顆按鈕要指向它捲的那個框"
+  );
+
+  const styles = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  // 到底之後兩者都要收起來，否則就是在說一句假話。
+  assert.match(styles, /\.consent-reader\.is-at-end \.consent-reader__veil \{[^}]*opacity: 0;/);
+  assert.match(styles, /\.consent-reader\.is-at-end \.consent-reader__more \{[^}]*opacity: 0;/);
+  // 捲軸自己也是一層訊號：拉桿很短就等於下面還有很多。
+  assert.match(styles, /\.consent-scroll-panel::-webkit-scrollbar-thumb \{/);
+});
+
+test("reading progress is shown without being read out on every scroll", () => {
+  const markup = consentNoticeSource[0];
+  assert.equal([...markup.matchAll(/id="consentReadProgressBar"/g)].length, 2);
+  assert.equal([...markup.matchAll(/role="progressbar"/g)].length, 2);
+
+  // 百分比每捲一下就變一次，而旁邊的狀態列是 aria-live。把百分比唸出來
+  // ——「31%…34%…38%」——本身就會變成另一道障礙。
+  const percentTags = [...markup.matchAll(/<span class="consent-read-percent"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(percentTags.length, 2);
+  for (const tag of percentTags) assert.match(tag, /aria-hidden="true"/);
+
+  const liveTags = [...markup.matchAll(/<span class="consent-scroll-status"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(liveTags.length, 2);
+  for (const tag of liveTags) assert.match(tag, /aria-live="polite"/);
+});
+
+test("the gate still needs the end of the notice, not just the button", () => {
+  const gate = source.match(/\nfunction setupConsentGate\([\s\S]*?\n}\n/);
+  assert(gate, "找不到 setupConsentGate");
+  // 視覺上做得再清楚，閘門本身不能鬆：沒有讀到最後，按鈕按下去也不算。
+  assert.match(gate[0], /if \(!consentNoticeReachedEnd\) return;/);
+  // 內容短到不需要捲的時候要算已讀，否則閘門會卡在一個永遠到不了的終點。
+  assert.match(gate[0], /scrollable <= END_SLACK/);
+  // 但「量不到」不等於「不用捲」。還沒排版的框兩個高度都回 0，看起來就像已經讀完
+  // ——強制收件者入口會在寄送旗標回來時重繪這一題，實際撞到過。
+  assert.match(gate[0], /if \(!scrollPanel\.clientHeight\) return;/);
+  assert.match(gate[0], /scrollPanel\.clientHeight > 0 && distanceToEnd\(\) <= END_SLACK/);
 });

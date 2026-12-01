@@ -18,7 +18,7 @@ const SUBMISSION_VERSIONS = Object.freeze({
   // v19.16 (2026-11-19): "other chronic disease" and "other cancer type" ask
   // which disease it is, and the other cancer gets the care / last-episode
   // follow-up. v19.15: the chronic follow-up table and the research-staff page.
-  questionnaire_version: "questionnaire/2026-11-23-v19.18-phase1",
+  questionnaire_version: "questionnaire/2026-12-01-v19.19",
   consent_version: "consent/2026-08-26",
   answer_code_schema_version: "question-answer-codes/1.0.0",
   feature_schema_version: "model-features/1.0.0",
@@ -51,8 +51,17 @@ const modules = [
   { id: "result", title: "完成送出", summary: "感謝您的填答。" }
 ];
 
+// The first consent item is the only one that names what the respondent hands
+// over and what we do with it. At an entrance whose reports all go to one
+// mailbox (INSTITUTION_REPORT_RECIPIENTS) the respondent never supplies an
+// email address, so the stock sentence asks them to consent to something that
+// does not happen. loadForcedReportRecipient swaps in the forced wording once
+// /api/session/delivery answers; both strings are translated in i18n.en.options.
+const consentDataUseOwnEmail = "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名與 Email 辨識受試者及寄送結果報告。";
+const consentDataUseForcedRecipient = "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名辨識受試者；我了解結果報告不會寄給我本人，而是統一寄送至本入口指定的機構信箱，再由該機構交付給我。";
+
 const consentOptions = [
-  "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名與 Email 辨識受試者及寄送結果報告。",
+  consentDataUseOwnEmail,
   "我了解本評估結果的準確度受限於數據庫與演算法，若風險不高不代表沒有風險，若風險較高也不代表已罹病。",
   "我了解本服務僅提供癌症相關風險因子的個人化整理與健康教育資訊；結果不代表罹患癌症的機率，不用於癌症診斷、篩檢、早期偵測、疾病預測或治療決策，亦不能取代醫師評估或任何標準醫療檢查。"
 ];
@@ -1115,6 +1124,12 @@ const otherCancerQuestions = [
 let researchIntakeEntrance = false;
 const isResearchIntakeEntrance = () => researchIntakeEntrance;
 
+// An entrance whose institution carries "collectNationalId": true (2026-11-30,
+// 雙和). Independent of researchIntakeEntrance: either, both or neither.
+let collectNationalIdEntrance = false;
+const isNationalIdEntrance = () => collectNationalIdEntrance;
+const NATIONAL_ID_MAX_LENGTH = 20;
+
 // The research staff's page at a research-intake entrance (v19.17,
 // 2026-11-23): the participant's name, medical record number and hospital, so
 // the diagnosis can be filled in later from the medical record. All three are
@@ -1164,11 +1179,26 @@ const questions = [
     minSelected: 3
   },
   { id: "full_name", module: "basic", type: "name", required: true, excludeFromCanonicalContract: true, title: "請填寫受試者姓名", note: "姓名僅用於診所辨識受試者與製作報告，會與 Email 一起存放於限制權限的聯絡資料表，並與醫療資料分開，不會作為模型特徵或研究資料。", field: "contact.full_name", placeholder: "請輸入姓名", appliesIf: () => !researchIntakeEntrance },
+  // Only where the institution asked for it, and the server refuses it from
+  // anywhere else (lib/report-recipients.js, nationalIdProblems). Deliberately
+  // not 身分證字號 alone: the entrance that wants this also sees patients who
+  // hold no 國民身分證, which is why 馬紹爾群島 and 印度 joined the country
+  // question in the same change.
+  {
+    id: "national_id", module: "basic", type: "shorttext", required: true, excludeFromCanonicalContract: true,
+    maxLength: NATIONAL_ID_MAX_LENGTH,
+    title: "身分證字號（外籍請填居留證或護照號碼）",
+    titleEn: "National ID number (non-nationals: resident certificate or passport number)",
+    note: "本欄由院方與病歷核對使用，會與姓名、Email 一起存放於限制權限的聯絡資料，與醫療及研究資料分開，不會作為模型特徵或研究資料。",
+    noteEn: "Used by the hospital to match this questionnaire to your medical record. It is kept with your name and email in the restricted contact data, apart from the medical and research data, and is never used as a model feature or in research.",
+    placeholder: "例如 A123456789", placeholderEn: "For example A123456789",
+    field: "contact.national_id", appliesIf: isNationalIdEntrance
+  },
   { id: "birth_year", module: "basic", type: "number", required: true, title: "您的出生年（西元）", note: "請輸入 4 位數西元年，例如 1980。", field: "demographics.birth_year", placeholder: "輸入您的答案" },
   { id: "height_cm", module: "basic", type: "number", required: true, title: "身高（公分）", note: "請輸入目前身高。", field: "demographics.height_cm", placeholder: "例如 165" },
   { id: "weight_kg", module: "basic", type: "number", required: true, title: "體重（公斤）", note: "請輸入目前體重。", field: "demographics.weight_kg", placeholder: "例如 60" },
   { id: "sex", module: "basic", type: "single", required: true, title: "您的性別？", note: "系統會依您的選擇顯示適用題目。", field: "demographics.sex", options: ["男性", "女性"] },
-  { id: "country", module: "basic", type: "single", renderAs: "dropdown", required: true, title: "您目前居住的國家／地區？", titleEn: "Which country/region do you currently live in?", note: "請選擇最符合您目前居住地的選項。", noteEn: "Select the option that best matches where you currently live.", field: "demographics.country", options: ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南"] },
+  { id: "country", module: "basic", type: "single", renderAs: "dropdown", required: true, title: "您目前居住的國家／地區？", titleEn: "Which country/region do you currently live in?", note: "請選擇最符合您目前居住地的選項。", noteEn: "Select the option that best matches where you currently live.", field: "demographics.country", options: ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南", "馬紹爾群島", "印度"] },
   { id: "race", module: "basic", type: "single", required: true, excludeFromCanonicalContract: true, title: "您認為自己屬於哪一個人種？", note: "請選擇最符合您的選項；若不希望提供，可選擇不回答。", field: "demographics.race", options: ["亞洲裔", "白人", "黑人或非洲裔", "其他族群", "選擇不回答"] },
   { id: "weight_change", module: "basic", type: "single", required: true, title: "近半年內，您的體重是否明顯「下降」？（超過體重5%）", note: "若不確定，請選不確定。", field: "demographics.weight_change_over_5_percent", options: ["是", "否", "不確定"] },
   { id: "exercise_time", module: "basic", type: "single", required: true, title: "每週運動時間", note: "請選擇最接近您一般狀況的選項。", field: "lifestyle.weekly_exercise_time", options: ["幾乎不運動", "30-60 分鐘", "1-2 小時", "多於 2 小時"] },
@@ -1338,10 +1368,13 @@ const i18n = {
       multiRequired: "Please select at least one option, or use \"Not sure how to answer\".",
       consentRequired: "Please select all three confirmation statements before continuing.",
       consentStepsTitle: "How to complete this page",
-      consentStep1: "Scroll through the complete notice below",
-      consentStep2: "After reaching the bottom, press the unlocked button",
-      consentStep3: "Select all three confirmation items, then continue",
-      consentOptionsLocked: "The three confirmation items are locked. Scroll through the notice and press the floating button when it becomes available.",
+      consentStep1: "Scroll through the whole notice inside the box below",
+      consentStep2: "Press the button once it unlocks",
+      consentStep3: "Select all three confirmation items",
+      consentKeepReading: "Keep reading",
+      consentReadProgress: "Reading progress",
+      consentReadPercent: "{percent}% read",
+      consentOptionsLocked: "The three confirmation items are locked. Scroll to the end inside the notice box above, then press the button below it.",
       consentOptionsReady: "Now select all three confirmation items below.",
       consentScrollPrompt: "Scroll to the bottom to finish reading and unlock this button.",
       consentScrollReady: "You have reached the end. Press the button to continue.",
@@ -1455,6 +1488,7 @@ const i18n = {
     },
     options: {
       "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名與 Email 辨識受試者及寄送結果報告。": "I have read and understood the data use notice. I consent to EG BioMed Co. Ltd. processing my questionnaire and health data in de-identified form for the purposes stated above and using my name and email address to identify the participant and deliver the result report.",
+      "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名辨識受試者；我了解結果報告不會寄給我本人，而是統一寄送至本入口指定的機構信箱，再由該機構交付給我。": "I have read and understood the data use notice. I consent to EG BioMed Co. Ltd. processing my questionnaire and health data in de-identified form for the purposes stated above and using my name to identify the participant. I understand that the result report is not sent to me directly: it goes to the institution mailbox set for this entrance, and that institution gives me my copy.",
       "我了解本評估結果的準確度受限於數據庫與演算法，若風險不高不代表沒有風險，若風險較高也不代表已罹病。": "I understand that the accuracy of this assessment is limited by the database and algorithm. A lower risk does not mean no risk, and a higher risk does not mean I have cancer.",
       "我了解本服務僅提供癌症相關風險因子的個人化整理與健康教育資訊；結果不代表罹患癌症的機率，不用於癌症診斷、篩檢、早期偵測、疾病預測或治療決策，亦不能取代醫師評估或任何標準醫療檢查。": "I understand that this service only provides personalized organization of cancer-related risk factors and health education information. The result does not represent the probability of developing cancer, is not used for cancer diagnosis, screening, early detection, disease prediction, or treatment decision-making, and cannot replace a physician’s evaluation or any standard medical examination.",
       "從不": "Never", "很少": "Rarely", "有時": "Sometimes", "經常": "Often", "總是": "Always",
@@ -1464,7 +1498,7 @@ const i18n = {
       "亞洲裔": "Asian", "白人": "White", "黑人或非洲裔": "Black or of African descent", "其他族群": "Another racial group", "選擇不回答": "Prefer not to answer",
       // 本對照表以中文原字串為鍵、全表共用，故泛用詞一旦在別題也拿來當選項就會互相蓋台。
       // 下列國別字串目前全檔僅國別題使用（人種題用的是「其他族群」），新增選項前請先 grep。
-      "臺灣": "Taiwan", "香港": "Hong Kong", "中國": "China", "美國": "United States", "日本": "Japan", "加拿大": "Canada", "馬來西亞": "Malaysia", "越南": "Vietnam",
+      "臺灣": "Taiwan", "香港": "Hong Kong", "中國": "China", "美國": "United States", "日本": "Japan", "加拿大": "Canada", "馬來西亞": "Malaysia", "越南": "Vietnam", "馬紹爾群島": "Marshall Islands", "印度": "India",
       "幾乎不運動": "Almost no exercise", "30-60 分鐘": "30-60 minutes", "1-2 小時": "1-2 hours", "多於 2 小時": "More than 2 hours",
       "12 歲以前（含 12 歲）": "Age 12 or younger", "13 歲以後（含 13 歲）": "Age 13 or older",
       "尚未停經（仍有月經）": "Not menopausal (still menstruating)", "已停經（55 歲或以前停經）": "Menopause at age 55 or earlier", "已停經（55 歲或以後停經）": "Menopause after age 55", "已切除子宮或卵巢": "Uterus or ovaries removed",
@@ -1643,6 +1677,8 @@ const zhUi = {
   of: "題 / 共",
   voice: "語音回答（建立中）",
   saveContinue: "儲存並繼續",
+  consentKeepReading: "繼續往下讀",
+  consentReadProgress: "閱讀進度",
   consentUnlock: "我已閱讀上述告知事項",
   consentUnlocked: "已可勾選同意事項",
   consentScrollPrompt: "請向下滑動閱讀完整內容，即可開啟此按鈕。",
@@ -1686,7 +1722,20 @@ async function loadForcedReportRecipient() {
     const payload = await response.json();
     if (!payload || payload.forced !== true || !payload.email || !payload.label) return;
     forcedReportRecipient = { email: payload.email, label: payload.label };
+    // currentIndex is a position into getActiveQuestions(), and both flags
+    // below change which questions that returns. Nothing guarantees the
+    // respondent is still on the first screen when this lands, so hold the
+    // question by id across the change rather than by its index.
+    const idBefore = getCurrentQuestion()?.id;
     researchIntakeEntrance = payload.research_intake === true;
+    collectNationalIdEntrance = payload.collect_national_id === true;
+    if (idBefore && getCurrentQuestion()?.id !== idBefore) {
+      const moved = getActiveQuestions().findIndex((question) => question.id === idBefore);
+      // -1 means the flags removed the very question on screen (full_name at a
+      // research-intake entrance, where the staff page replaces it). Staying
+      // put is right there: the same index is now the question after it.
+      if (moved >= 0) currentIndex = moved;
+    }
   } catch (error) {
     // Unreachable or unparseable: fall back to asking for an address. The
     // server still redirects the report, so nothing is delivered wrongly --
@@ -1695,12 +1744,26 @@ async function loadForcedReportRecipient() {
     // anyone testing the entrance.
     return;
   }
+  applyForcedConsentCopy();
   // The question on screen may already be one this changes (the email, or the
   // participant's own name question, which the staff page replaces here), and
   // the section list gains the staff section at a research-intake entrance.
   const onScreen = getCurrentQuestion();
   if (onScreen?.type === "email" || (researchIntakeEntrance && onScreen?.id === "full_name")) renderQuestion();
   else if (researchIntakeEntrance && typeof renderModules === "function" && onScreen) renderModules();
+}
+
+// Swapping the first consent item in place keeps the questions array -- which
+// holds a reference to consentOptions -- in step without rebuilding it. Left
+// alone once anything is selected, because multiSelection stores the option
+// label itself and would be holding a string that no longer exists. In
+// practice this runs at startup, long before the notice has been read.
+function applyForcedConsentCopy() {
+  if (!forcedReportRecipient) return;
+  if (consentOptions[0] === consentDataUseForcedRecipient) return;
+  if (multiSelection.size > 0) return;
+  consentOptions[0] = consentDataUseForcedRecipient;
+  if (getCurrentQuestion()?.id === "consent_acknowledgement") renderQuestion();
 }
 
 function getQuestionCopy(question) {
@@ -1968,22 +2031,27 @@ function renderConsentNotice() {
   if (currentLang === "en") {
     return `
       <section class="consent-notice" aria-labelledby="consentNoticeTitle">
-        <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="Consent notice. Scroll to the bottom to continue.">
-        <div class="consent-step-guide" aria-label="${i18n.en.ui.consentStepsTitle}">
+        <div class="consent-step-guide" id="consentStepGuide" aria-label="${i18n.en.ui.consentStepsTitle}">
           <strong>${i18n.en.ui.consentStepsTitle}</strong>
           <ol>
-            <li>${i18n.en.ui.consentStep1}</li>
-            <li>${i18n.en.ui.consentStep2}</li>
-            <li>${i18n.en.ui.consentStep3}</li>
+            <li class="is-current"><span>${i18n.en.ui.consentStep1}</span></li>
+            <li><span>${i18n.en.ui.consentStep2}</span></li>
+            <li><span>${i18n.en.ui.consentStep3}</span></li>
           </ol>
         </div>
+        <div class="consent-reader" id="consentReader">
+        <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="Consent notice. Scroll to the bottom to continue.">
         <div class="consent-notice__section">
           <h3 id="consentNoticeTitle">Data Use and Privacy Notice</h3>
           <dl>
             <div><dt>Who handles the data</dt><dd>EG BioMed Co. Ltd.</dd></div>
             <div><dt>Why we collect it</dt><dd>To organize personalized cancer-related health risk factors, produce your health information report, and support model training and validation.</dd></div>
-            <div><dt>What we collect</dt><dd>Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name and email address for identification and report delivery.</dd></div>
-            <div><dt>How we protect your identity</dt><dd>All questionnaire and health data are de-identified, with a coded record ID used in place of the participant name and email address. The name, email, and code mapping are stored separately in a restricted contact record. The name and email are used only to identify the participant and prepare or deliver the report; they are not used as model features or included in research analysis.</dd></div>
+            <div><dt>What we collect</dt><dd>${forcedReportRecipient
+              ? "Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name for identification and report preparation. This entrance does not ask you for a personal email address."
+              : "Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name and email address for identification and report delivery."} Some partner institutions also ask for an identity document number (national ID, resident certificate or passport number), used only to match the questionnaire to that institution's medical record and kept in the same restricted contact record as the participant name.</dd></div>
+            <div><dt>How we protect your identity</dt><dd>${forcedReportRecipient
+              ? `All questionnaire and health data are de-identified, with a coded record ID used in place of the participant name. The name and code mapping is stored separately in a restricted contact record and is used only to identify the participant and prepare the result report; it is not used as a model feature or included in research analysis. Reports are delivered to the mailbox for ${escapeHtml(forcedReportRecipient.label)}, not to a personal address.`
+              : "All questionnaire and health data are de-identified, with a coded record ID used in place of the participant name and email address. The name, email, and code mapping are stored separately in a restricted contact record. The name and email are used only to identify the participant and prepare or deliver the report; they are not used as model features or included in research analysis."}</dd></div>
             <div><dt>Where it is stored</dt><dd>Microsoft cloud servers in the United States, which meet GDPR and SOC 2 Type II security standards.</dd></div>
             <div><dt>How long it is kept</dt><dd>Research and contact records are kept separately for 5 years from the date of completion. At the end of this period, the contact record and the mapping between your identity and coded record ID will be deleted. The research record will either be destroyed or retained only in a form that can no longer be linked back to you.</dd></div>
             <div><dt>Who may use it</dt><dd>Only authorized EG BioMed staff responsible for research and model validation may use the de-identified data. We will not sell your data or provide it to other companies for advertising, marketing, or unrelated commercial use.</dd></div>
@@ -1998,7 +2066,16 @@ function renderConsentNotice() {
           <button class="text-link inline-info-link" type="button" data-open-service-info>View full service information and limitations</button>
         </div>
         </div>
-        <div class="consent-read-dock">
+        <div class="consent-reader__veil" aria-hidden="true"></div>
+        <button class="consent-reader__more" id="consentScrollMoreBtn" type="button" aria-controls="consentScrollPanel">${i18n.en.ui.consentKeepReading}</button>
+        </div>
+        <div class="consent-read-dock" id="consentReadDock">
+          <div class="consent-read-meter">
+            <div class="consent-read-progress" id="consentReadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${i18n.en.ui.consentReadProgress}">
+              <span class="consent-read-progress__bar" id="consentReadProgressBar"></span>
+            </div>
+            <span class="consent-read-percent" id="consentReadPercent" aria-hidden="true">0%</span>
+          </div>
           <span class="consent-scroll-status" id="consentScrollStatus" aria-live="polite">${ui("consentScrollPrompt")}</span>
           <button class="secondary-action consent-read-action" id="unlockConsentBtn" type="button" disabled>${i18n.en.ui.consentUnlock}</button>
         </div>
@@ -2007,22 +2084,27 @@ function renderConsentNotice() {
   }
   return `
     <section class="consent-notice" aria-labelledby="consentNoticeTitle">
-      <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="知情同意告知事項，請滑動至最後以繼續">
-      <div class="consent-step-guide" aria-label="本頁操作方式">
+      <div class="consent-step-guide" id="consentStepGuide" aria-label="本頁操作方式">
         <strong>請依照以下 3 個步驟完成知情同意</strong>
         <ol>
-            <li>在區塊內向下滑動，完整閱讀告知事項</li>
-            <li>滑到最後後，按下已開啟的大型按鈕</li>
-          <li>勾選三個確認項目，再繼續填寫</li>
+          <li class="is-current"><span>在下面這個框<b>裡面</b>往下滑，讀完告知事項</span></li>
+          <li><span>按下開啟後的按鈕</span></li>
+          <li><span>勾選三個確認項目</span></li>
         </ol>
       </div>
+      <div class="consent-reader" id="consentReader">
+      <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="知情同意告知事項，請滑動至最後以繼續">
       <div class="consent-notice__section">
         <h3 id="consentNoticeTitle">資料使用與隱私告知事項</h3>
         <dl>
           <div><dt>由誰處理資料</dt><dd>愛立基生醫股份有限公司（EG BioMed Co. Ltd.）。</dd></div>
           <div><dt>為什麼收集</dt><dd>用來整理個人化癌症相關健康風險因子、製作您的健康資訊報告，以及進行模型訓練與驗證。</dd></div>
-          <div><dt>會收集哪些資料</dt><dd>年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與寄送報告所需的姓名及 Email。</dd></div>
-          <div><dt>如何保護您的身分</dt><dd>問卷與健康資料皆已去識別化處理，並以代碼編號取代姓名與 Email。姓名、Email 與代碼的對應資料會另外存放在限制權限的聯絡資料表中。姓名與 Email 只用來辨識受試者、製作及寄送結果報告，不會作為模型特徵，也不會納入研究分析。</dd></div>
+          <div><dt>會收集哪些資料</dt><dd>${forcedReportRecipient
+            ? "年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與製作報告所需的姓名。此入口不會向您索取個人 Email。"
+            : "年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與寄送報告所需的姓名及 Email。"}部分合作院所另會要求身分證明文件號碼（身分證字號，或居留證、護照號碼），僅用於與該院病歷核對，與姓名存放在同一份限制權限的聯絡資料表中。</dd></div>
+          <div><dt>如何保護您的身分</dt><dd>${forcedReportRecipient
+            ? `問卷與健康資料皆已去識別化處理，並以代碼編號取代姓名。姓名與代碼的對應資料會另外存放在限制權限的聯絡資料表中，只用來辨識受試者與製作結果報告，不會作為模型特徵，也不會納入研究分析。報告寄送使用的是${escapeHtml(forcedReportRecipient.label)}的信箱，不是您的個人信箱。`
+            : "問卷與健康資料皆已去識別化處理，並以代碼編號取代姓名與 Email。姓名、Email 與代碼的對應資料會另外存放在限制權限的聯絡資料表中。姓名與 Email 只用來辨識受試者、製作及寄送結果報告，不會作為模型特徵，也不會納入研究分析。"}</dd></div>
           <div><dt>資料存放在哪裡</dt><dd>Microsoft 位於美國的雲端伺服器，符合 GDPR 與 SOC 2 Type II 安全標準。</dd></div>
           <div><dt>保存多久</dt><dd>研究資料與聯絡資料會分開保存，自填寫日起保存 5 年。期滿後會刪除聯絡資料及可將代碼連回個人的對應關係；研究資料則會銷毀，或僅以無法再連回您的形式保留。</dd></div>
           <div><dt>誰可以使用</dt><dd>只有愛立基生醫內部經授權、負責研究與模型驗證的工作人員可以使用去識別化資料。我們不會販售您的資料，也不會提供其他公司作廣告、行銷或與本服務無關的商業用途。</dd></div>
@@ -2037,7 +2119,16 @@ function renderConsentNotice() {
         <button class="text-link inline-info-link" type="button" data-open-service-info>查看完整服務說明與限制</button>
       </div>
       </div>
-      <div class="consent-read-dock">
+      <div class="consent-reader__veil" aria-hidden="true"></div>
+      <button class="consent-reader__more" id="consentScrollMoreBtn" type="button" aria-controls="consentScrollPanel">繼續往下讀</button>
+      </div>
+      <div class="consent-read-dock" id="consentReadDock">
+        <div class="consent-read-meter">
+          <div class="consent-read-progress" id="consentReadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="閱讀進度">
+            <span class="consent-read-progress__bar" id="consentReadProgressBar"></span>
+          </div>
+          <span class="consent-read-percent" id="consentReadPercent" aria-hidden="true">0%</span>
+        </div>
         <span class="consent-scroll-status" id="consentScrollStatus" aria-live="polite">${ui("consentScrollPrompt")}</span>
         <button class="secondary-action consent-read-action" id="unlockConsentBtn" type="button" disabled>我已閱讀上述告知事項</button>
       </div>
@@ -2122,13 +2213,181 @@ function renderQuestion() {
   backBtn.disabled = currentIndex === 0;
 }
 
+// Air left above the question block so it does not sit flush against the top
+// of the window.
+const questionScrollOffset = 12;
+
+// How long the alignment is held against late layout shifts above the panel.
+// Long enough for a question illustration or a landing-page image to finish
+// arriving and push the panel down; short enough that it is over before the
+// next answer.
+const questionScrollHoldMs = 400;
+
+// Every move between questions lands the question block at the top of the
+// window, so the first thing read is the question itself.
+//
+// Without this the browser keeps the old scroll position, and the position
+// that suited the previous question's options is wrong for the next
+// question's title: the title, the progress bar and the counter all end up
+// above the fold, and the page opens on an input box with nothing on screen
+// explaining it. Measured after the consent block, the next question starts
+// nearly 300px too high.
+//
+// Deliberately NOT called from renderQuestion(). That also runs on first
+// paint, on the language toggle, and when the entrance's delivery flags come
+// back from the server -- none of those is a move to a new question, and
+// scrolling on any of them would pull the page out from under someone who is
+// mid-sentence. The three places that really do change question call this
+// themselves.
+function scrollQuestionIntoView() {
+  if (!questionArea) return;
+
+  let released = false;
+  const release = () => { released = true; };
+  // Anything that means "I am steering now" ends the hold immediately. The
+  // page must never fight the person using it, and this is the only reason it
+  // could.
+  const releaseEvents = ["wheel", "pointerdown", "keydown"];
+  releaseEvents.forEach((name) => window.addEventListener(name, release, { passive: true }));
+  const stopListening = () => releaseEvents.forEach((name) => window.removeEventListener(name, release));
+
+  const deadline = Date.now() + questionScrollHoldMs;
+
+  const align = () => {
+    if (released) return stopListening();
+
+    // The block itself is measured with offsetTop, not with a rect: one frame
+    // in, it is part-way through its 220ms entry animation, which translates
+    // it. A rect reports that translation and offsetTop does not, so a rect
+    // parks the question a few pixels high -- by a different few pixels each
+    // time, depending where in the animation the frame landed.
+    //
+    // Its container is measured with a rect rather than by walking offsetTop
+    // up to the document, because that walk needs every ancestor above to
+    // have its final height. A rect is relative to the window, so it is
+    // whatever is true in this frame.
+    const anchor = questionArea.offsetParent;
+    if (!anchor) return stopListening();
+    const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY + questionArea.offsetTop - questionScrollOffset);
+    if (Math.abs(window.scrollY - top) > 1) window.scrollTo(0, top);
+
+    // Held across frames rather than done once, and the first frame is not
+    // optional either.
+    //
+    // The first frame: answering a long question for a short one makes the
+    // document shorter, and the browser has a scroll correction of its own
+    // pending for that -- clamping the old offset to the new maximum.
+    // Scrolling synchronously loses that race and the correction puts the
+    // page back where it was.
+    //
+    // The later frames: the panel can still move afterwards, when an image
+    // above it finally claims its height. Re-reading the position each frame
+    // costs nothing and turns an intermittent near miss into a landing.
+    if (Date.now() < deadline) requestAnimationFrame(align);
+    else stopListening();
+  };
+
+  requestAnimationFrame(align);
+}
+
+// Arriving at a new question is two things, and they belong together: the
+// block goes to the top of the window, and its heading takes focus. One entry
+// point, so a path cannot pick up one half and miss the other.
+function enterQuestion() {
+  scrollQuestionIntoView();
+  focusQuestionHeading();
+}
+
+// Without this, whoever is not using a mouse loses the thread. The option
+// button just pressed is gone with the rest of the old question, so focus
+// falls back to <body>: a screen reader says nothing about the question that
+// replaced it, and the next Tab restarts from the top of the page -- through
+// the language buttons and the whole landing page -- to get back to the
+// answer being given.
+//
+// The heading is the right thing to focus, not the first option: it is what
+// the question actually is, it is read out on focus, and Tab from there goes
+// straight into the options. Focusing the input instead would be convenient
+// on a desktop and wrong on a phone, where it raises the keyboard over a
+// question nobody has read yet.
+function focusQuestionHeading() {
+  const heading = questionArea?.querySelector(".question-title");
+  if (!heading) return;
+  // Reachable by script, never by Tab: it is a heading, not a control.
+  heading.setAttribute("tabindex", "-1");
+  // preventScroll because scrollQuestionIntoView is already handling where
+  // the page sits. A browser without it ignores the option and scrolls the
+  // heading into view instead -- the same destination by a rougher road, and
+  // the held alignment corrects it on the next frame.
+  heading.focus({ preventScroll: true });
+}
+
 function setupConsentGate(question) {
   if (question.id !== "consent_acknowledgement") return;
   const unlockButton = document.querySelector("#unlockConsentBtn");
   const optionHint = document.querySelector("#consentOptionHint");
   const scrollPanel = document.querySelector("#consentScrollPanel");
   const scrollStatus = document.querySelector("#consentScrollStatus");
+  const reader = document.querySelector("#consentReader");
+  const readDock = document.querySelector("#consentReadDock");
+  const progressTrack = document.querySelector("#consentReadProgress");
+  const progressBar = document.querySelector("#consentReadProgressBar");
+  const progressLabel = document.querySelector("#consentReadPercent");
+  const moreButton = document.querySelector("#consentScrollMoreBtn");
+  const steps = Array.from(document.querySelectorAll("#consentStepGuide li"));
   consentNoticeReachedEnd = consentNoticeReachedEnd || consentNoticeRead;
+
+  // 12px rather than 0: sub-pixel layout, a trailing margin, or a browser that
+  // rounds the scroll position can leave a couple of pixels that nobody can
+  // scroll away, and the gate would never open.
+  const END_SLACK = 12;
+  const distanceToEnd = () => (scrollPanel
+    ? scrollPanel.scrollHeight - scrollPanel.scrollTop - scrollPanel.clientHeight
+    : 0);
+
+  // Which of the three steps is being done right now. The strip sits outside
+  // the scrolling box, so this is on screen the whole time -- the previous
+  // version put the instructions inside the box, where step 1 told you to
+  // scroll and then scrolled away.
+  const markCurrentStep = () => {
+    const current = consentNoticeRead ? 2 : consentNoticeReachedEnd ? 1 : 0;
+    steps.forEach((step, index) => {
+      step.classList.toggle("is-current", index === current);
+      step.classList.toggle("is-done", index < current);
+    });
+  };
+
+  // The bar answers the question the old design left open: how much of this is
+  // there? A short thumb on a scrollbar says it too, but only on a desktop --
+  // a phone draws no scrollbar at all until the finger is already moving,
+  // which is exactly when it is too late to be a hint.
+  const updateReadingMeter = () => {
+    if (!scrollPanel) return;
+    // A panel that is not laid out yet reports 0 for both heights, which reads
+    // as "there is nothing left to scroll". Until it can be measured, saying
+    // nothing is the only honest answer. This is reachable: at a forced-
+    // recipient entrance applyForcedConsentCopy re-renders this question when
+    // the delivery flags arrive, and the meter was then showing 100% at the
+    // top of a notice nobody had read.
+    if (!scrollPanel.clientHeight) return;
+    const scrollable = scrollPanel.scrollHeight - scrollPanel.clientHeight;
+    const atEnd = scrollable <= END_SLACK || distanceToEnd() <= END_SLACK;
+    const ratio = scrollable <= END_SLACK ? 1 : Math.min(1, Math.max(0, scrollPanel.scrollTop / scrollable));
+    // Position drives the veil and the pill, because both are claims about
+    // what is below the fold right now. The bar follows the gate instead: once
+    // the end has been reached it stays full, so scrolling back to re-read
+    // something never looks like progress being taken away.
+    const percent = consentNoticeReachedEnd ? 100 : Math.round(ratio * 100);
+
+    if (progressBar) progressBar.style.width = `${percent}%`;
+    if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(percent));
+    // aria-hidden, and deliberately: the percentage changes on every frame of
+    // a scroll, and the status line beside it is a live region. Announcing
+    // "31%... 34%... 38%" over the top of the notice would be its own barrier.
+    if (progressLabel) progressLabel.textContent = `${percent}%`;
+    reader?.classList.toggle("is-at-end", atEnd);
+    readDock?.classList.toggle("is-complete", consentNoticeReachedEnd);
+  };
   const updateConsentControls = () => {
     document.querySelectorAll(".option-button").forEach((button) => {
       button.disabled = !consentNoticeRead;
@@ -2139,7 +2398,7 @@ function setupConsentGate(question) {
     if (optionHint) {
       optionHint.textContent = consentNoticeRead
         ? (currentLang === "en" ? i18n.en.ui.consentOptionsReady : "現在請勾選下方三個確認項目。三項都勾選後，再按「三項都已勾選，繼續填寫」。")
-        : (currentLang === "en" ? i18n.en.ui.consentOptionsLocked : "下方三個確認項目目前尚未開啟。請在上方閱讀區向下滑到最後，再按下懸浮按鈕。");
+        : (currentLang === "en" ? i18n.en.ui.consentOptionsLocked : "下方三個確認項目目前尚未開啟。請在上方的閱讀框「裡面」往下滑到最後，再按下框下方的按鈕。");
       optionHint.classList.toggle("is-ready", consentNoticeRead);
     }
     if (unlockButton) {
@@ -2154,18 +2413,51 @@ function setupConsentGate(question) {
         ? (currentLang === "en" ? i18n.en.ui.consentOptionsReady : "已完成閱讀，請勾選下方三個確認項目。")
         : ui(consentNoticeReachedEnd ? "consentScrollReady" : "consentScrollPrompt");
     }
+    markCurrentStep();
+    updateReadingMeter();
   };
   updateConsentControls();
   const checkScrollProgress = () => {
-    if (!scrollPanel || consentNoticeReachedEnd) return;
-    const remaining = scrollPanel.scrollHeight - scrollPanel.scrollTop - scrollPanel.clientHeight;
-    if (remaining <= 12) {
+    if (!scrollPanel) return;
+    // Runs on every scroll now, not only until the gate opens: the veil and
+    // the pill describe where the reader is, and someone who scrolls back up
+    // to check a sentence does have content below them again.
+    // Same measurement, same reason to distrust it -- and here the stakes are
+    // higher: an unmeasurable panel would open the gate on its own, which is
+    // the one thing this gate exists to prevent.
+    if (!consentNoticeReachedEnd && scrollPanel.clientHeight > 0 && distanceToEnd() <= END_SLACK) {
       consentNoticeReachedEnd = true;
       updateConsentControls();
+      return;
     }
+    updateReadingMeter();
   };
   scrollPanel?.addEventListener("scroll", checkScrollProgress, { passive: true });
   requestAnimationFrame(checkScrollProgress);
+
+  // An instruction tells people what to do; this does it for them. "Scroll
+  // inside the box" is the step the feedback said nobody realised was being
+  // asked of them, and on a phone the box and the page scroll the same way,
+  // so the instruction alone is ambiguous in a way a button is not.
+  moreButton?.addEventListener("click", () => {
+    if (!scrollPanel) return;
+    // Just under a full screenful, so the last couple of lines stay on screen
+    // and the sentence can be picked back up -- the same overlap Page Down
+    // has always had.
+    const step = Math.max(120, Math.round(scrollPanel.clientHeight * 0.82));
+    // Assigning scrollTop, not scrollBy({ behavior: "smooth" }). Measured in
+    // the preview: with smooth, every other press was swallowed -- the scroll
+    // position did not move at all, twice out of four presses. A button whose
+    // whole purpose is "move me down" cannot do nothing half the time; that
+    // is the same dead end the feedback is about. Instant and certain beats
+    // animated and occasionally ignored.
+    scrollPanel.scrollTop += step;
+    // Update straight away rather than waiting for the scroll event. The
+    // browser coalesces those and can deliver them a frame or two later, and
+    // a meter that does not move the instant the button is pressed reads as a
+    // button that did not work.
+    checkScrollProgress();
+  });
   unlockButton?.addEventListener("click", () => {
     if (!consentNoticeReachedEnd) return;
     consentNoticeRead = true;
@@ -2555,6 +2847,7 @@ function finishCompositeQuestion(question) {
   const nextQuestion = getCurrentQuestion();
   moduleFeedback = getModuleFeedback(question.module, nextQuestion?.module || "confirm");
   renderQuestion();
+  enterQuestion();
 }
 
 function renderFrequencyMatrix(question) {
@@ -2787,6 +3080,7 @@ function saveAnswer(value, source, structured = null) {
   const nextQuestion = getCurrentQuestion();
   moduleFeedback = getModuleFeedback(fromModuleId, nextQuestion?.module || "confirm");
   renderQuestion();
+  enterQuestion();
 }
 
 function renderConfirmation() {
@@ -3480,7 +3774,9 @@ const AI_API_COUNTRY_CODES = {
   "日本": "TW",
   "加拿大": "CA",
   "馬來西亞": "TW",
-  "越南": "TW"
+  "越南": "TW",
+  "馬紹爾群島": "TW",
+  "印度": "TW"
 };
 
 // ai_api_feature_row 是唯一容許超出所屬 columns 清單的向量：這些欄位不是模型特徵，
@@ -3551,6 +3847,11 @@ function buildContactRow(optimizedFeatureRow, submittedAt) {
     ...(researchIntakeEntrance ? {
       medical_record_number: getAnswerValue(answers, "contact.medical_record_number") || "",
       hospital: getAnswerValue(answers, "contact.hospital") || ""
+    } : {}),
+    // Likewise: present only where the entrance asks for it, and refused by
+    // the server anywhere else (nationalIdProblems).
+    ...(collectNationalIdEntrance ? {
+      national_id: getAnswerValue(answers, "contact.national_id") || ""
     } : {})
   };
 }
@@ -3918,6 +4219,7 @@ backBtn.addEventListener("click", () => {
     skipBtn.hidden = false;
     panelFooter.hidden = false;
     renderQuestion();
+    enterQuestion();
   }
 });
 

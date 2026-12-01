@@ -246,7 +246,7 @@ function dataHandling(question) {
     return "納入正式資料契約與原始作答紀錄，並以國別代碼（TW／US／CA）隨 `ai_api_feature_row` 送至報告後端。"
       + "**用途為決定報告中「人口尺度估計風險」採用哪一國的年齡標準化發生率作為分母，以及引用哪一國的篩檢建議依據**；"
       + "本欄不參與 AI 風險分數運算，也不是規則引擎輸入。後端目前僅具備美國與加拿大之人口基準，"
-      + "其餘選項（臺灣、香港、中國、日本、馬來西亞）與未作答一律採用台灣（國健署）基準，報告會在該行明確標示所用分母。";
+      + "其餘選項（臺灣、香港、中國、日本、馬來西亞、越南、馬紹爾群島、印度）與未作答一律採用台灣（國健署）基準，報告會在該行明確標示所用分母。";
   }
   return "去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。";
 }
@@ -341,8 +341,14 @@ function extractConsentNotice(headingText) {
   const endIndex = appSource.indexOf("consent-read-dock", headingIndex);
   const region = appSource.slice(headingIndex, endIndex < 0 ? undefined : endIndex);
 
-  const items = [...region.matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)]
-    .map(([, term, definition]) => [stripMarkup(term), stripMarkup(definition)]);
+  const zh = /[\u4e00-\u9fff]/.test(headingText);
+  const items = [];
+  for (const [, term, definition] of region.matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)) {
+    const label = stripMarkup(term);
+    for (const variant of expandConsentVariants(definition, zh)) {
+      items.push([label + variant.suffix, stripMarkup(variant.text)]);
+    }
+  }
 
   // The trailing warning block carries the "not a diagnosis" statements.
   const warningHeading = region.match(/consent-notice__section--warning">\s*<h3>([\s\S]*?)<\/h3>/);
@@ -359,6 +365,101 @@ function extractConsentNotice(headingText) {
     warningHeading: warningHeading ? stripMarkup(warningHeading[1]) : null,
     warningParagraphs
   };
+}
+
+// Two of these items say something different at an entrance whose reports all
+// go to one institution mailbox: the respondent never supplies an email
+// address there, so the stock wording would have them consent to something
+// that does not happen to them. app.js therefore renders them as a ternary.
+//
+// Both wordings belong in a document written for ethics review. Printing only
+// one would hide from the reviewer that the other exists, and printing the
+// ternary raw -- which is what the old `${...}` strip did, because it stopped
+// at the first `}` and so cut a nested template literal in half -- put
+// fragments of JavaScript in front of them instead. So a conditional item is
+// expanded into one labelled bullet per branch.
+const FORCED_CONDITION = "${forcedReportRecipient";
+
+function expandConsentVariants(definition, zh) {
+  const start = definition.indexOf(FORCED_CONDITION);
+  if (start < 0) return [{ suffix: "", text: definition }];
+
+  const expression = balancedInterpolation(definition, start);
+  const inner = expression.slice(2, -1).trim();
+  const branches = ternaryBranches(inner);
+  if (!branches) throw new Error("Consent notice: unrecognised conditional wording in app.js");
+
+  const before = definition.slice(0, start);
+  const after = definition.slice(start + expression.length);
+  const [whenForced, otherwise] = branches;
+  return [
+    {
+      suffix: zh ? "（一般入口）" : " (standard entrance)",
+      text: before + unquote(otherwise, zh) + after
+    },
+    {
+      suffix: zh ? "（機構指定收件者入口）" : " (institution-recipient entrance)",
+      text: before + unquote(whenForced, zh) + after
+    }
+  ];
+}
+
+// Walks the braces rather than matching a pattern, so a nested template
+// literal (`...${escapeHtml(...)}...`) does not end the expression early.
+function balancedInterpolation(source, start) {
+  let depth = 0;
+  let quote = null;
+  for (let i = start + 1; i < source.length; i += 1) {
+    const char = source[i];
+    if (quote) {
+      if (char === "\\") i += 1;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === '"' || char === "'" || char === "`") { quote = char; continue; }
+    if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error("Consent notice: unterminated interpolation in app.js");
+}
+
+// Splits `cond ? A : B` at its own `?` and `:`, ignoring any that belong to
+// the wording itself.
+function ternaryBranches(expression) {
+  const question = scanTopLevel(expression, "?");
+  if (question < 0) return null;
+  const colon = scanTopLevel(expression, ":", question + 1);
+  if (colon < 0) return null;
+  return [expression.slice(question + 1, colon).trim(), expression.slice(colon + 1).trim()];
+}
+
+function scanTopLevel(source, target, from = 0) {
+  let depth = 0;
+  let quote = null;
+  for (let i = from; i < source.length; i += 1) {
+    const char = source[i];
+    if (quote) {
+      if (char === "\\") i += 1;
+      else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === '"' || char === "'" || char === "`") { quote = char; continue; }
+    if (char === "(" || char === "{" || char === "[") depth += 1;
+    else if (char === ")" || char === "}" || char === "]") depth -= 1;
+    else if (char === target && depth === 0) return i;
+  }
+  return -1;
+}
+
+// The institution's name is only known at runtime, so it is named rather than
+// left blank -- a reviewer should see where it lands.
+function unquote(literal, zh) {
+  const body = literal.slice(1, -1);
+  const named = body.replace(/\$\{[^{}]*\}/g, zh ? "〔該機構名稱〕" : "[the institution's name]");
+  return named.replace(/\\n/g, " ").replace(/\\"/g, '"').replace(/\\`/g, "`");
 }
 
 function stripMarkup(html) {
