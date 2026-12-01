@@ -295,3 +295,52 @@ test("every question picture sits on a live question and its file exists", () =>
   assert.equal(questionIllustrationFor(byId("email")), "assets/illustrations/remaining-topics-08.jpg");
   assert.equal(questionIllustrationFor(undefined), null);
 });
+
+// 捲動行為只存在於瀏覽器裡，這裡能釘住的是「有沒有漏掉某一條換題路徑」——而那正是
+// 原本的毛病：換了題，瀏覽器卻留在上一題選項的位置，題目標題、進度條與「第 N 題」
+// 全在畫面上方看不見，一打開就是一個沒有題目的輸入框。
+test("every move between questions scrolls the question block to the top of the window", () => {
+  const navigationPaths = [
+    ["saveAnswer", /\nfunction saveAnswer\([\s\S]*?\n}\n/],
+    ["finishCompositeQuestion", /\nfunction finishCompositeQuestion\([\s\S]*?\n}\n/],
+    ["the 上一題 button", /\nbackBtn\.addEventListener\("click"[\s\S]*?\n\}\);\n/]
+  ];
+
+  for (const [name, pattern] of navigationPaths) {
+    const match = source.match(pattern);
+    assert(match, `${name} 在 app.js 裡找不到，這條測試已經對不上程式碼了`);
+    assert.match(
+      match[0],
+      /renderQuestion\(\);\n\s*scrollQuestionIntoView\(\);/,
+      `${name} 換了題卻沒有捲到新題目`
+    );
+  }
+});
+
+// 另一半：renderQuestion() 本身不可以捲。它在首次載入、切換語言，以及入口的寄送旗標
+// 從伺服器回來時都會跑，這三件都不是換題；在那些時候捲動，等於把正在讀的人從畫面上
+// 拉走。所以 scrollQuestionIntoView 的出現次數必須剛好是「一個定義 ＋ 三條換題路徑」。
+test("rendering a question for a reason other than moving to it does not scroll", () => {
+  const occurrences = source.match(/scrollQuestionIntoView\(\)/g) || [];
+  assert.equal(
+    occurrences.length,
+    4,
+    "scrollQuestionIntoView 應該只有一個定義與三個呼叫；多出來的那一個要先確認它真的是換題"
+  );
+
+  const languageToggle = source.match(/\nlanguageButtons\.forEach\([\s\S]*?\n\}\);\n/);
+  assert(languageToggle, "找不到語言切換的處理");
+  assert(
+    !languageToggle[0].includes("scrollQuestionIntoView"),
+    "切換語言不是換題，不應該捲動"
+  );
+});
+
+// 捲到定位之後，瀏覽器的 scroll anchoring 會想把「原本看得到的東西」留在原位，於是
+// 偶爾把剛剛捲好的位置還原回去——偶爾，比從來不做更難查。
+test("the question block is excluded from scroll anchoring", () => {
+  const styles = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+  const rule = styles.match(/\.question-area \{[\s\S]*?\n\}/);
+  assert(rule, "styles.css 裡找不到 .question-area");
+  assert.match(rule[0], /overflow-anchor: none;/);
+});

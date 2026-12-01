@@ -2108,6 +2108,83 @@ function renderQuestion() {
   backBtn.disabled = currentIndex === 0;
 }
 
+// Air left above the question block so it does not sit flush against the top
+// of the window.
+const questionScrollOffset = 12;
+
+// How long the alignment is held against late layout shifts above the panel.
+// Long enough for a question illustration or a landing-page image to finish
+// arriving and push the panel down; short enough that it is over before the
+// next answer.
+const questionScrollHoldMs = 400;
+
+// Every move between questions lands the question block at the top of the
+// window, so the first thing read is the question itself.
+//
+// Without this the browser keeps the old scroll position, and the position
+// that suited the previous question's options is wrong for the next
+// question's title: the title, the progress bar and the counter all end up
+// above the fold, and the page opens on an input box with nothing on screen
+// explaining it. Measured after the consent block, the next question starts
+// nearly 300px too high.
+//
+// Deliberately NOT called from renderQuestion(). That also runs on first
+// paint, on the language toggle, and when the entrance's delivery flags come
+// back from the server -- none of those is a move to a new question, and
+// scrolling on any of them would pull the page out from under someone who is
+// mid-sentence. The three places that really do change question call this
+// themselves.
+function scrollQuestionIntoView() {
+  if (!questionArea) return;
+
+  let released = false;
+  const release = () => { released = true; };
+  // Anything that means "I am steering now" ends the hold immediately. The
+  // page must never fight the person using it, and this is the only reason it
+  // could.
+  const releaseEvents = ["wheel", "pointerdown", "keydown"];
+  releaseEvents.forEach((name) => window.addEventListener(name, release, { passive: true }));
+  const stopListening = () => releaseEvents.forEach((name) => window.removeEventListener(name, release));
+
+  const deadline = Date.now() + questionScrollHoldMs;
+
+  const align = () => {
+    if (released) return stopListening();
+
+    // The block itself is measured with offsetTop, not with a rect: one frame
+    // in, it is part-way through its 220ms entry animation, which translates
+    // it. A rect reports that translation and offsetTop does not, so a rect
+    // parks the question a few pixels high -- by a different few pixels each
+    // time, depending where in the animation the frame landed.
+    //
+    // Its container is measured with a rect rather than by walking offsetTop
+    // up to the document, because that walk needs every ancestor above to
+    // have its final height. A rect is relative to the window, so it is
+    // whatever is true in this frame.
+    const anchor = questionArea.offsetParent;
+    if (!anchor) return stopListening();
+    const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY + questionArea.offsetTop - questionScrollOffset);
+    if (Math.abs(window.scrollY - top) > 1) window.scrollTo(0, top);
+
+    // Held across frames rather than done once, and the first frame is not
+    // optional either.
+    //
+    // The first frame: answering a long question for a short one makes the
+    // document shorter, and the browser has a scroll correction of its own
+    // pending for that -- clamping the old offset to the new maximum.
+    // Scrolling synchronously loses that race and the correction puts the
+    // page back where it was.
+    //
+    // The later frames: the panel can still move afterwards, when an image
+    // above it finally claims its height. Re-reading the position each frame
+    // costs nothing and turns an intermittent near miss into a landing.
+    if (Date.now() < deadline) requestAnimationFrame(align);
+    else stopListening();
+  };
+
+  requestAnimationFrame(align);
+}
+
 function setupConsentGate(question) {
   if (question.id !== "consent_acknowledgement") return;
   const unlockButton = document.querySelector("#unlockConsentBtn");
@@ -2541,6 +2618,7 @@ function finishCompositeQuestion(question) {
   const nextQuestion = getCurrentQuestion();
   moduleFeedback = getModuleFeedback(question.module, nextQuestion?.module || "confirm");
   renderQuestion();
+  scrollQuestionIntoView();
 }
 
 function renderFrequencyMatrix(question) {
@@ -2773,6 +2851,7 @@ function saveAnswer(value, source, structured = null) {
   const nextQuestion = getCurrentQuestion();
   moduleFeedback = getModuleFeedback(fromModuleId, nextQuestion?.module || "confirm");
   renderQuestion();
+  scrollQuestionIntoView();
 }
 
 function renderConfirmation() {
@@ -3887,6 +3966,7 @@ backBtn.addEventListener("click", () => {
     skipBtn.hidden = false;
     panelFooter.hidden = false;
     renderQuestion();
+    scrollQuestionIntoView();
   }
 });
 
