@@ -137,6 +137,7 @@ node /home/site/wwwroot/check-access-events.js
 | 成大 | `nckuq20jayqw3` | 65 | 0/20 | 2026-10-21 |  |  |  | 成大推廣版，持碼者免費取得完整 PDF 報告。**鑄好了還沒發出去** |
 | 陽光診所 | `sunq5jzsuyr` | 67 | 0/5 | 2026-10-28 | | | | 陽光診所 機構線推廣，持碼者免費取得完整 PDF 報告。掃碼入口 `/entry/sunq5jzsuyr`。**報告預設寄給受檢者本人**；若院方要統一收，需設 `INSTITUTION_REPORT_RECIPIENTS` |
 | 品惟惟 | `pwwq5446zy3` | 68 | 0/5 | 2026-10-28 | | | | 品惟惟 機構線推廣，持碼者免費取得完整 PDF 報告。掃碼入口 `/entry/pwwq5446zy3` |
+| JoiiUP | `joiiq20fsmfsv` | 77 | 0/20 | 2026-11-18 | | JoiiUp（測試企業） | SSO 環境變數 | **不是掃碼也不是手打進來的**，見下方「JoiiUp 這一列為什麼沒有通路」。與免費線 `EGJOIICAQ`（額度 5、測試用）是兩條線的兩組碼 |
 
 上表於 2026-10-28 依 `check-access-events.js` 2026-10-27 的輸出補齊，在那之前它一直是空的。三件事要先知道：
 
@@ -164,13 +165,74 @@ https://ai-cancer-risk.eg-bio.com/access/021x29d312fc5yj9vkajrht90gpc3mkc
 
 **額度是唯一的煞車。** QR 被拍照轉傳之後誰都能用。500 用完之後現場看到的拒絕訊息和打錯字一模一樣，所以要主動盯 `remaining`，快用完時 `access:topup` 加額度，**不要重鑄**——重鑄會讓已經印出去的 QR 失效。
 
+### JoiiUp 這一列為什麼沒有通路
+
+`joiiq20fsmfsv` 不會交到任何人手上。它寫在 Render 的環境變數
+`SSO_JOIIUP_ORG_GRANTS` 裡，由 JoiiUp App 的 JWT 交握帶進來：對方送一個 RS256
+簽章的 token，我們驗完簽章，依 token 裡的 `org` 欄位查出這一組碼，然後走跟手
+打代碼完全一樣的兌換流程。使用者從頭到尾看不到代碼。
+
+兩個推論要記住：
+
+- **連結預覽吃額度的問題對這組不成立。** 沒有任何人會拿到 `/entry/joiiq20fsmfsv`，
+  代碼只存在環境變數裡，不會出現在聊天訊息中。
+- **但每成功交握一次仍然兌換一次。** 這條路沒有比較省。對方工程師來回測試會吃
+  額度，20 次很快就會見底，不夠就 `access:topup`，**不要重鑄**——重鑄等於要同時
+  改環境變數，而且已發出的設定會先失效一段時間。
+
+`SSO_JOIIUP_ORG_GRANTS` 的 key 是 token 裡 `org` 欄位的**字面值，分大小寫**
+（`lib/sso-entrance.js` 的 `codeForOrg` 是 `Map.get` 完全比對）。對不上就是
+`unknown_org`，而使用者看到的失敗畫面跟簽章錯誤、過期、重放**完全一樣**——這是
+刻意的，不告訴呼叫方是哪一關沒過。所以對不上的時候現場會像「SSO 整個壞了」。
+
+**查法在 Render Logs**，`server.js` 會把對方實際送來的字串原文寫出來：
+
+```
+SSO hand-off refused: unknown_org (JoiiUp)
+```
+
+括號裡就是該填進 key 的字。不用等對方回信確認大小寫，送一個 token 進來看日誌
+就知道了。
+
+2026-11-18 JoiiUp 回覆「企業先以 JoiiUp 為測試企業」，正式的 org 清單還沒到；
+清單到了之後**每家企業各鑄一組碼、各給額度**，一起加進同一個 JSON。
+
 ### 報告統一寄送
 
-雙和的報告不寄給受檢者，統一寄到院方信箱由他們列印。這是伺服器端的機構白名單，設在 Render 的環境變數。**2026-11-04 已設定上線**，值如下（單行，不可換行）：
+雙和的報告不寄給受檢者，統一寄到院方信箱由他們列印。這是伺服器端的機構白名單，設在 Render 的環境變數。**2026-11-04 已設定上線，2026-11-25 收件信箱由 `4800@s.tmu.edu.tw` 改為 `hmc@s.tmu.edu.tw`。**
 
-```
-INSTITUTION_REPORT_RECIPIENTS={"shuangho":{"label":"雙和醫院","email":"4800@s.tmu.edu.tw","codes":["021x29d312fc5yj9vkajrht90gpc3mkc"],"grants":[63]}}
-```
+⚠️ **本文件不再登載這個變數的完整值，請不要從這裡複製整串貼上去。**
+
+它是一行 JSON，裡面同時放著**所有**機構。2026-11-30 這一節只記了雙和一家，而線上
+實際有兩家——照著貼會把另一家**安靜地刪掉**：`parseReportRecipients` 不會報錯，
+`problems` 是空的，因為少一家的 JSON 本身完全合法。那個入口只是不再特別：受檢者
+重新被問 Email、收案人員頁消失。症狀看起來像問卷壞了，不像設定壞了。
+
+**改法：以線上現值為準，只做你要做的那一個改動。**
+
+1. 在要改的那個 service 的 **Render Shell** 先看現在有什麼（值已經在環境裡，不必
+   經過任何人的剪貼簿）：
+
+   ```bash
+   node scripts/show-report-recipients.js
+   ```
+
+   它印出每一家的代號、名稱、收件信箱與旗標，**不印存取碼**，所以輸出可以直接貼
+   進工單或對話。
+
+2. 到 Environment 複製現值，只加上或改掉你要動的那一個鍵，其他機構一個字都不要動。
+3. 存檔後 Render 會重新部署。跑完再執行一次第 1 步，確認**家數沒有少**、旗標是你
+   要的。
+
+2026-11-30 當時線上是兩家：
+
+| 代號 | 名稱 | 收件信箱 | 旗標 |
+|---|---|---|---|
+| `shuangho` | 雙和醫院 | `hmc@s.tmu.edu.tw` | `collectNationalId` |
+| `egr` | 收案 | `egbiomedai@eg-bio.com` | `staffDiagnosis` |
+
+這張表是那一天的快照，不是權威來源——權威來源永遠是第 1 步的輸出。`egr` 在那天
+之前從未被記在任何文件裡，這正是上面那個陷阱會成立的原因。
 
 ⚠ **2026-10-20 改過格式。** 之前這裡寫的是用 grant_id 當 key 的 `{"63":{...}}`，那個形狀現在不會被解析，啟動時會記一筆錯誤然後整筆丟掉——症狀是受檢者照常被問 Email。改用上面這個：key 是機構代號，底下列這家機構用的代碼。`codes` 和 `grants` 擇一即可（這裡兩個都寫是因為雙和那組 32 字元代碼兩條路都能進，寫滿最省事）。
 
@@ -182,18 +244,45 @@ INSTITUTION_REPORT_RECIPIENTS={"shuangho":{"label":"雙和醫院","email":"4800@
 
 **同意書那句「使用我提供的姓名與 Email 辨識受試者及寄送結果報告」對這個入口不成立**，要 IRB 補件。
 
+### 身分證字號（2026-11-30，雙和要求）
+
+雙和要在個人資料裡多問一題身分證字號，用來跟院內病歷核對。這是**機構層級的開關**，不是全站功能：只有從這個入口進來的人會被問。
+
+要加的就是一個鍵：
+
+```
+"collectNationalId": true
+```
+
+放進 `shuangho` 那一筆裡（例如接在 `"grants":[63]` 後面），**其他機構一個字都不要
+動**。完整的值請照上一節的做法從線上取得，不要從本文件拼出來。
+
+幾件要記住的事：
+
+- **跟 `staffDiagnosis` 互不相干。** 兩個旗標可以各開、同開、都不開。雙和沒有收案人員頁，所以身分證這一題是**受檢者自己填**，排在姓名後面、出生年前面。
+- **只接受 `true` 或整個不寫。** 寫成 `"yes"`、`"true"`（字串）都會讓**那一筆機構被整個丟掉**——症狀是該入口的受檢者又被問 Email。跟格式寫壞是同一種死法，見上面那段。
+- **欄位是寬鬆驗證，故意的。** 只檢查長度 5–20 與字元集（英數字加連字號），不驗身分證檢查碼。因為同一批要收的馬紹爾、印度籍病人根本沒有國民身分證，驗檢查碼會剛好把他們擋掉。題目標題已經寫明「外籍請填居留證或護照號碼」。伺服器會轉成大寫後才存。
+- **值只走 `contact_row`。** 跟姓名、Email 放在一起，不進 `rows`、`answer_code_rows` 或任何特徵向量。其他入口若送了這個鍵，伺服器回 422，不是默默丟掉。
+- **改完一樣要驗。** Render Logs 先看有沒有 `INSTITUTION_REPORT_RECIPIENTS` 開頭的錯；再從該入口進一次，同瀏覽器打 `/api/session/delivery`，應該看到 `"collect_national_id":true`。沒有這個欄位就是旗標沒吃到。
+
+⚠ **這會讓 `contact_row` 多一個屬性，所以 Power Automate 的兩張 Flow trigger schema 要先重貼再合併**，順序跟 v19.17 那次一樣：先貼 schema（新 schema 同時收 v19.18 和 v19.17，所以貼了之後舊站台照常送得出去），再讓站台上線。反過來做會有一段每一筆都被擋的空窗。
+
 ---
 
 ## 聯合品牌（夥伴 logo）
 
 有些夥伴把人從自己的落地頁送進來，希望頁面不要看起來完全是別人的公司。這跟報
-告寄送是兩回事，所以是另一份白名單，設在 Render 的環境變數：
+告寄送是兩回事，所以是另一份白名單，設在 Render 的環境變數。
+
+⚠️ **同一個陷阱在這裡也成立**：這也是「所有夥伴擠在同一行」，而下面這一串同樣
+可能已經不是線上現值。改之前先到 Render 看現值，以現值為基礎改，不要照貼。
 
 ```
-INSTITUTION_BRANDING={"numia":{"name":"Numia Health","logo":"brand/numia-health-colour.svg","logoOnDark":"brand/numia-health-white.svg","codes":["EGNUMEDJ","EGNUMEDEMO"],"hostName":"english","footer":{"summary":"Preventive blood testing, physician care and ongoing health guidance, all from home.","website":"https://numiahealth.ca/"}},"hwakang":{"name":"華康生醫","logo":"brand/hwakang-colour.png","logoOnDark":"brand/hwakang-white.png","codes":["EGHK3FV","EGHKDEMO"],"grants":["43","74"],"logoScale":1.3,"footer":{"summary":{"zh":"專注於高科技基因檢測服務，精準守護華人健康。","en":"Specialists in high-tech genetic testing, safeguarding the health of Chinese communities with precision."},"email":"HuaKangDNA@gmail.com","phone":"0909-956-886","qr":"brand/hwakang-qr.png","phoneLabel":{"zh":"諮詢專線","en":"Consultation line"},"emailLabel":{"zh":"信箱","en":"Email"}}}}
+INSTITUTION_BRANDING={"numia":{"name":"Numia Health","logo":"brand/numia-health-colour.svg","logoOnDark":"brand/numia-health-white.svg","codes":["EGNUMEDJ","EGNUMEDEMO"],"hostName":"english","footer":{"summary":"Preventive blood testing, physician care and ongoing health guidance, all from home.","website":"https://numiahealth.ca/"}},"hwakang":{"name":"華康生醫","logo":"brand/hwakang-colour.png","logoOnDark":"brand/hwakang-white.png","codes":["EGHK3FV","EGHKDEMO"],"grants":["43","74"],"logoScale":1.3,"footer":{"summary":{"zh":"專注於高科技基因檢測服務，精準守護華人健康。","en":"Specialists in high-tech genetic testing, safeguarding the health of Chinese communities with precision."},"email":"HuaKangDNA@gmail.com","phone":"0909-956-886","qr":"brand/hwakang-qr.png","phoneLabel":{"zh":"諮詢專線","en":"Consultation line"},"emailLabel":{"zh":"信箱","en":"Email"}}},"shuangho":{"name":"雙和健康檢查中心","logo":"brand/shuangho-colour.svg","logoOnDark":"brand/shuangho-white.svg","codes":["021x29d312fc5yj9vkajrht90gpc3mkc"],"grants":[63]}}
 ```
 
-上面是 2026-11-16 的實際設定。整串是一個值，貼進 Render 時中間不能有換行。
+上面是 2026-11-16 的設定，2026-11-25 加上 `shuangho`。整串是一個值，貼進 Render
+時中間不能有換行。
 
 沒設這個變數，或某一筆壞掉，頁面就是原本的樣子——不會擋啟動，但會在 Logs 記一
 行 `Branding config:` 開頭的錯誤。
@@ -224,6 +313,29 @@ INSTITUTION_BRANDING={"numia":{"name":"Numia Health","logo":"brand/numia-health-
 
 填了不認得的值（例如 `"zh"`）不會把整筆退掉，是退回 `bilingual` 並在 Logs 記一
 行——為了省我們自己名字的四個字而讓夥伴的 logo 消失，不划算。
+
+### 雙和用的是字標，不是圖標
+
+雙和只給得出投影片截圖（311×180 的 WEBP，標誌本身約 200×60 實際像素，英文副標
+已經糊掉，右邊還被切到）。那個檔案在 26px 的標頭上會是一團模糊，反白版更沒辦法
+從壓縮過的白底截圖裡摳出來。所以 2026-11-25 改成**一行字標**：單純「雙和健康檢
+查中心」八個字，照他們的綠色。
+
+字是 **Noto Sans TC**（SIL Open Font License，可嵌入可商用）SemiBold，用
+fontTools 轉成外框路徑再寫進 SVG——轉成路徑之後就不依賴看的人裝了什麼字型，各家
+手機瀏覽器拿到的寬高一模一樣。
+
+顏色 `#1E7D7A` 是從那張截圖裡標誌筆畫的最暗像素取樣來的，**不是雙和給的色票**。
+他們哪天給了正式色票，改這兩個 SVG 裡的 `fill` 就好，其他都不用動。
+
+**沒有設 `logoScale`。** 華康要 1.3 是因為他們的組合標把高度花在上面的圖案上，
+字只剩一半高；字標沒有這個問題，整個高度都是字。把 `applyInstitutionBranding()`
+套在真的 `index.html` 上、配真的 `styles.css` 量出來是桌機 19.8px、手機 16.3px，
+而我們自己那行字是 16px、icon 是 21px——已經比我們自己的大了，再放大就變成夥伴
+的標比我們顯眼，那正是 `logoScale` 上限要擋的事。
+
+手機（<840px）上這一列會換行，字標自己佔第二行，320px / 367px / 390px 量過都一
+樣，不會擠到語言切換鈕——語言切換鈕本來就是另一個區塊。
 
 ### 替聯名夥伴鑄新碼，記得回來加這裡
 
@@ -454,3 +566,63 @@ npm run access:topup -- --code EGHK3FV --add-uses 1000 --created-by "abbie"
 3. 舊碼仍然可以被兌換——這是已知限制，評估影響時要把它算進去
 
 所以**謹慎決定要不要把代碼印在公開通路上**，這個決定沒有回頭路。
+
+## 6. JoiiUp 交握的 token 效期上限
+
+`lib/sso-token.js` 對 token 的生命週期（`exp` − `iat`）有一道硬性上限，預設
+**900 秒**。它刻意不看對方寫的 `exp`：如果對方的簽發器哪天設錯，我們不該跟著
+把效期放到一週。
+
+2026-11-26 JoiiUp 寄來十張測試 token，效期是**七天**（604800 秒），而且雙方排
+不出共同的十五分鐘視窗來現簽現測。所以加了這個環境變數：
+
+```
+SSO_JOIIUP_MAX_LIFETIME_SECONDS=604800
+```
+
+**這是暫時的。** 等 JoiiUp 的 App 後端可以即時簽發短效 token（他們說正式版是
+5 或 10 分鐘），就把這個變數**整個刪掉**，不要改成別的數字——刪掉才會回到
+`lib/sso-token.js` 的預設值，而那才是這套東西該有的樣子。
+
+三道護欄：
+
+- **有天花板。** 上限 604800 秒（7 天），寫在 `lib/sso-entrance.js` 的
+  `MAX_CONFIGURABLE_LIFETIME_SECONDS`。超過就不吃，不管怎麼設都不可能變成「永遠」。
+- **它也能收緊。** 1 秒以上都接受，所以想要比十五分鐘更短的部署，設在這裡就好，
+  不用去改驗證器。
+- **設錯不會變成放行，也不會把門關掉。** 不是純數字、或超出範圍，就退回 900 秒
+  預設值，並在啟動日誌寫一行。這些走 `warnings` 不走 `problems`——打錯字不該讓整
+  個入口下線，而「門還在、但用的是嚴格預設值」是這個取捨裡安全的那一半。
+
+只要這個值高於 900，**每次啟動**日誌都會印：
+
+```
+SSO config: SSO_JOIIUP_MAX_LIFETIME_SECONDS is 604800s, above the 900s default: ...
+```
+
+看到這行就代表還沒收掉。
+
+### 怎麼確認設定真的生效
+
+**在 Render Shell**（不是自己的終端機），只印 key 不印代碼：
+
+```
+node -e 'const {parseSsoConfig}=require("./lib/sso-entrance");const c=parseSsoConfig(process.env);console.log("enabled:",c.enabled);console.log("missing:",c.missing);console.log("problems:",c.problems);console.log("warnings:",c.warnings);console.log("maxLifetimeSeconds:",c.maxLifetimeSeconds);console.log("issuer:",JSON.stringify(c.issuer));console.log("audience:",JSON.stringify(c.audience));console.log("algorithms:",c.algorithms);console.log("kids:",[...c.keys.keys()]);console.log("org keys:",[...c.orgGrants.keys()]);'
+```
+
+`org keys` 要跟對方 token 裡 `org` 的**字面值完全一樣、分大小寫**。2026-11-18
+他們說測試企業是「JoiiUp」，2026-11-26 送來的 token 寫的卻是 `JOIIUP_TEST`，
+這兩個對 `codeForOrg` 來說是不同的東西。對不上就是 `unknown_org`，而使用者看到
+的畫面跟簽章錯誤、過期、重放**完全一樣**。
+
+### 這條路一樣吃額度
+
+每成功交握一次就兌換一次 `SSO_JOIIUP_ORG_GRANTS` 查出來的那組碼。十張測試
+token 全部測完就是十次。
+
+### render.yaml 原本漏宣告
+
+八個 `SSO_JOIIUP_*` 在 2026-11-18 給了值，卻一直沒寫進 `render.yaml`。Render 的
+Blueprint 同步會**剪掉**沒宣告的變數，值安靜消失，要到下一次重啟才看得出來——
+跟 2026-09-09 那次 `ACCESS_GATE_SESSION_SECRET` 被剪掉是同一種死法。這次連同新
+的那一個，九個一起補上了。

@@ -297,3 +297,73 @@ test("the delivery endpoint is not in the gate exemption list", () => {
   const server = fs.readFileSync(path.join(__dirname, "server.js"), "utf8");
   assert.match(server, /pathname === "\/api\/session\/delivery"/, "the endpoint is not registered");
 });
+
+// --- scripts/show-report-recipients.js ---------------------------------------
+//
+// INSTITUTION_REPORT_RECIPIENTS holds every institution in one JSON line and is
+// changed by pasting a replacement over it. Pasting a copy that is missing an
+// institution is valid JSON, parses without a single problem, and quietly
+// un-special-cases that entrance -- its respondents are asked for their Email
+// again and its staff page disappears. On 2026-11-30 a stale copy out of
+// VENDOR_CODE_DISTRIBUTION.md would have done exactly that to the research
+// intake, which is why this dump exists: read the live value before editing it.
+
+const { describeRecipients } = require("./scripts/show-report-recipients");
+
+const LIVE_SHAPE = JSON.stringify({
+  shuangho: {
+    label: "雙和醫院",
+    email: "hmc@s.tmu.edu.tw",
+    codes: ["aaaa1111bbbb2222cccc3333dddd4444"],
+    grants: [63],
+    collectNationalId: true
+  },
+  egr: {
+    label: "收案",
+    email: "research@example.org",
+    codes: ["eeee5555ffff6666"],
+    staffDiagnosis: true
+  }
+});
+
+test("the dump shows every institution and which flags it carries", () => {
+  const out = describeRecipients(LIVE_SHAPE).join("\n");
+
+  assert.match(out, /institutions: 2/);
+  // Both slugs, so a missing one is visible at a glance -- the whole point.
+  assert.match(out, /\bshuangho\b/);
+  assert.match(out, /\begr\b/);
+  assert.match(out, /雙和醫院/);
+  assert.match(out, /collectNationalId/);
+  assert.match(out, /staffDiagnosis/);
+});
+
+test("the dump never prints a usable access code", () => {
+  // It is meant to be pasted into a ticket or a chat. The codes are the
+  // credential -- an entry link made from one needs no password.
+  const out = describeRecipients(LIVE_SHAPE).join("\n");
+
+  assert.doesNotMatch(out, /aaaa1111bbbb2222cccc3333dddd4444/, "a code reached the output");
+  assert.doesNotMatch(out, /eeee5555ffff6666/, "a code reached the output");
+});
+
+test("the dump says so when the value is unset, and names a dropped institution", () => {
+  const unset = describeRecipients("").join("\n");
+  assert.match(unset, /is not set/);
+  assert.match(unset, /asks the respondent for their own Email/);
+
+  // A flag written as a string drops the whole institution rather than being
+  // coerced, so the count and the problem line are the only warning.
+  const typo = describeRecipients(JSON.stringify({
+    shuangho: {
+      label: "雙和醫院",
+      email: "hmc@s.tmu.edu.tw",
+      codes: ["aaaa1111bbbb2222cccc3333dddd4444"],
+      collectNationalId: "true"
+    }
+  })).join("\n");
+
+  assert.match(typo, /institutions: 0/);
+  assert.match(typo, /problems: 1/);
+  assert.match(typo, /collectNationalId/);
+});

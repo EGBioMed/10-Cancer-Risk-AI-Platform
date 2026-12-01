@@ -50,7 +50,9 @@ const {
   institutionForEntrance,
   recipientForInstitution,
   applyReportRecipient,
-  researchIdentifierProblems
+  researchIdentifierProblems,
+  nationalIdProblems,
+  normalizeNationalId
 } = require("./lib/report-recipients");
 const { createAnthropicClassifier, DEFAULT_MODEL, DEFAULT_EFFORT } = require("./lib/classifier");
 // 與瀏覽器端 app.js 共用同一份實作（UMD，見 api-symptoms.js 開頭）。
@@ -158,6 +160,9 @@ setInterval(() => consumedSessions.sweep(), 30 * 60 * 1000).unref();
 // and the honest answer at that door is the same one a broken link gets.
 const ssoConfig = parseSsoConfig(process.env);
 for (const problem of ssoConfig.problems) console.error("SSO config: " + problem);
+// Warnings do not disable the entrance, so the startup log is the only place
+// they are ever seen. A relaxed token lifetime says so here on every boot.
+for (const warning of ssoConfig.warnings) console.error("SSO config: " + warning);
 if (!ssoConfig.enabled && ssoConfig.missing.length > 0) {
   console.error("SSO entrance disabled, missing: " + ssoConfig.missing.join(", "));
 }
@@ -386,7 +391,9 @@ const AI_API_COUNTRY_CODES = {
   "日本": "TW",
   "加拿大": "CA",
   "馬來西亞": "TW",
-  "越南": "TW"
+  "越南": "TW",
+  "馬紹爾群島": "TW",
+  "印度": "TW"
 };
 
 function buildAiApiFeatureRow(submission) {
@@ -542,6 +549,23 @@ async function receiveSubmission(req, res, sessionPayload) {
     });
     return;
   }
+  // The identity document number (2026-11-30) is the same bargain: the
+  // entrance decides, so it is refused everywhere else and required here. It
+  // is checked before contact_row is rebuilt, because the rebuild below is a
+  // whitelist and would otherwise drop it without a word.
+  const nationalProblems = nationalIdProblems(submission.contact_row, forcedRecipient);
+  if (nationalProblems.length > 0) {
+    sendJson(res, 422, {
+      ok: false,
+      error: "The identity document number does not match this entrance.",
+      details: nationalProblems
+    });
+    return;
+  }
+  const nationalIdentifier = forcedRecipient && forcedRecipient.collectNationalId === true
+    ? { national_id: normalizeNationalId(submission.contact_row.national_id) }
+    : null;
+
   const researchIdentifiers = forcedRecipient && forcedRecipient.staffDiagnosis === true
     ? {
       medical_record_number: submission.contact_row.medical_record_number.trim(),
@@ -569,7 +593,8 @@ async function receiveSubmission(req, res, sessionPayload) {
   submission.email = validEmail;
   submission.contact_row = {
     ...buildContactRow(submission, validFullName, validEmail),
-    ...(researchIdentifiers || {})
+    ...(researchIdentifiers || {}),
+    ...(nationalIdentifier || {})
   };
   const featureValidationError = validateAiApiFeatureRow(submission.ai_api_feature_row);
   if (featureValidationError) {
@@ -1232,7 +1257,15 @@ const server = http.createServer(async (req, res) => {
       // land?" should be a question with an answer, and this one decides
       // whether the conversational page can resolve a reply the rules cannot.
       chat_classifier_configured: Boolean(ANTHROPIC_API_KEY),
-      chat_classifier_model: ANTHROPIC_API_KEY ? CHAT_CLASSIFIER_MODEL : undefined
+      chat_classifier_model: ANTHROPIC_API_KEY ? CHAT_CLASSIFIER_MODEL : undefined,
+      // Whether the JoiiUp hand-off has everything it needs to verify a token.
+      // A boolean, never which of the eight variables is missing: this endpoint
+      // is outside the gate. The entrance refuses every failure to one page on
+      // purpose, so without this the only way to tell "configured" from "not
+      // configured" is the startup log -- and those eight variables were
+      // undeclared in render.yaml until 2026-11-18, which makes a silent prune
+      // the likeliest reason this would ever turn false on its own.
+      sso_entrance_configured: ssoConfig.enabled
     });
     return;
   }
@@ -1299,7 +1332,14 @@ const server = http.createServer(async (req, res) => {
     const payload = getSessionPayload(req);
     const recipient = recipientForSession(payload);
     sendJson(res, 200, recipient
-      ? { ok: true, forced: true, label: recipient.label, email: recipient.email, ...(recipient.staffDiagnosis ? { research_intake: true } : {}) }
+      ? {
+        ok: true,
+        forced: true,
+        label: recipient.label,
+        email: recipient.email,
+        ...(recipient.staffDiagnosis ? { research_intake: true } : {}),
+        ...(recipient.collectNationalId ? { collect_national_id: true } : {})
+      }
       : { ok: true, forced: false });
     return;
   }

@@ -9,7 +9,7 @@
     },
     "questionnaire_version": {
       "type": "string",
-      "enum": ["questionnaire/2026-11-23-v19.18-phase1"]
+      "enum": ["questionnaire/2026-11-30-v19.18-phase1"]
     },
     "consent_version": {
       "type": "string"
@@ -151,7 +151,7 @@
         "country": {
           "type": "string",
           "enum": ["TW", "US", "CA"],
-          "description": "TW is the value sent for every questionnaire option other than 美國 (US) and 加拿大 (CA) -- that is 臺灣, 香港, 中國, 日本, 馬來西亞 and 越南 -- and for an unanswered question. The report then falls back to the Taiwan (HPA) baseline and says so inline, because the backend holds population baselines for the United States and Canada only."
+          "description": "TW is the value sent for every questionnaire option other than 美國 (US) and 加拿大 (CA) -- that is 臺灣, 香港, 中國, 日本, 馬來西亞, 越南, 馬紹爾群島 and 印度 -- and for an unanswered question. The report then falls back to the Taiwan (HPA) baseline and says so inline, because the backend holds population baselines for the United States and Canada only."
         },
         "personal_cancer_types": {
           "type": "string",
@@ -283,6 +283,12 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 50
+        },
+        "national_id": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "description": "Optional, and sent only from an entrance whose institution carries \"collectNationalId\": true (2026-11-30). The participant's identity document number -- a Taiwanese 身分證字號, or a resident certificate or passport number for a non-national -- used by that institution to match this questionnaire to its own medical record. A direct identifier: it belongs in the restricted contact storage beside full_name and email, never in research_row, answer_code_rows or any feature row. The server upper-cases it and validates no checksum, because the entrance that asks for it also sees patients who hold no 身分證."
         }
       },
       "required": [

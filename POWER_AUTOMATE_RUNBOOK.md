@@ -61,9 +61,9 @@ and a frozen ordered feature manifest. See `MODEL_VNEXT_HANDOFF.md`.
 which takes `TW`, `US` or `CA`. It is not a model feature — the model ignores it, and
 risk scores, banding and hazard ratios are the same whichever value is sent. It
 selects the population baseline for the report's population-scale risk figure and
-which country's screening guidance the report cites. Of the questionnaire's seven
-options only 美國 and 加拿大 map to `US` and `CA`; 臺灣, 香港, 中國, 日本 and 馬來西亞
-all send `TW`, as does an unanswered question, and the English report then prints
+which country's screening guidance the report cites. Of the questionnaire's ten
+options only 美國 and 加拿大 map to `US` and `CA`; 臺灣, 香港, 中國, 日本, 馬來西亞,
+越南, 馬紹爾群島 and 印度 all send `TW`, as does an unanswered question, and the English report then prints
 `(Taiwan baseline)` inline so the reader can see the denominator.
 
 **No Flow change is required, and that is why the field was placed here.** The HTTP

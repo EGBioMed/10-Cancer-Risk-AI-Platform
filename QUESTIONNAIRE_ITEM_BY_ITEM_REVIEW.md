@@ -1,10 +1,10 @@
 # 問卷逐題審核文字與邏輯規格
 
-問卷版本：`questionnaire/2026-10-27-v19.10-phase1`  
+問卷版本：`questionnaire/2026-11-30-v19.18-phase1`  
 答案代碼版本：`question-answer-codes/1.0.0`  
 知情同意版本：`consent/2026-08-26`  
-審核範圍：受試者實際會被詢問的 85 個題目定義（含知情同意、姓名與人種題）。
-其中 81 題納入正式資料契約（answer_code_rows）；其餘 4 題分別為知情同意紀錄、聯絡用途（姓名、Email）與刻意排除於契約外的人種題，皆不進入模型特徵或規則引擎運算。各題「資料處理方式」欄已個別註明。
+審核範圍：受試者實際會被詢問的 139 個題目定義（含知情同意、姓名與人種題）。
+其中 131 題納入正式資料契約（answer_code_rows）；其餘 8 題分別為知情同意紀錄、聯絡用途（姓名、Email）與刻意排除於契約外的人種題，皆不進入模型特徵或規則引擎運算。各題「資料處理方式」欄已個別註明。
 
 ## 共通規則
 
@@ -25,7 +25,7 @@
 
 - **由誰處理資料**：愛立基生醫股份有限公司（EG BioMed Co. Ltd.）。
 - **為什麼收集**：用來整理個人化癌症相關健康風險因子、製作您的健康資訊報告，以及進行模型訓練與驗證。
-- **會收集哪些資料**：年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與寄送報告所需的姓名及 Email。
+- **會收集哪些資料**：年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與寄送報告所需的姓名及 Email。部分合作院所另會要求身分證明文件號碼（身分證字號，或居留證、護照號碼），僅用於與該院病歷核對，存放方式與姓名、Email 相同。
 - **如何保護您的身分**：問卷與健康資料皆已去識別化處理，並以代碼編號取代姓名與 Email。姓名、Email 與代碼的對應資料會另外存放在限制權限的聯絡資料表中。姓名與 Email 只用來辨識受試者、製作及寄送結果報告，不會作為模型特徵，也不會納入研究分析。
 - **資料存放在哪裡**：Microsoft 位於美國的雲端伺服器，符合 GDPR 與 SOC 2 Type II 安全標準。
 - **保存多久**：研究資料與聯絡資料會分開保存，自填寫日起保存 5 年。期滿後會刪除聯絡資料及可將代碼連回個人的對應關係；研究資料則會銷毀，或僅以無法再連回您的形式保留。
@@ -42,7 +42,7 @@
 
 - **Who handles the data**: EG BioMed Co. Ltd.
 - **Why we collect it**: To organize personalized cancer-related health risk factors, produce your health information report, and support model training and validation.
-- **What we collect**: Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name and email address for identification and report delivery.
+- **What we collect**: Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name and email address for identification and report delivery. Some partner institutions also ask for an identity document number (national ID, resident certificate or passport number), used only to match the questionnaire to that institution's medical record and stored exactly as the name and email are.
 - **How we protect your identity**: All questionnaire and health data are de-identified, with a coded record ID used in place of the participant name and email address. The name, email, and code mapping are stored separately in a restricted contact record. The name and email are used only to identify the participant and prepare or deliver the report; they are not used as model features or included in research analysis.
 - **Where it is stored**: Microsoft cloud servers in the United States, which meet GDPR and SOC 2 Type II security standards.
 - **How long it is kept**: Research and contact records are kept separately for 5 years from the date of completion. At the end of this period, the contact record and the mapping between your identity and coded record ID will be deleted. The research record will either be destroyed or retained only in a form that can no longer be linked back to you.
@@ -115,7 +115,32 @@
 
 ---
 
-## 3. 您的出生年（西元）
+## 3. 身分證字號（外籍請填居留證或護照號碼）
+
+- **段落**：基本資料
+- **question_id**：`national_id`
+- **資料欄位**：`contact.national_id`
+- **中文題目**：身分證字號（外籍請填居留證或護照號碼）
+- **English**：National ID number (non-nationals: resident certificate or passport number)
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：僅保留於原始作答紀錄（rows）供研究參考，不產生固定答案代碼，也不進入模型或規則引擎輸入。
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 4. 您的出生年（西元）
 
 - **段落**：基本資料
 - **question_id**：`birth_year`
@@ -141,7 +166,7 @@
 
 ---
 
-## 4. 身高（公分）
+## 5. 身高（公分）
 
 - **段落**：基本資料
 - **question_id**：`height_cm`
@@ -167,7 +192,7 @@
 
 ---
 
-## 5. 體重（公斤）
+## 6. 體重（公斤）
 
 - **段落**：基本資料
 - **question_id**：`weight_kg`
@@ -193,7 +218,7 @@
 
 ---
 
-## 6. 您的性別？
+## 7. 您的性別？
 
 - **段落**：基本資料
 - **question_id**：`sex`
@@ -225,14 +250,14 @@
 
 ---
 
-## 7. 您目前居住的國家／地區？
+## 8. 您目前居住的國家／地區？
 
 - **段落**：基本資料
 - **question_id**：`country`
 - **資料欄位**：`demographics.country`
 - **中文題目**：您目前居住的國家／地區？
 - **English**：Which country/region do you currently live in?
-- **資料處理方式**：納入正式資料契約與原始作答紀錄，並以國別代碼（TW／US／CA）隨 `ai_api_feature_row` 送至報告後端。**用途為決定報告中「人口尺度估計風險」採用哪一國的年齡標準化發生率作為分母，以及引用哪一國的篩檢建議依據**；本欄不參與 AI 風險分數運算，也不是規則引擎輸入。後端目前僅具備美國與加拿大之人口基準，其餘選項（臺灣、香港、中國、日本、馬來西亞）與未作答一律採用台灣（國健署）基準，報告會在該行明確標示所用分母。
+- **資料處理方式**：納入正式資料契約與原始作答紀錄，並以國別代碼（TW／US／CA）隨 `ai_api_feature_row` 送至報告後端。**用途為決定報告中「人口尺度估計風險」採用哪一國的年齡標準化發生率作為分母，以及引用哪一國的篩檢建議依據**；本欄不參與 AI 風險分數運算，也不是規則引擎輸入。後端目前僅具備美國與加拿大之人口基準，其餘選項（臺灣、香港、中國、日本、馬來西亞、越南、馬紹爾群島、印度）與未作答一律採用台灣（國健署）基準，報告會在該行明確標示所用分母。
 - **題型**：單選
 - **必填性**：適用時必填，但可使用「不確定怎麼回答」
 - **出現條件**：無額外條件，依題序顯示。
@@ -252,6 +277,8 @@
 | `country.option_06` | 加拿大 | Canada |
 | `country.option_07` | 馬來西亞 | Malaysia |
 | `country.option_08` | 越南 | Vietnam |
+| `country.option_09` | 馬紹爾群島 | Marshall Islands |
+| `country.option_10` | 印度 | India |
 
 **審核結果**
 
@@ -263,7 +290,7 @@
 
 ---
 
-## 8. 您認為自己屬於哪一個人種？
+## 9. 您認為自己屬於哪一個人種？
 
 - **段落**：基本資料
 - **question_id**：`race`
@@ -298,7 +325,7 @@
 
 ---
 
-## 9. 近半年內，您的體重是否明顯「下降」？（超過體重5%）
+## 10. 近半年內，您的體重是否明顯「下降」？（超過體重5%）
 
 - **段落**：基本資料
 - **question_id**：`weight_change`
@@ -331,7 +358,7 @@
 
 ---
 
-## 10. 每週運動時間
+## 11. 每週運動時間
 
 - **段落**：基本資料
 - **question_id**：`exercise_time`
@@ -365,7 +392,7 @@
 
 ---
 
-## 11. 全身性症狀
+## 12. 全身性症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_general`
@@ -404,7 +431,110 @@
 
 ---
 
-## 12. 上消化道症狀
+## 13. 「食慾比平常下降」第一次出現，大約是多久以前？
+
+- **段落**：近期症狀
+- **question_id**：`appetite_loss_onset`
+- **資料欄位**：`symptoms.follow_up.appetite_loss_onset`
+- **中文題目**：「食慾比平常下降」第一次出現，大約是多久以前？
+- **English**：Roughly how long ago did the drop in appetite first start?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `appetite_loss_onset.option_01` | 不到1個月 | Less than 1 month ago |
+| `appetite_loss_onset.option_02` | 1個月到不滿3個月 | 1 to less than 3 months ago |
+| `appetite_loss_onset.option_03` | 3個月到不滿6個月 | 3 to less than 6 months ago |
+| `appetite_loss_onset.option_04` | 半年以上 | 6 months ago or more |
+| `appetite_loss_onset.option_05` | 不確定怎麼回答 | Not sure how to answer |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 14. 「食慾比平常下降」的情況比較接近哪一種？
+
+- **段落**：近期症狀
+- **question_id**：`appetite_loss_course`
+- **資料欄位**：`symptoms.follow_up.appetite_loss_course`
+- **中文題目**：「食慾比平常下降」的情況比較接近哪一種？
+- **English**：Which best describes the drop in appetite since it began?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `appetite_loss_course.option_01` | 持續存在，沒有好過 | It has been there continuously |
+| `appetite_loss_course.option_02` | 反覆出現，時好時壞 | It comes and goes |
+| `appetite_loss_course.option_03` | 出現過，現在已經沒有了 | It happened before but has gone now |
+| `appetite_loss_course.option_04` | 不確定怎麼回答 | Not sure how to answer |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 15. 「食慾比平常下降」有沒有讓您平常吃的量變少？
+
+- **段落**：近期症狀
+- **question_id**：`appetite_loss_intake_effect`
+- **資料欄位**：`symptoms.follow_up.appetite_loss_intake_effect`
+- **中文題目**：「食慾比平常下降」有沒有讓您平常吃的量變少？
+- **English**：Has the drop in appetite reduced how much you usually eat?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `appetite_loss_intake_effect.option_01` | 食量明顯減少 | I eat noticeably less |
+| `appetite_loss_intake_effect.option_02` | 食量稍微減少 | I eat a little less |
+| `appetite_loss_intake_effect.option_03` | 食量沒有改變 | How much I eat has not changed |
+| `appetite_loss_intake_effect.option_04` | 不確定怎麼回答 | Not sure how to answer |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 16. 上消化道症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_upper_digestive`
@@ -445,7 +575,110 @@
 
 ---
 
-## 13. 腸道與下腹部症狀
+## 17. 「吃比較少就飽」第一次出現，大約是多久以前？
+
+- **段落**：近期症狀
+- **question_id**：`early_satiety_onset`
+- **資料欄位**：`symptoms.follow_up.early_satiety_onset`
+- **中文題目**：「吃比較少就飽」第一次出現，大約是多久以前？
+- **English**：Roughly how long ago did feeling full after eating only a little first start?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `early_satiety_onset.option_01` | 不到1個月 | Less than 1 month ago |
+| `early_satiety_onset.option_02` | 1個月到不滿3個月 | 1 to less than 3 months ago |
+| `early_satiety_onset.option_03` | 3個月到不滿6個月 | 3 to less than 6 months ago |
+| `early_satiety_onset.option_04` | 半年以上 | 6 months ago or more |
+| `early_satiety_onset.option_05` | 不確定怎麼回答 | Not sure how to answer |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 18. 「吃比較少就飽」的情況比較接近哪一種？
+
+- **段落**：近期症狀
+- **question_id**：`early_satiety_course`
+- **資料欄位**：`symptoms.follow_up.early_satiety_course`
+- **中文題目**：「吃比較少就飽」的情況比較接近哪一種？
+- **English**：Which best describes feeling full after eating only a little since it began?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `early_satiety_course.option_01` | 持續存在，沒有好過 | It has been there continuously |
+| `early_satiety_course.option_02` | 反覆出現，時好時壞 | It comes and goes |
+| `early_satiety_course.option_03` | 出現過，現在已經沒有了 | It happened before but has gone now |
+| `early_satiety_course.option_04` | 不確定怎麼回答 | Not sure how to answer |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 19. 「吃比較少就飽」有沒有讓您平常吃的量變少？
+
+- **段落**：近期症狀
+- **question_id**：`early_satiety_intake_effect`
+- **資料欄位**：`symptoms.follow_up.early_satiety_intake_effect`
+- **中文題目**：「吃比較少就飽」有沒有讓您平常吃的量變少？
+- **English**：Has feeling full after eating only a little reduced how much you usually eat?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `early_satiety_intake_effect.option_01` | 食量明顯減少 | I eat noticeably less |
+| `early_satiety_intake_effect.option_02` | 食量稍微減少 | I eat a little less |
+| `early_satiety_intake_effect.option_03` | 食量沒有改變 | How much I eat has not changed |
+| `early_satiety_intake_effect.option_04` | 不確定怎麼回答 | Not sure how to answer |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 20. 腸道與下腹部症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_bowel_abdominal`
@@ -472,6 +705,9 @@
 | `symptom_tenesmus` | 頻繁想排便但感覺排不乾淨（裡急後重） | Frequent urge to have a bowel movement with incomplete emptying |
 | `symptom_abnormal_fobt` | 糞便潛血檢查曾發現異常 | Previous abnormal fecal occult blood test |
 | `symptoms_bowel_abdominal.option_08` | 便秘（排便困難或排便次數減少） | Constipation (difficulty passing stool or fewer bowel movements) |
+| `symptoms_bowel_abdominal.option_09` | 經常腹瀉（稀便或水便，持續或反覆） | Frequent diarrhea with loose or watery stools, persistent or recurrent |
+| `symptoms_bowel_abdominal.option_10` | 排便次數明顯增加 | A clear increase in how often you have a bowel movement |
+| `symptoms_bowel_abdominal.option_11` | 突然很想排便、難以忍住（排便急迫感） | A sudden urgent need to have a bowel movement that is hard to hold |
 | `none` | 以上皆無 | None of the above |
 | `unknown` | 不確定 | Not sure |
 
@@ -485,7 +721,7 @@
 
 ---
 
-## 14. 最近 6 個月內，排便習慣改變時，是否主要是大便變稀或排便次數變多？
+## 21. 最近 6 個月內，排便習慣改變時，是否主要是大便變稀或排便次數變多？
 
 - **段落**：近期症狀
 - **question_id**：`stool_loose_or_frequent`
@@ -518,7 +754,7 @@
 
 ---
 
-## 15. 最近 6 個月內，鮮紅色血便總共出現過幾次？
+## 22. 最近 6 個月內，鮮紅色血便總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_hematochezia_repeat_count`
@@ -543,7 +779,7 @@
 
 ---
 
-## 16. 肝膽胰症狀
+## 23. 肝膽胰症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_hepatobiliary`
@@ -569,6 +805,7 @@
 | `symptom_right_upper_abdominal_discomfort` | 右上腹不適或悶痛 | Discomfort or dull pain in the right upper abdomen |
 | `symptom_recent_diabetes_diagnosis` | 過去 2 年內才被診斷糖尿病 | Diabetes newly diagnosed within the past 2 years |
 | `symptom_worsening_diabetes_control` | 已有糖尿病，但血糖控制突然變差 | Sudden worsening of blood glucose control in existing diabetes |
+| `symptoms_hepatobiliary.option_08` | 大便油油亮亮、浮在水面或不容易沖掉（油便） | Oily or greasy stools that float or are hard to flush away |
 | `none` | 以上皆無 | None of the above |
 | `unknown` | 不確定 | Not sure |
 
@@ -582,7 +819,7 @@
 
 ---
 
-## 17. 最近 6 個月內，黃疸總共出現過幾次？
+## 24. 最近 6 個月內，黃疸總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_jaundice_repeat_count`
@@ -607,7 +844,7 @@
 
 ---
 
-## 18. 呼吸系統症狀
+## 25. 呼吸系統症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_respiratory`
@@ -644,7 +881,7 @@
 
 ---
 
-## 19. 最近 6 個月內，呼吸喘或呼吸急促總共出現過幾次？
+## 26. 最近 6 個月內，呼吸喘或呼吸急促總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_shortness_of_breath_repeat_count`
@@ -669,7 +906,7 @@
 
 ---
 
-## 20. 乳房症狀
+## 27. 乳房症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_breast`
@@ -706,7 +943,7 @@
 
 ---
 
-## 21. 這個乳房腫塊，情況比較接近哪一種？
+## 28. 這個乳房腫塊，情況比較接近哪一種？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_breast_lump_course`
@@ -740,7 +977,7 @@
 
 ---
 
-## 22. 這個乳房腫塊，到現在（或第一次到最近一次）大概經過多久？
+## 29. 這個乳房腫塊，到現在（或第一次到最近一次）大概經過多久？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_breast_lump_duration_band`
@@ -775,7 +1012,7 @@
 
 ---
 
-## 23. 泌尿系統症狀
+## 30. 泌尿系統症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_urinary`
@@ -815,7 +1052,7 @@
 
 ---
 
-## 24. 男性生殖系統症狀
+## 31. 男性生殖系統症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_male_reproductive`
@@ -854,7 +1091,7 @@
 
 ---
 
-## 25. 這個睪丸腫塊，情況比較接近哪一種？
+## 32. 這個睪丸腫塊，情況比較接近哪一種？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_testicular_lump_course`
@@ -888,7 +1125,7 @@
 
 ---
 
-## 26. 這個睪丸腫塊，到現在（或第一次到最近一次）大概經過多久？
+## 33. 這個睪丸腫塊，到現在（或第一次到最近一次）大概經過多久？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_testicular_lump_duration_band`
@@ -923,7 +1160,7 @@
 
 ---
 
-## 27. 睪丸疼痛發生的情況
+## 34. 睪丸疼痛發生的情況
 
 - **段落**：近期症狀
 - **question_id**：`testicular_pain_pattern`
@@ -957,7 +1194,7 @@
 
 ---
 
-## 28. 婦科相關症狀
+## 35. 婦科相關症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_gynecological`
@@ -997,7 +1234,7 @@
 
 ---
 
-## 29. 最近 6 個月內，骨盆腔不適或腹圍增加總共出現過幾次？
+## 36. 最近 6 個月內，骨盆腔不適或腹圍增加總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_pelvic_discomfort_or_increased_girth_repeat_count`
@@ -1022,7 +1259,7 @@
 
 ---
 
-## 30. 口腔與喉嚨症狀
+## 37. 口腔與喉嚨症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_oral_throat`
@@ -1046,6 +1283,7 @@
 | `symptom_oral_white_red_patch` | 口腔白斑或紅斑 | A white or red patch in the mouth |
 | `symptom_sore_throat` | 持續或反覆喉嚨痛（非一般感冒） | Persistent or recurrent sore throat not explained by a common cold |
 | `symptom_otalgia` | 持續或反覆耳痛，且耳部檢查沒有明確原因 | Persistent or recurrent ear pain without a clear ear-related cause |
+| `symptom_aspiration_on_liquids` | 喝水或喝湯時容易嗆到 | Choking or coughing when drinking water or soup |
 | `none` | 以上皆無 | None of the above |
 | `unknown` | 不確定 | Not sure |
 
@@ -1059,7 +1297,7 @@
 
 ---
 
-## 31. 最近 6 個月內，口腔潰瘍總共出現過幾次？
+## 38. 最近 6 個月內，口腔潰瘍總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_oral_ulcer_repeat_count`
@@ -1084,7 +1322,7 @@
 
 ---
 
-## 32. 最近 6 個月內，兩次口腔潰瘍之間最短相隔幾天？
+## 39. 最近 6 個月內，兩次口腔潰瘍之間最短相隔幾天？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_oral_ulcer_interval_days`
@@ -1109,7 +1347,7 @@
 
 ---
 
-## 33. 最近 6 個月內，喉嚨痛總共出現過幾次？
+## 40. 最近 6 個月內，喉嚨痛總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_sore_throat_repeat_count`
@@ -1134,7 +1372,7 @@
 
 ---
 
-## 34. 最近 6 個月內，上述口腔症狀總共出現過幾次？
+## 41. 最近 6 個月內，上述口腔症狀總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_mouth_symptoms_repeat_count`
@@ -1159,7 +1397,7 @@
 
 ---
 
-## 35. 最近 6 個月內，兩次上述口腔症狀之間最短相隔幾天？
+## 42. 最近 6 個月內，兩次上述口腔症狀之間最短相隔幾天？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_mouth_symptoms_interval_days`
@@ -1184,7 +1422,7 @@
 
 ---
 
-## 36. 頭頸與鼻部症狀
+## 43. 頭頸與鼻部症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_head_neck_nasal`
@@ -1207,6 +1445,12 @@
 | `symptom_head_neck_mass` | 頭部、臉部或頸部出現新的腫塊 | A new mass in the head, face, or neck |
 | `symptom_nasal_mass` | 鼻腔內或鼻部出現腫塊 | A mass in or around the nose |
 | `symptom_nasal_discharge` | 持續、反覆或單側鼻塞／鼻漏 | Persistent, recurrent, or one-sided nasal blockage or discharge |
+| `symptom_epistaxis` | 不明原因流鼻血 | Unexplained nosebleeds |
+| `symptom_blood_streaked_nasal_discharge` | 鼻涕或痰中帶血絲 | Blood-streaked nasal discharge or phlegm |
+| `symptom_unilateral_aural_fullness_or_hearing_loss` | 單側耳朵悶塞感或聽力變差 | A blocked feeling or reduced hearing in one ear |
+| `symptom_tinnitus` | 耳鳴 | Ringing in the ears |
+| `symptom_diplopia` | 看東西出現雙影（複視） | Double vision |
+| `symptom_unilateral_facial_numbness` | 單側臉部麻木 | Numbness on one side of the face |
 | `none` | 以上皆無 | None of the above |
 | `unknown` | 不確定 | Not sure |
 
@@ -1220,7 +1464,7 @@
 
 ---
 
-## 37. 你剛才提到不只一處腫塊，接下來想請你針對其中一個回答，請問是哪一個？
+## 44. 你剛才提到不只一處腫塊，接下來想請你針對其中一個回答，請問是哪一個？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_hn_lump_site`
@@ -1253,7 +1497,7 @@
 
 ---
 
-## 38. 這個腫塊，情況比較接近哪一種？
+## 45. 這個腫塊，情況比較接近哪一種？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_hn_lump_course`
@@ -1287,7 +1531,7 @@
 
 ---
 
-## 39. 這個腫塊，到現在（或第一次到最近一次）大概經過多久？
+## 46. 這個腫塊，到現在（或第一次到最近一次）大概經過多久？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_hn_lump_duration_band`
@@ -1322,7 +1566,7 @@
 
 ---
 
-## 40. 最近 6 個月內，原因不明的腫塊總共出現過幾次？
+## 47. 最近 6 個月內，原因不明的腫塊總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_mass_repeat_count`
@@ -1347,7 +1591,7 @@
 
 ---
 
-## 41. 最近 6 個月內，兩次原因不明的腫塊之間最短相隔幾天？
+## 48. 最近 6 個月內，兩次原因不明的腫塊之間最短相隔幾天？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_mass_interval_days`
@@ -1372,7 +1616,7 @@
 
 ---
 
-## 42. 神經系統症狀
+## 49. 神經系統症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_neurological`
@@ -1409,7 +1653,7 @@
 
 ---
 
-## 43. 骨骼、血液與淋巴症狀
+## 50. 骨骼、血液與淋巴症狀
 
 - **段落**：近期症狀
 - **question_id**：`symptoms_bone_hematologic`
@@ -1449,7 +1693,7 @@
 
 ---
 
-## 44. 最近 6 個月內，背痛總共出現過幾次？
+## 51. 最近 6 個月內，背痛總共出現過幾次？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_back_pain_repeat_count`
@@ -1474,7 +1718,7 @@
 
 ---
 
-## 45. 這個腫起來的淋巴結，情況比較接近哪一種？
+## 52. 這個腫起來的淋巴結，情況比較接近哪一種？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_lymphadenopathy_course`
@@ -1508,7 +1752,7 @@
 
 ---
 
-## 46. 這個腫起來的淋巴結，到現在（或第一次到最近一次）大概經過多久？
+## 53. 這個腫起來的淋巴結，到現在（或第一次到最近一次）大概經過多久？
 
 - **段落**：近期症狀
 - **question_id**：`symptom_lymphadenopathy_duration_band`
@@ -1543,7 +1787,7 @@
 
 ---
 
-## 47. 最近 6 個月內，您是否曾有便秘，例如排便困難或排便次數減少？
+## 54. 最近 6 個月內，您是否曾有便秘，例如排便困難或排便次數減少？
 
 - **段落**：近期症狀
 - **question_id**：`constipation`
@@ -1576,7 +1820,106 @@
 
 ---
 
-## 48. 最近 6 個月內，您的乳房是否曾有疼痛或脹痛？
+## 55. 最近 6 個月內，您是否經常腹瀉（稀便或水便，持續或反覆）？
+
+- **段落**：近期症狀
+- **question_id**：`diarrhea`
+- **資料欄位**：`rule_inputs.symptom_diarrhea`
+- **中文題目**：最近 6 個月內，您是否經常腹瀉（稀便或水便，持續或反覆）？
+- **English**：During the past 6 months, have you often had diarrhea with loose or watery stools, persistent or recurrent?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 56. 最近 6 個月內，您的排便次數是否明顯增加？
+
+- **段落**：近期症狀
+- **question_id**：`stool_frequency_increased`
+- **資料欄位**：`rule_inputs.symptom_stool_frequency_increased`
+- **中文題目**：最近 6 個月內，您的排便次數是否明顯增加？
+- **English**：During the past 6 months, has the number of bowel movements you have clearly increased?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 57. 最近 6 個月內，您是否曾突然很想排便、難以忍住？
+
+- **段落**：近期症狀
+- **question_id**：`bowel_urgency`
+- **資料欄位**：`rule_inputs.symptom_bowel_urgency`
+- **中文題目**：最近 6 個月內，您是否曾突然很想排便、難以忍住？
+- **English**：During the past 6 months, have you had a sudden urgent need to have a bowel movement that was hard to hold?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 58. 最近 6 個月內，您的乳房是否曾有疼痛或脹痛？
 
 - **段落**：近期症狀
 - **question_id**：`mastalgia`
@@ -1609,7 +1952,7 @@
 
 ---
 
-## 49. 初經（第一次月經）來潮年齡
+## 59. 初經（第一次月經）來潮年齡
 
 - **段落**：女性相關資訊
 - **question_id**：`menarche_age`
@@ -1641,7 +1984,7 @@
 
 ---
 
-## 50. 目前停經（更年期）狀態
+## 60. 目前停經（更年期）狀態
 
 - **段落**：女性相關資訊
 - **question_id**：`menopause_status`
@@ -1675,7 +2018,7 @@
 
 ---
 
-## 51. 第一胎懷孕年齡
+## 61. 第一胎懷孕年齡
 
 - **段落**：女性相關資訊
 - **question_id**：`first_pregnancy_age`
@@ -1710,7 +2053,7 @@
 
 ---
 
-## 52. 產後是否曾哺餵母乳？若有，哺乳時間多長？
+## 62. 產後是否曾哺餵母乳？若有，哺乳時間多長？
 
 - **段落**：女性相關資訊
 - **question_id**：`breastfeeding`
@@ -1744,7 +2087,7 @@
 
 ---
 
-## 53. 是否曾做過子宮頸抹片檢查？結果如何？
+## 63. 是否曾做過子宮頸抹片檢查？結果如何？
 
 - **段落**：女性相關資訊
 - **question_id**：`pap_smear`
@@ -1777,7 +2120,7 @@
 
 ---
 
-## 54. 您最近一次子宮頸抹片檢查是在什麼時候？
+## 64. 您最近一次子宮頸抹片檢查是在什麼時候？
 
 - **段落**：女性相關資訊
 - **question_id**：`pap_smear_timing`
@@ -1811,7 +2154,7 @@
 
 ---
 
-## 55. 過去是否曾使用賀爾蒙藥物？
+## 65. 過去是否曾使用賀爾蒙藥物？
 
 - **段落**：女性相關資訊
 - **question_id**：`hormone_medication`
@@ -1844,7 +2187,7 @@
 
 ---
 
-## 56. 醫師是否曾診斷您有子宮肌瘤、卵巢囊腫、子宮內膜異位或其他婦科良性疾病？
+## 66. 醫師是否曾診斷您有子宮肌瘤、卵巢囊腫、子宮內膜異位或其他婦科良性疾病？
 
 - **段落**：女性相關資訊
 - **question_id**：`benign_gynae_disease`
@@ -1877,7 +2220,7 @@
 
 ---
 
-## 57. 是否有抽菸習慣（現在或過去）？
+## 67. 是否有抽菸習慣（現在或過去）？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`smoking_ever`
@@ -1909,7 +2252,7 @@
 
 ---
 
-## 58. 若有抽菸習慣，是否已戒菸？
+## 68. 若有抽菸習慣，是否已戒菸？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`smoking_quit`
@@ -1941,7 +2284,7 @@
 
 ---
 
-## 59. 是否長期處在二手菸的生活或工作環境？
+## 69. 是否長期處在二手菸的生活或工作環境？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`secondhand_smoke`
@@ -1973,7 +2316,7 @@
 
 ---
 
-## 60. 是否有嚼檳榔習慣（現在或過去）？
+## 70. 是否有嚼檳榔習慣（現在或過去）？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`betel_nut`
@@ -2005,7 +2348,7 @@
 
 ---
 
-## 61. 工作或生活環境是否經常接觸油煙？
+## 71. 工作或生活環境是否經常接觸油煙？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`cooking_fume`
@@ -2037,7 +2380,7 @@
 
 ---
 
-## 62. 每週平均烹調次數
+## 72. 每週平均烹調次數
 
 - **段落**：菸草與環境暴露
 - **question_id**：`cooking_frequency`
@@ -2071,7 +2414,7 @@
 
 ---
 
-## 63. 工作或生活是否長期暴露在空氣污染環境？
+## 73. 工作或生活是否長期暴露在空氣污染環境？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`air_pollution`
@@ -2103,7 +2446,7 @@
 
 ---
 
-## 64. 工作或生活是否常接觸輻射？
+## 74. 工作或生活是否常接觸輻射？
 
 - **段落**：菸草與環境暴露
 - **question_id**：`radiation`
@@ -2135,7 +2478,7 @@
 
 ---
 
-## 65. 過去一個月，每週感到緊張或焦慮的頻率
+## 75. 過去一個月，每週感到緊張或焦慮的頻率
 
 - **段落**：心理健康
 - **question_id**：`stress`
@@ -2169,7 +2512,7 @@
 
 ---
 
-## 66. 過去一個月，每週睡不好或失眠的頻率
+## 76. 過去一個月，每週睡不好或失眠的頻率
 
 - **段落**：心理健康
 - **question_id**：`sleep_problem`
@@ -2203,7 +2546,7 @@
 
 ---
 
-## 67. 過去一個月，每週情緒低落或憂鬱的頻率
+## 77. 過去一個月，每週情緒低落或憂鬱的頻率
 
 - **段落**：心理健康
 - **question_id**：`low_mood`
@@ -2237,7 +2580,7 @@
 
 ---
 
-## 68. 過去一個月，我會反覆回想已經發生的事，想著當時應該怎麼說或怎麼做才對。
+## 78. 過去一個月，我會反覆回想已經發生的事，想著當時應該怎麼說或怎麼做才對。
 
 - **段落**：心理健康
 - **question_id**：`psych_rumination`
@@ -2272,7 +2615,7 @@
 
 ---
 
-## 69. 當我遇到困難或需要幫助時，身邊有人可以依靠。
+## 79. 當我遇到困難或需要幫助時，身邊有人可以依靠。
 
 - **段落**：心理健康
 - **question_id**：`psych_social_support`
@@ -2307,7 +2650,7 @@
 
 ---
 
-## 70. 身邊的人（家人、朋友、同事）曾說過我容易緊張、想太多，或太容易受影響。
+## 80. 身邊的人（家人、朋友、同事）曾說過我容易緊張、想太多，或太容易受影響。
 
 - **段落**：心理健康
 - **question_id**：`psych_neuroticism_informant`
@@ -2342,7 +2685,7 @@
 
 ---
 
-## 71. 以下哪一項最接近您平常的飲食方式？
+## 81. 以下哪一項最接近您平常的飲食方式？
 
 - **段落**：飲食習慣
 - **question_id**：`diet_type`
@@ -2377,7 +2720,7 @@
 
 ---
 
-## 72. 肉類、加工及高溫烹調食物
+## 82. 肉類、加工及高溫烹調食物
 
 - **段落**：飲食習慣
 - **question_id**：`meat_processed_foods`
@@ -2412,7 +2755,7 @@
 
 ---
 
-## 73. 高糖與高脂食物
+## 83. 高糖與高脂食物
 
 - **段落**：飲食習慣
 - **question_id**：`sugar_fat_foods`
@@ -2446,7 +2789,7 @@
 
 ---
 
-## 74. 蔬果、豆類與乳製品
+## 84. 蔬果、豆類與乳製品
 
 - **段落**：飲食習慣
 - **question_id**：`plant_dairy_habits`
@@ -2482,7 +2825,7 @@
 
 ---
 
-## 75. 飲品習慣
+## 85. 飲品習慣
 
 - **段落**：飲食習慣
 - **question_id**：`beverage_habits`
@@ -2516,7 +2859,7 @@
 
 ---
 
-## 76. 您目前是否正在罹患癌症，或過去曾被診斷為癌症？
+## 86. 您目前是否正在罹患癌症，或過去曾被診斷為癌症？
 
 - **段落**：病史與家族史
 - **question_id**：`personal_cancer`
@@ -2549,7 +2892,7 @@
 
 ---
 
-## 77. 目前或過去曾被診斷的癌別為何？
+## 87. 目前或過去曾被診斷的癌別為何？
 
 - **段落**：病史與家族史
 - **question_id**：`personal_cancer_types`
@@ -2580,6 +2923,9 @@
 | `personal_cancer_types.option_10` | 膀胱癌 | Bladder cancer |
 | `personal_cancer_types.option_11` | 腎癌 | Kidney cancer |
 | `personal_cancer_types.option_12` | 其他癌種 | Other cancer type |
+| `personal_cancer_types.option_13` | 鼻咽癌 | Nasopharyngeal cancer |
+| `personal_cancer_types.option_14` | 卵巢癌 | Ovarian cancer |
+| `personal_cancer_types.option_15` | 食道癌 | Esophageal cancer |
 
 **審核結果**
 
@@ -2591,7 +2937,100 @@
 
 ---
 
-## 78. 是否有以下慢性疾病？
+## 88. 您勾選的「其他癌種」是什麼癌症？
+
+- **段落**：病史與家族史
+- **question_id**：`personal_cancer_other_name`
+- **資料欄位**：`medical_history.personal_cancer_other_name`
+- **中文題目**：您勾選的「其他癌種」是什麼癌症？
+- **English**：Which cancer is the "other cancer type" you selected?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 89. 您勾選的「其他癌種」：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`personal_cancer_other_care`
+- **資料欄位**：`medical_history.personal_cancer_other.care`
+- **中文題目**：您勾選的「其他癌種」：是否已就診？
+- **English**：The "other cancer type" you selected: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 90. 您勾選的「其他癌種」：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`personal_cancer_other_last_episode`
+- **資料欄位**：`medical_history.personal_cancer_other.last_episode`
+- **中文題目**：您勾選的「其他癌種」：最近一次發病距今多久？
+- **English**：The "other cancer type" you selected: how long ago was the last episode?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `personal_cancer_other_last_episode.option_01` | 1 個月內 | Within 1 month |
+| `personal_cancer_other_last_episode.option_02` | 1–6 個月 | 1-6 months ago |
+| `personal_cancer_other_last_episode.option_03` | 6–12 個月 | 6-12 months ago |
+| `personal_cancer_other_last_episode.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 91. 是否有以下慢性疾病？
 
 - **段落**：病史與家族史
 - **question_id**：`chronic_conditions`
@@ -2637,7 +3076,7 @@
 
 ---
 
-## 79. 您曾被診斷的肝病種類為何？
+## 92. 您曾被診斷的肝病種類為何？
 
 - **段落**：病史與家族史
 - **question_id**：`liver_disease_etiology`
@@ -2674,7 +3113,1052 @@
 
 ---
 
-## 80. 是否曾有以下經醫療人員確認的病史或事件？
+## 93. 您勾選的「其他慢性疾病」是什麼疾病？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_other_name`
+- **資料欄位**：`medical_history.chronic_other_name`
+- **中文題目**：您勾選的「其他慢性疾病」是什麼疾病？
+- **English**：Which disease is the "other chronic disease" you selected?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 94. 高血壓：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_hypertension`
+- **資料欄位**：`medical_history.chronic_followup.hypertension.care`
+- **中文題目**：高血壓：是否已就診？
+- **English**：Hypertension: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 95. 高血壓：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_hypertension`
+- **資料欄位**：`medical_history.chronic_followup.hypertension.last_episode`
+- **中文題目**：高血壓：最近一次發病距今多久？
+- **English**：Hypertension: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_hypertension.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_hypertension.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_hypertension.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_hypertension.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 96. 糖尿病／高血糖：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_diabetes`
+- **資料欄位**：`medical_history.chronic_followup.diabetes.care`
+- **中文題目**：糖尿病／高血糖：是否已就診？
+- **English**：Diabetes / high blood sugar: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 97. 糖尿病／高血糖：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_diabetes`
+- **資料欄位**：`medical_history.chronic_followup.diabetes.last_episode`
+- **中文題目**：糖尿病／高血糖：最近一次發病距今多久？
+- **English**：Diabetes / high blood sugar: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_diabetes.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_diabetes.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_diabetes.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_diabetes.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 98. 高血脂／高膽固醇：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_hyperlipidemia`
+- **資料欄位**：`medical_history.chronic_followup.hyperlipidemia.care`
+- **中文題目**：高血脂／高膽固醇：是否已就診？
+- **English**：High lipids / cholesterol: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 99. 高血脂／高膽固醇：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_hyperlipidemia`
+- **資料欄位**：`medical_history.chronic_followup.hyperlipidemia.last_episode`
+- **中文題目**：高血脂／高膽固醇：最近一次發病距今多久？
+- **English**：High lipids / cholesterol: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_hyperlipidemia.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_hyperlipidemia.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_hyperlipidemia.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_hyperlipidemia.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 100. 肝病（B 型肝炎／C 型肝炎／肝硬化）：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_liver_disease`
+- **資料欄位**：`medical_history.chronic_followup.liver_disease.care`
+- **中文題目**：肝病（B 型肝炎／C 型肝炎／肝硬化）：是否已就診？
+- **English**：Liver disease: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 101. 肝病（B 型肝炎／C 型肝炎／肝硬化）：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_liver_disease`
+- **資料欄位**：`medical_history.chronic_followup.liver_disease.last_episode`
+- **中文題目**：肝病（B 型肝炎／C 型肝炎／肝硬化）：最近一次發病距今多久？
+- **English**：Liver disease: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_liver_disease.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_liver_disease.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_liver_disease.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_liver_disease.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 102. 胃食道逆流：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_gerd`
+- **資料欄位**：`medical_history.chronic_followup.gerd.care`
+- **中文題目**：胃食道逆流：是否已就診？
+- **English**：Gastroesophageal reflux: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 103. 胃食道逆流：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_gerd`
+- **資料欄位**：`medical_history.chronic_followup.gerd.last_episode`
+- **中文題目**：胃食道逆流：最近一次發病距今多久？
+- **English**：Gastroesophageal reflux: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_gerd.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_gerd.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_gerd.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_gerd.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 104. 心臟病／心律不整：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_heart_disease`
+- **資料欄位**：`medical_history.chronic_followup.heart_disease.care`
+- **中文題目**：心臟病／心律不整：是否已就診？
+- **English**：Heart disease / arrhythmia: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 105. 心臟病／心律不整：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_heart_disease`
+- **資料欄位**：`medical_history.chronic_followup.heart_disease.last_episode`
+- **中文題目**：心臟病／心律不整：最近一次發病距今多久？
+- **English**：Heart disease / arrhythmia: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_heart_disease.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_heart_disease.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_heart_disease.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_heart_disease.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 106. 甲狀腺疾病：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_thyroid`
+- **資料欄位**：`medical_history.chronic_followup.thyroid.care`
+- **中文題目**：甲狀腺疾病：是否已就診？
+- **English**：Thyroid disease: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 107. 甲狀腺疾病：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_thyroid`
+- **資料欄位**：`medical_history.chronic_followup.thyroid.last_episode`
+- **中文題目**：甲狀腺疾病：最近一次發病距今多久？
+- **English**：Thyroid disease: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_thyroid.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_thyroid.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_thyroid.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_thyroid.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 108. 氣喘／慢性肺阻塞（COPD）：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_asthma_copd`
+- **資料欄位**：`medical_history.chronic_followup.asthma_copd.care`
+- **中文題目**：氣喘／慢性肺阻塞（COPD）：是否已就診？
+- **English**：Asthma / COPD: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 109. 氣喘／慢性肺阻塞（COPD）：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_asthma_copd`
+- **資料欄位**：`medical_history.chronic_followup.asthma_copd.last_episode`
+- **中文題目**：氣喘／慢性肺阻塞（COPD）：最近一次發病距今多久？
+- **English**：Asthma / COPD: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_asthma_copd.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_asthma_copd.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_asthma_copd.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_asthma_copd.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 110. 痛風／高尿酸：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_gout`
+- **資料欄位**：`medical_history.chronic_followup.gout.care`
+- **中文題目**：痛風／高尿酸：是否已就診？
+- **English**：Gout / high uric acid: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 111. 痛風／高尿酸：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_gout`
+- **資料欄位**：`medical_history.chronic_followup.gout.last_episode`
+- **中文題目**：痛風／高尿酸：最近一次發病距今多久？
+- **English**：Gout / high uric acid: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_gout.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_gout.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_gout.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_gout.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 112. 關節炎（含類風濕性）：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_arthritis`
+- **資料欄位**：`medical_history.chronic_followup.arthritis.care`
+- **中文題目**：關節炎（含類風濕性）：是否已就診？
+- **English**：Arthritis: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 113. 關節炎（含類風濕性）：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_arthritis`
+- **資料欄位**：`medical_history.chronic_followup.arthritis.last_episode`
+- **中文題目**：關節炎（含類風濕性）：最近一次發病距今多久？
+- **English**：Arthritis: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_arthritis.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_arthritis.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_arthritis.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_arthritis.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 114. 憂鬱症／焦慮症：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_mental`
+- **資料欄位**：`medical_history.chronic_followup.mental.care`
+- **中文題目**：憂鬱症／焦慮症：是否已就診？
+- **English**：Depression / anxiety: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 115. 憂鬱症／焦慮症：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_mental`
+- **資料欄位**：`medical_history.chronic_followup.mental.last_episode`
+- **中文題目**：憂鬱症／焦慮症：最近一次發病距今多久？
+- **English**：Depression / anxiety: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_mental.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_mental.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_mental.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_mental.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 116. 中風病史：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_stroke`
+- **資料欄位**：`medical_history.chronic_followup.stroke.care`
+- **中文題目**：中風病史：是否已就診？
+- **English**：Stroke: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 117. 中風病史：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_stroke`
+- **資料欄位**：`medical_history.chronic_followup.stroke.last_episode`
+- **中文題目**：中風病史：最近一次發病距今多久？
+- **English**：Stroke: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_stroke.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_stroke.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_stroke.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_stroke.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 118. 腎臟病／洗腎：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_kidney`
+- **資料欄位**：`medical_history.chronic_followup.kidney.care`
+- **中文題目**：腎臟病／洗腎：是否已就診？
+- **English**：Kidney disease / dialysis: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 119. 腎臟病／洗腎：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_kidney`
+- **資料欄位**：`medical_history.chronic_followup.kidney.last_episode`
+- **中文題目**：腎臟病／洗腎：最近一次發病距今多久？
+- **English**：Kidney disease / dialysis: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_kidney.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_kidney.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_kidney.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_kidney.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 120. 自體免疫疾病（乾燥症、紅斑性狼瘡等）：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_autoimmune`
+- **資料欄位**：`medical_history.chronic_followup.autoimmune.care`
+- **中文題目**：自體免疫疾病（乾燥症、紅斑性狼瘡等）：是否已就診？
+- **English**：Autoimmune disease: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 121. 自體免疫疾病（乾燥症、紅斑性狼瘡等）：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_autoimmune`
+- **資料欄位**：`medical_history.chronic_followup.autoimmune.last_episode`
+- **中文題目**：自體免疫疾病（乾燥症、紅斑性狼瘡等）：最近一次發病距今多久？
+- **English**：Autoimmune disease: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_autoimmune.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_autoimmune.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_autoimmune.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_autoimmune.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 122. 其他慢性疾病：是否已就診？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_care_other_unclassified`
+- **資料欄位**：`medical_history.chronic_followup.other_unclassified.care`
+- **中文題目**：其他慢性疾病：是否已就診？
+- **English**：Other chronic disease: have you seen a doctor for it?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `yes` | 是 | Yes |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 123. 其他慢性疾病：最近一次發病距今多久？
+
+- **段落**：病史與家族史
+- **question_id**：`chronic_last_episode_other_unclassified`
+- **資料欄位**：`medical_history.chronic_followup.other_unclassified.last_episode`
+- **中文題目**：其他慢性疾病：最近一次發病距今多久？
+- **English**：Other chronic disease: how long ago was the last flare-up?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `chronic_last_episode_other_unclassified.option_01` | 1 個月內 | Within 1 month |
+| `chronic_last_episode_other_unclassified.option_02` | 1–6 個月 | 1-6 months ago |
+| `chronic_last_episode_other_unclassified.option_03` | 6–12 個月 | 6-12 months ago |
+| `chronic_last_episode_other_unclassified.option_04` | 1 年以上 | Over 1 year ago |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 124. 是否曾有以下經醫療人員確認的病史或事件？
 
 - **段落**：病史與家族史
 - **question_id**：`vnext_diagnosed_conditions`
@@ -2711,7 +4195,146 @@
 
 ---
 
-## 81. 醫師是否曾診斷您有睪丸炎或副睪炎？
+## 125. 醫師是否曾診斷您得過「急性胰臟炎」？
+
+- **段落**：病史與家族史
+- **question_id**：`acute_pancreatitis`
+- **資料欄位**：`medical_history.acute_pancreatitis`
+- **中文題目**：醫師是否曾診斷您得過「急性胰臟炎」？
+- **English**：Has a clinician ever diagnosed you with acute pancreatitis?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `acute_pancreatitis.option_01` | 是，曾由醫師診斷 | Yes, diagnosed by a clinician |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 126. 急性胰臟炎總共發作過幾次？
+
+- **段落**：病史與家族史
+- **question_id**：`acute_pancreatitis_episodes`
+- **資料欄位**：`medical_history.acute_pancreatitis_episodes`
+- **中文題目**：急性胰臟炎總共發作過幾次？
+- **English**：How many times have you had acute pancreatitis?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `acute_pancreatitis_episodes.option_01` | 1 次 | Once |
+| `acute_pancreatitis_episodes.option_02` | 2 次 | Twice |
+| `acute_pancreatitis_episodes.option_03` | 3 次以上 | 3 or more times |
+| `unknown` | 不記得 | I do not remember |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 127. 最近一次急性胰臟炎發作，大約是多久以前？
+
+- **段落**：病史與家族史
+- **question_id**：`acute_pancreatitis_last_episode`
+- **資料欄位**：`medical_history.acute_pancreatitis_last_episode`
+- **中文題目**：最近一次急性胰臟炎發作，大約是多久以前？
+- **English**：Roughly how long ago was your most recent episode of acute pancreatitis?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `acute_pancreatitis_last_episode.option_01` | 1 年內 | Within the past year |
+| `acute_pancreatitis_last_episode.option_02` | 1 年到不滿 3 年 | 1 to less than 3 years ago |
+| `acute_pancreatitis_last_episode.option_03` | 3 年到不滿 5 年 | 3 to less than 5 years ago |
+| `acute_pancreatitis_last_episode.option_04` | 5 年以上 | 5 or more years ago |
+| `unknown` | 不記得 | I do not remember |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 128. 醫師說急性胰臟炎主要是什麼原因引起的？
+
+- **段落**：病史與家族史
+- **question_id**：`acute_pancreatitis_cause`
+- **資料欄位**：`medical_history.acute_pancreatitis_cause`
+- **中文題目**：醫師說急性胰臟炎主要是什麼原因引起的？
+- **English**：What did the clinician say mainly caused the acute pancreatitis?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `acute_pancreatitis_cause.option_01` | 膽結石或膽道結石 | Gallstones or bile duct stones |
+| `acute_pancreatitis_cause.option_02` | 喝酒 | Alcohol |
+| `acute_pancreatitis_cause.option_03` | 血中三酸甘油酯很高 | Very high blood triglycerides |
+| `acute_pancreatitis_cause.option_04` | 藥物引起 | A medication |
+| `acute_pancreatitis_cause.option_05` | 其他原因 | Another cause |
+| `acute_pancreatitis_cause.option_06` | 醫師沒有說明，或找不到原因 | No cause was given or found |
+| `unknown` | 不記得 | I do not remember |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 129. 醫師是否曾診斷您有睪丸炎或副睪炎？
 
 - **段落**：病史與家族史
 - **question_id**：`orchitis_epididymitis`
@@ -2744,7 +4367,41 @@
 
 ---
 
-## 82. 您過去是否做過 PSA（攝護腺特異抗原）檢查？結果是否曾被告知偏高？
+## 130. 醫師是否曾告訴您有鼻息肉？目前處理狀況是？
+
+- **段落**：病史與家族史
+- **question_id**：`nasal_polyp`
+- **資料欄位**：`rule_inputs.nasal_polyp_untreated`
+- **中文題目**：醫師是否曾告訴您有鼻息肉？目前處理狀況是？
+- **English**：Has a clinician ever told you that you have a nasal polyp, and was it treated?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：以固定答案代碼儲存；不確定為 null；條件不適用為 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `nasal_polyp.option_01` | 是，但尚未治療 | 是，但尚未治療 |
+| `nasal_polyp.option_02` | 是，已接受治療 | 是，已接受治療 |
+| `no` | 否 | No |
+| `unknown` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 131. 您過去是否做過 PSA（攝護腺特異抗原）檢查？結果是否曾被告知偏高？
 
 - **段落**：病史與家族史
 - **question_id**：`psa_history`
@@ -2778,7 +4435,7 @@
 
 ---
 
-## 83. 家族成員（一等親內）是否有癌症史？
+## 132. 家族成員（一等親內）是否有癌症史？
 
 - **段落**：病史與家族史
 - **question_id**：`family_cancer`
@@ -2811,7 +4468,7 @@
 
 ---
 
-## 84. 承上題，若有家族成員（一等親內）癌症史，請列出是什麼癌症？
+## 133. 承上題，若有家族成員（一等親內）癌症史，請列出是什麼癌症？
 
 - **段落**：病史與家族史
 - **question_id**：`family_self_types`
@@ -2842,6 +4499,9 @@
 | `family_self_types.option_10` | 膀胱癌 | Bladder cancer |
 | `family_self_types.option_11` | 腎癌 | Kidney cancer |
 | `family_self_types.option_12` | 其他癌種 | Other cancer type |
+| `family_self_types.option_13` | 鼻咽癌 | Nasopharyngeal cancer |
+| `family_self_types.option_14` | 卵巢癌 | Ovarian cancer |
+| `family_self_types.option_15` | 食道癌 | Esophageal cancer |
 
 **審核結果**
 
@@ -2853,7 +4513,77 @@
 
 ---
 
-## 85. 請填寫您的 Email
+## 134. 罹患肺癌的一等親是哪一位？
+
+- **段落**：病史與家族史
+- **question_id**：`family_lung_relatives`
+- **資料欄位**：`rule_inputs.family_cancer_history_lung_sibling`
+- **中文題目**：罹患肺癌的一等親是哪一位？
+- **English**：Which first-degree relative had lung cancer?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：複選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：已回答時：勾選選項=1、未勾選選項=0；整題不確定或不適用時保留 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `family_lung_relatives.option_01` | 父親 | Father |
+| `family_lung_relatives.option_02` | 母親 | Mother |
+| `family_lung_relatives.option_03` | 兄弟姊妹 | Sibling |
+| `family_lung_relatives.option_04` | 子女 | Child |
+| `none` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 135. 罹患肝癌的一等親是哪一位？
+
+- **段落**：病史與家族史
+- **question_id**：`family_liver_relatives`
+- **資料欄位**：`rule_inputs.family_cancer_history_liver_mother`
+- **中文題目**：罹患肝癌的一等親是哪一位？
+- **English**：Which first-degree relative had liver cancer?
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：複選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：已回答時：勾選選項=1、未勾選選項=0；整題不確定或不適用時保留 null。
+
+**選項與固定代碼**
+
+| code | 中文選項 | English |
+|---|---|---|
+| `family_liver_relatives.option_01` | 父親 | Father |
+| `family_liver_relatives.option_02` | 母親 | Mother |
+| `family_liver_relatives.option_03` | 兄弟姊妹 | Sibling |
+| `family_liver_relatives.option_04` | 子女 | Child |
+| `none` | 不確定 | Not sure |
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 136. 請填寫您的 Email
 
 - **段落**：聯絡資料
 - **question_id**：`email`
@@ -2867,6 +4597,81 @@
 - **作答文字規則**：必須符合 Email 格式；不提供「不確定」。用於寄送報告，不應作為模型 feature。
 - **後續追問／影響**：無直接觸發的額外畫面追問。
 - **儲存規則**：保存於受限權限聯絡資料，不應進入模型或研究 feature row。
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 137. 【收案人員填寫】受試者姓名
+
+- **段落**：staff
+- **question_id**：`staff_patient_name`
+- **資料欄位**：`contact.staff_full_name`
+- **中文題目**：【收案人員填寫】受試者姓名
+- **English**：[Research staff] Participant's name
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：文字格式輸入
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：僅保留於原始作答紀錄（rows）供研究參考，不產生固定答案代碼，也不進入模型或規則引擎輸入。
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 138. 【收案人員填寫】病歷號碼
+
+- **段落**：staff
+- **question_id**：`staff_medical_record_number`
+- **資料欄位**：`contact.medical_record_number`
+- **中文題目**：【收案人員填寫】病歷號碼
+- **English**：[Research staff] Medical record number
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：僅保留於原始作答紀錄（rows）供研究參考，不產生固定答案代碼，也不進入模型或規則引擎輸入。
+
+**審核結果**
+
+- [ ] 保留
+- [ ] 修改
+- [ ] 刪除
+- [ ] 待臨床／模型／法規確認
+- 修改說明：
+
+---
+
+## 139. 【收案人員填寫】醫院
+
+- **段落**：staff
+- **question_id**：`staff_hospital`
+- **資料欄位**：`contact.hospital`
+- **中文題目**：【收案人員填寫】醫院
+- **English**：[Research staff] Hospital
+- **資料處理方式**：去識別化後納入研究資料；依對應欄位進入模型特徵或文獻規則引擎輸入。
+- **題型**：單選
+- **必填性**：適用時必填，但可使用「不確定怎麼回答」
+- **出現條件**：無額外條件，依題序顯示。
+- **作答文字規則**：依題目文字與選項作答。
+- **後續追問／影響**：無直接觸發的額外畫面追問。
+- **儲存規則**：僅保留於原始作答紀錄（rows）供研究參考，不產生固定答案代碼，也不進入模型或規則引擎輸入。
 
 **審核結果**
 
