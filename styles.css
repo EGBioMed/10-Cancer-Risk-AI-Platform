@@ -897,6 +897,11 @@ html[lang="en"] h1 {
 .question-area {
   padding: 30px 0 20px;
   animation: question-in 220ms ease-out both;
+  /* Everything in here is replaced on every question. Scroll anchoring would
+     treat the outgoing question as the thing to hold still and quietly undo
+     the scroll that puts the new question at the top of the window (app.js,
+     scrollQuestionIntoView) -- intermittently, which is worse than never. */
+  overflow-anchor: none;
 }
 
 @keyframes question-in {
