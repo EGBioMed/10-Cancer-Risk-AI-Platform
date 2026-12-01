@@ -1776,9 +1776,17 @@ input[type="number"] {
   overflow-wrap: anywhere;
 }
 
+/* 這一塊的回饋是「不知道框裡的內容要往下捲到底」。它不是文案問題：原本的閱讀框
+   沒有任何一個持續存在的訊號說下面還有東西——手機不畫捲軸，而底部那條操作列是
+   不透明的，疊在內容上，看起來就像框的下緣。文字在它底下被切掉，讀起來像是「就
+   這樣而已」。
+
+   所以改成三層訊號，彼此獨立，少任何一層都還看得出來：步驟條留在框外面（說明
+   不會跟著內容捲走）、框底的漸層讓文字看得出來是「被遮住」而不是「結束了」、
+   以及一顆真的會幫你往下捲的按鈕。閱讀進度條則回答「還有多少」。 */
 .consent-notice {
   position: relative;
-  display: block;
+  display: grid;
   margin-top: 18px;
   padding: 0;
   border: 1px solid #bfd6d2;
@@ -1787,14 +1795,94 @@ input[type="number"] {
   overflow: hidden;
 }
 
+.consent-reader {
+  position: relative;
+}
+
 .consent-scroll-panel {
   display: grid;
   gap: 14px;
-  max-height: min(540px, 58vh);
-  padding: 16px 16px 104px;
+  max-height: min(460px, 48vh);
+  padding: 16px 16px 24px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  /* 捲軸本身就是訊號：看得見，而且拉桿很短就等於「下面還有很多」。桌機有效，
+     手機不畫，所以它只是三層裡的一層。 */
+  scrollbar-width: auto;
+  scrollbar-color: var(--teal) #dceae6;
+}
+
+.consent-scroll-panel::-webkit-scrollbar {
+  width: 14px;
+}
+
+.consent-scroll-panel::-webkit-scrollbar-track {
+  margin: 4px 0;
+  border-radius: 999px;
+  background: #dceae6;
+}
+
+.consent-scroll-panel::-webkit-scrollbar-thumb {
+  border: 4px solid #dceae6;
+  border-radius: 999px;
+  background: var(--teal);
+  background-clip: padding-box;
+}
+
+/* 文字在框底化開，而不是被一條實心的橫線切斷。到底之後淡出，因為那時候它就
+   變成一句假話了。 */
+.consent-reader__veil {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 104px;
+  background: linear-gradient(180deg, rgba(247, 251, 248, 0) 0%, rgba(247, 251, 248, 0.88) 56%, #f7fbf8 100%);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 180ms ease-out;
+}
+
+.consent-reader.is-at-end .consent-reader__veil {
+  opacity: 0;
+}
+
+.consent-reader__more {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--teal);
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(15, 118, 110, 0.28);
+  transform: translateX(-50%);
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+
+.consent-reader__more::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+.consent-reader.is-at-end .consent-reader__more {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+  pointer-events: none;
 }
 
 .consent-scroll-panel:focus-visible {
@@ -1802,26 +1890,90 @@ input[type="number"] {
   outline-offset: -3px;
 }
 
+/* 留在捲動框外面。步驟 1 寫著「在框裡往下滑」，而原本它就放在框裡面，一開始
+   往下滑就看不到了。 */
 .consent-step-guide {
   display: grid;
   gap: 10px;
-  padding: 16px 18px;
-  border: 1px solid rgba(15, 118, 110, 0.22);
-  border-radius: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #cfe2dd;
   background: #eef8f3;
   color: var(--teal-deep);
 }
 
 .consent-step-guide strong {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .consent-step-guide ol {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   margin: 0;
-  padding-left: 22px;
-  line-height: 1.65;
+  padding: 0;
+  list-style: none;
+  counter-reset: consent-step;
+}
+
+.consent-step-guide li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: #4d615d;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.consent-step-guide li::before {
+  counter-increment: consent-step;
+  content: counter(consent-step);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #b4cfc9;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* 現在在哪一步，看得出來。 */
+.consent-step-guide li.is-current {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.32);
+  color: var(--teal-deep);
+  font-weight: 800;
+}
+
+.consent-step-guide li.is-current::before {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+
+.consent-step-guide li.is-done {
+  color: #6c7b78;
+}
+
+.consent-step-guide li.is-done::before {
+  content: "✓";
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+
+.consent-step-guide li span {
+  min-width: 0;
+}
+
+.consent-step-guide li b {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 .consent-notice__section {
@@ -1844,25 +1996,53 @@ input[type="number"] {
   font-size: 17px;
 }
 
+/* 在閱讀框下面，不是疊在它上面。原本是絕對定位的浮動列，而那正是讓人以為
+   「框到這裡就結束了」的那條線。 */
 .consent-read-dock {
-  position: absolute;
-  z-index: 4;
-  right: 0;
-  bottom: 0;
-  left: 0;
   display: grid;
-  gap: 8px;
-  padding: 13px 16px 16px;
+  gap: 10px;
+  padding: 12px 16px 16px;
   border-top: 1px solid #b8ccc7;
-  background: linear-gradient(180deg, rgba(247, 251, 248, 0.9), #f7fbf8 28%);
-  box-shadow: 0 -12px 24px rgba(25, 57, 52, 0.12);
+  background: #f1f8f4;
+}
+
+.consent-read-meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.consent-read-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: #dceae6;
+  overflow: hidden;
+}
+
+.consent-read-progress__bar {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+  transition: width 120ms linear;
+}
+
+.consent-read-percent {
+  min-width: 46px;
+  color: var(--teal-deep);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .consent-scroll-status {
-  color: #4f5e5a;
-  font-size: 13px;
+  color: #3f524e;
+  font-size: 14px;
   font-weight: 800;
-  line-height: 1.45;
+  line-height: 1.5;
   text-align: center;
 }
 
@@ -2627,8 +2807,27 @@ pre {
 
   .consent-scroll-panel {
     gap: 12px;
-    max-height: min(500px, 60dvh);
-    padding: 12px 12px 110px;
+    /* 手機上閱讀框要明顯比畫面短，否則它看起來就是「頁面的一段」而不是
+       「一個可以捲的框」——而那正是沒人發現要在裡面往下捲的原因之一。 */
+    max-height: min(420px, 46dvh);
+    padding: 12px 12px 20px;
+  }
+
+  .consent-step-guide {
+    padding: 12px;
+  }
+
+  .consent-step-guide strong {
+    font-size: 15px;
+  }
+
+  .consent-step-guide li {
+    font-size: 14px;
+  }
+
+  .consent-reader__more {
+    font-size: 14px;
+    padding: 0 16px;
   }
 
   .consent-read-dock {
