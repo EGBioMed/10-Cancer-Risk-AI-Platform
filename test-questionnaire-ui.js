@@ -10,9 +10,9 @@ const cutoff = source.indexOf("const answers = {};");
 const sandbox = { EGAnswerCodes: answerCodes };
 vm.createContext(sandbox);
 vm.runInContext(`${source.slice(0, cutoff)}
-globalThis.__uiDefinitions = { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient };`, sandbox);
+globalThis.__uiDefinitions = { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient, derivedSymptomParents };`, sandbox);
 
-const { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient } = sandbox.__uiDefinitions;
+const { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient, derivedSymptomParents } = sandbox.__uiDefinitions;
 const byId = (id) => questions.find((question) => question.id === id);
 
 test("mental matrix preserves all three canonical answer fields", () => {
@@ -520,4 +520,72 @@ test("the gate still needs the end of the notice, not just the button", () => {
   // ——強制收件者入口會在寄送旗標回來時重繪這一題，實際撞到過。
   assert.match(gate[0], /if \(!scrollPanel\.clientHeight\) return;/);
   assert.match(gate[0], /scrollPanel\.clientHeight > 0 && distanceToEnd\(\) <= END_SLACK/);
+});
+
+// A follow-up question -- "how many times did the jaundice happen", "how long
+// has the breast lump lasted" -- borrows the picture of the symptom it is
+// following up, so the thread stays visible across what can be four screens
+// in a row. Nothing new is drawn; the picture is the one already on the
+// checkbox the respondent ticked.
+const followUps = questions.filter((question) => question.inheritsPictureFrom);
+
+test("every follow-up that borrows a picture either gets one or has a reason not to", () => {
+  assert(followUps.length >= 20, `expected the follow-ups to be marked, found ${followUps.length}`);
+
+  const withoutPicture = followUps.filter((question) => !questionIllustrationFor(question));
+  for (const question of withoutPicture) {
+    const derived = derivedSymptomParents[question.inheritsPictureFrom];
+    // The only acceptable reason is that the parent stands for several
+    // checkboxes at once: "the oral symptoms selected above" follows an ulcer
+    // or a white patch, and either picture would show a symptom the
+    // respondent may not have reported. Anything else is a gap, not a choice.
+    assert(
+      derived && derived.length > 1,
+      `${question.id} borrows from ${question.inheritsPictureFrom} but gets no picture, `
+      + "and that parent is a single symptom -- so this is a missing picture, not a deliberate blank"
+    );
+  }
+});
+
+test("a follow-up shows the same picture as the checkbox it follows", () => {
+  // Built the same way the app builds it, from the groups rather than from a
+  // list written out here: a test with its own copy of the mapping stops
+  // being evidence the moment the groups change.
+  const pictureByRuleField = new Map();
+  for (const group of symptomGroups) {
+    for (const option of [...(group.options || []), ...(group.extraOptions || [])]) {
+      if (!Array.isArray(option)) continue;
+      const [label, , field] = option;
+      if (field && optionIllustrations[label] && !pictureByRuleField.has(field)) {
+        pictureByRuleField.set(field, optionIllustrations[label]);
+      }
+    }
+  }
+
+  let checked = 0;
+  for (const question of followUps) {
+    // Two of them were given a picture of their own in the 2026-11-18 batch.
+    // Their own picture wins, which is the point of the lookup order, so they
+    // are not evidence about borrowing either way.
+    if (questionIllustrations[question.id]) continue;
+    const picture = questionIllustrationFor(question);
+    if (!picture) continue;
+    const parent = question.inheritsPictureFrom;
+    const derived = derivedSymptomParents[parent];
+    const source = pictureByRuleField.has(parent)
+      ? pictureByRuleField.get(parent)
+      : pictureByRuleField.get(derived && derived.length === 1 ? derived[0] : null);
+    assert.equal(picture, source, `${question.id} shows a picture that is not its parent's`);
+    checked += 1;
+  }
+  assert(checked >= 20, `expected most follow-ups to borrow, only ${checked} did`);
+});
+
+test("the derived-parent table is declared once", () => {
+  // It decides both whether a follow-up is asked and which picture it
+  // borrows. Two copies would let those two answers disagree, and the
+  // disagreement would show up as a picture on a question nobody is asked.
+  const copies = source.match(/symptom_back_pain: \["symptom_persistent_back_pain"\]/g) || [];
+  assert.equal(copies.length, 1, "derivedSymptomParents has been copied rather than shared");
+  assert.match(source, /derivedSymptomParents\[parent\] \|\| \[parent\]/);
 });

@@ -98,6 +98,29 @@ function answerIconFor(option) {
 const symptomReminderZh = "請回想最近 3 個月內的身體狀況。出血、腫塊或其他警示狀況即使只發生一次也請勾選；一般不適則請勾選持續、反覆或明顯新發生的情況。若個別選項或追問題目標示『最近 6 個月』，請以該題標示的時間範圍作答。";
 const symptomReminderEn = "Please think about your health during the past 3 months. Select bleeding, a lump, or another warning sign even if it occurred once. For common symptoms, select those that were persistent, recurrent, or clearly new. If an option or follow-up question specifies the past 6 months, answer using that stated timeframe.";
 
+// Declared above the symptom groups on purpose, and it has to stay there.
+// test-contract.js pins the frozen symptom vector by reading this file as
+// text: it takes the span that begins at the groups and ends at the question
+// list, and treats every three-string array inside it as a symptom column.
+// This table has a three-string array in it, so inside that span it silently
+// added symptom_nasal_mass to the vector.
+//
+// For the same reason this comment does not quote the two markers that test
+// searches for -- quoting them here, above the real ones, made the span
+// start in the wrong place and the extracted column list come out empty.
+// Some rule parents are not a checkbox of their own: they are true when any
+// of several checkboxes is. The follow-up questions hang off the parent, so
+// this table is read twice -- once to decide whether to ask, and once to
+// decide which picture the question borrows -- and one declaration is what
+// stops those two answers from disagreeing.
+const derivedSymptomParents = {
+  symptom_mass: ["symptom_mass", "symptom_neck_lump", "symptom_head_neck_mass", "symptom_nasal_mass", "symptom_breast_lump", "symptom_testicular_lump"],
+  symptom_abdominal_pain: ["symptom_persistent_abdominal_pain", "symptom_epigastric_pain", "symptom_upper_abdominal_discomfort", "symptom_right_upper_abdominal_discomfort"],
+  symptom_back_pain: ["symptom_persistent_back_pain"],
+  symptom_mouth_symptoms: ["symptom_oral_ulcer", "symptom_oral_white_red_patch"],
+  symptom_hn_lump: ["symptom_neck_lump", "symptom_head_neck_mass", "symptom_nasal_mass"]
+};
+
 const symptomGroups = [
   {
     id: "symptoms_general",
@@ -622,9 +645,57 @@ const questionIllustrations = Object.freeze({
   weight_change: "assets/illustrations/basic/weight_change.jpg",
   exercise_time: "assets/illustrations/basic/exercise_time.jpg"
 });
+
+// A follow-up question asks about one symptom that was already reported --
+// "how many times did the jaundice happen", "how long has the breast lump
+// lasted". It has no picture of its own and does not need one: the picture
+// that belongs on it is the picture of the symptom it is following up, which
+// the respondent has already seen on the checkbox they ticked. Borrowing it
+// keeps the thread visible across what can be four screens in a row, and
+// costs no new artwork.
+//
+// Built from the symptom groups rather than written out, so a group option
+// and its follow-ups cannot drift apart: each option is
+// [label, English, rule field], and the picture is looked up by label.
+let symptomPicturesByRuleField = null;
+
+function symptomPictureForRuleField(ruleField) {
+  if (!ruleField) return null;
+  if (!symptomPicturesByRuleField) {
+    symptomPicturesByRuleField = {};
+    for (const group of symptomGroups) {
+      for (const option of [...(group.options || []), ...(group.extraOptions || [])]) {
+        if (!Array.isArray(option)) continue;
+        const [label, , field] = option;
+        if (!field || !Object.prototype.hasOwnProperty.call(optionIllustrations, label)) continue;
+        if (!(field in symptomPicturesByRuleField)) symptomPicturesByRuleField[field] = optionIllustrations[label];
+      }
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(symptomPicturesByRuleField, ruleField)) {
+    return symptomPicturesByRuleField[ruleField];
+  }
+  // A parent that stands for several checkboxes at once has no one picture:
+  // "how many times did the oral symptoms happen" follows an ulcer or a white
+  // patch, and choosing either would illustrate a symptom the respondent may
+  // not have reported. Only a parent that resolves to a single symptom
+  // borrows, which is why 背痛 does and 上述口腔症狀 does not.
+  const derived = derivedSymptomParents[ruleField];
+  if (derived && derived.length === 1) {
+    return Object.prototype.hasOwnProperty.call(symptomPicturesByRuleField, derived[0])
+      ? symptomPicturesByRuleField[derived[0]]
+      : null;
+  }
+  return null;
+}
+
 function questionIllustrationFor(question) {
   const id = question && question.id;
-  return id && Object.prototype.hasOwnProperty.call(questionIllustrations, id) ? questionIllustrations[id] : null;
+  if (id && Object.prototype.hasOwnProperty.call(questionIllustrations, id)) return questionIllustrations[id];
+  // An aggregate parent -- a follow-up to "any of these mouth symptoms" --
+  // has no single picture, and inventing one would say something the question
+  // does not. Those stay without, which is the honest answer.
+  return symptomPictureForRuleField(question && question.inheritsPictureFrom);
 }
 
 const symptomOptionTranslations = symptomGroups.reduce((translations, group) => {
@@ -726,6 +797,7 @@ const ruleRepeatQuestions = ruleRepeatDefinitions.flatMap(([parent, labelZh, lab
     noteEn: "Enter a number from 1 to 9. Enter 9 if it occurred 9 or more times. If you cannot determine the count, select “Not sure how to answer.”",
     field: `rule_inputs.${countField}`,
     ruleField: countField,
+    inheritsPictureFrom: parent,
     placeholder: "1-9",
     appliesIf: () => isRuleParentPositive(parent)
   }];
@@ -742,6 +814,7 @@ const ruleRepeatQuestions = ruleRepeatDefinitions.flatMap(([parent, labelZh, lab
       noteEn: "Count only episodes that could be identified separately and enter the shortest interval in days. If unsure, select “Not sure how to answer.”",
       field: `rule_inputs.${intervalField}`,
       ruleField: intervalField,
+      inheritsPictureFrom: parent,
       placeholder: "天數",
       placeholderEn: "Number of days",
       appliesIf: () => normalizeNumber(getAnswerValue(answers, `rule_inputs.${countField}`)) >= 2
@@ -812,7 +885,7 @@ const stoolLooseOrFrequentQuestion = { id: "stool_loose_or_frequent", module: "s
 // instead of in symptomFollowUps, and carries module "female" so the section
 // indicator does not flip back to 近期症狀 for this one question.
 const mastalgiaQuestion = { id: "mastalgia", module: "symptoms", type: "single", required: true, displayInComposite: true, title: "最近 6 個月內，您的乳房是否曾有疼痛或脹痛？", titleEn: "During the past 6 months, have you had breast pain or tenderness?", note: "已併入乳房症狀題組。", noteEn: "This item is included in the breast symptom group.", field: "rule_inputs.symptom_mastalgia", ruleField: "symptom_mastalgia", options: ["是", "否", "不確定"], appliesIf: () => getAnswerValue(answers, "demographics.sex") === "女性" };
-const testicularPainPatternQuestion = { id: "testicular_pain_pattern", module: "symptoms", type: "single", required: true, title: "睪丸疼痛發生的情況", titleEn: "Pattern of testicular pain", note: "此追問會另外保存頻率；主要症狀欄位仍只記錄是否曾出現。", noteEn: "This follow-up stores the pattern separately. The main symptom field remains a yes/no indicator.", field: "symptoms.follow_up.testicular_pain_pattern", options: ["僅發生 1 次", "反覆發生 2 次以上", "持續存在", "不確定"], appliesIf: () => hasSelected("symptoms.male_reproductive", "睪丸疼痛") };
+const testicularPainPatternQuestion = { id: "testicular_pain_pattern", inheritsPictureFrom: "symptom_testicular_pain", module: "symptoms", type: "single", required: true, title: "睪丸疼痛發生的情況", titleEn: "Pattern of testicular pain", note: "此追問會另外保存頻率；主要症狀欄位仍只記錄是否曾出現。", noteEn: "This follow-up stores the pattern separately. The main symptom field remains a yes/no indicator.", field: "symptoms.follow_up.testicular_pain_pattern", options: ["僅發生 1 次", "反覆發生 2 次以上", "持續存在", "不確定"], appliesIf: () => hasSelected("symptoms.male_reproductive", "睪丸疼痛") };
 
 // New 2026-08-19 course/duration follow-ups for lymphadenopathy, head/neck/
 // nasal lump (with a site-disambiguation sub-question), breast lump, and
@@ -823,9 +896,9 @@ const testicularPainPatternQuestion = { id: "testicular_pain_pattern", module: "
 const lumpCourseOptions = ["一直都在，沒有消掉過", "消掉過，但後來又出現", "消掉之後就沒有再出現", "不確定怎麼回答"];
 const lumpDurationBandOptions = ["不到2週", "2週到不滿6週", "6週到不滿6個月", "6個月以上", "不確定怎麼回答"];
 
-const symptomLymphadenopathyCourseQuestion = { id: "symptom_lymphadenopathy_course", module: "symptoms", type: "single", required: true, title: "這個腫起來的淋巴結，情況比較接近哪一種？", titleEn: "Since you first noticed the enlarged lymph node, which of the following best describes what happened?", note: "請依實際感受回答；若不確定，可選「不確定怎麼回答」。", noteEn: "Answer based on what you have experienced. Select \"Not sure how to answer\" if you are unsure.", field: "rule_inputs.symptom_lymphadenopathy_course", ruleField: "symptom_lymphadenopathy_course", options: lumpCourseOptions, appliesIf: () => isRuleParentPositive("symptom_lymphadenopathy") };
+const symptomLymphadenopathyCourseQuestion = { id: "symptom_lymphadenopathy_course", inheritsPictureFrom: "symptom_lymphadenopathy", module: "symptoms", type: "single", required: true, title: "這個腫起來的淋巴結，情況比較接近哪一種？", titleEn: "Since you first noticed the enlarged lymph node, which of the following best describes what happened?", note: "請依實際感受回答；若不確定，可選「不確定怎麼回答」。", noteEn: "Answer based on what you have experienced. Select \"Not sure how to answer\" if you are unsure.", field: "rule_inputs.symptom_lymphadenopathy_course", ruleField: "symptom_lymphadenopathy_course", options: lumpCourseOptions, appliesIf: () => isRuleParentPositive("symptom_lymphadenopathy") };
 const symptomLymphadenopathyDurationBandQuestion = {
-  id: "symptom_lymphadenopathy_duration_band",
+  id: "symptom_lymphadenopathy_duration_band", inheritsPictureFrom: "symptom_lymphadenopathy",
   module: "symptoms",
   type: "single",
   required: true,
@@ -869,9 +942,9 @@ const symptomHnLumpSiteQuestion = {
   filterOptions: (option) => getCheckedHnLumpSites().some(([, , shortLabel]) => shortLabel === option),
   appliesIf: () => getCheckedHnLumpSites().length >= 2
 };
-const symptomHnLumpCourseQuestion = { id: "symptom_hn_lump_course", module: "symptoms", type: "single", required: true, title: "這個腫塊，情況比較接近哪一種？", titleEn: "Since you first noticed the lump, which of the following best describes what happened?", note: "請針對前面選擇的那一處腫塊回答；若不確定，可選「不確定怎麼回答」。", noteEn: "Answer about the location you selected earlier. Select \"Not sure how to answer\" if you are unsure.", field: "rule_inputs.symptom_hn_lump_course", ruleField: "symptom_hn_lump_course", options: lumpCourseOptions, appliesIf: () => isRuleParentPositive("symptom_hn_lump") };
+const symptomHnLumpCourseQuestion = { id: "symptom_hn_lump_course", inheritsPictureFrom: "symptom_hn_lump", module: "symptoms", type: "single", required: true, title: "這個腫塊，情況比較接近哪一種？", titleEn: "Since you first noticed the lump, which of the following best describes what happened?", note: "請針對前面選擇的那一處腫塊回答；若不確定，可選「不確定怎麼回答」。", noteEn: "Answer about the location you selected earlier. Select \"Not sure how to answer\" if you are unsure.", field: "rule_inputs.symptom_hn_lump_course", ruleField: "symptom_hn_lump_course", options: lumpCourseOptions, appliesIf: () => isRuleParentPositive("symptom_hn_lump") };
 const symptomHnLumpDurationBandQuestion = {
-  id: "symptom_hn_lump_duration_band",
+  id: "symptom_hn_lump_duration_band", inheritsPictureFrom: "symptom_hn_lump",
   module: "symptoms",
   type: "single",
   required: true,
@@ -887,9 +960,9 @@ const symptomHnLumpDurationBandQuestion = {
   appliesIf: (answers) => [lumpCourseOptions[0], lumpCourseOptions[1]].includes(getAnswerValue(answers, "rule_inputs.symptom_hn_lump_course"))
 };
 
-const symptomBreastLumpCourseQuestion = { id: "symptom_breast_lump_course", module: "symptoms", type: "single", required: true, title: "這個乳房腫塊，情況比較接近哪一種？", titleEn: "Since you first noticed the breast lump, which of the following best describes what happened?", note: "請依實際感受回答；若不確定，可選「不確定怎麼回答」。", noteEn: "Answer based on what you have experienced. Select \"Not sure how to answer\" if you are unsure.", field: "rule_inputs.symptom_breast_lump_course", ruleField: "symptom_breast_lump_course", options: lumpCourseOptions, appliesIf: () => isRuleParentPositive("symptom_breast_lump") };
+const symptomBreastLumpCourseQuestion = { id: "symptom_breast_lump_course", inheritsPictureFrom: "symptom_breast_lump", module: "symptoms", type: "single", required: true, title: "這個乳房腫塊，情況比較接近哪一種？", titleEn: "Since you first noticed the breast lump, which of the following best describes what happened?", note: "請依實際感受回答；若不確定，可選「不確定怎麼回答」。", noteEn: "Answer based on what you have experienced. Select \"Not sure how to answer\" if you are unsure.", field: "rule_inputs.symptom_breast_lump_course", ruleField: "symptom_breast_lump_course", options: lumpCourseOptions, appliesIf: () => isRuleParentPositive("symptom_breast_lump") };
 const symptomBreastLumpDurationBandQuestion = {
-  id: "symptom_breast_lump_duration_band",
+  id: "symptom_breast_lump_duration_band", inheritsPictureFrom: "symptom_breast_lump",
   module: "symptoms",
   type: "single",
   required: true,
@@ -905,9 +978,9 @@ const symptomBreastLumpDurationBandQuestion = {
   appliesIf: (answers) => [lumpCourseOptions[0], lumpCourseOptions[1]].includes(getAnswerValue(answers, "rule_inputs.symptom_breast_lump_course"))
 };
 
-const symptomTesticularLumpCourseQuestion = { id: "symptom_testicular_lump_course", module: "symptoms", type: "single", required: true, title: "這個睪丸腫塊，情況比較接近哪一種？", titleEn: "Since you first noticed the testicular lump, which of the following best describes what happened?", note: "請依實際感受回答；若不確定，可選「不確定怎麼回答」。", noteEn: "Answer based on what you have experienced. Select \"Not sure how to answer\" if you are unsure.", field: "rule_inputs.symptom_testicular_lump_course", ruleField: "symptom_testicular_lump_course", options: lumpCourseOptions, appliesIf: () => isRuleParentPositive("symptom_testicular_lump") };
+const symptomTesticularLumpCourseQuestion = { id: "symptom_testicular_lump_course", inheritsPictureFrom: "symptom_testicular_lump", module: "symptoms", type: "single", required: true, title: "這個睪丸腫塊，情況比較接近哪一種？", titleEn: "Since you first noticed the testicular lump, which of the following best describes what happened?", note: "請依實際感受回答；若不確定，可選「不確定怎麼回答」。", noteEn: "Answer based on what you have experienced. Select \"Not sure how to answer\" if you are unsure.", field: "rule_inputs.symptom_testicular_lump_course", ruleField: "symptom_testicular_lump_course", options: lumpCourseOptions, appliesIf: () => isRuleParentPositive("symptom_testicular_lump") };
 const symptomTesticularLumpDurationBandQuestion = {
-  id: "symptom_testicular_lump_duration_band",
+  id: "symptom_testicular_lump_duration_band", inheritsPictureFrom: "symptom_testicular_lump",
   module: "symptoms",
   type: "single",
   required: true,
@@ -946,9 +1019,9 @@ function giSymptomFollowUps(column, key, labelZh, labelEn) {
   const note = "此題只在您勾選這個症狀後出現；若不確定，可選「不確定怎麼回答」。";
   const noteEn = "This question appears only because you selected this symptom. Select \"Not sure how to answer\" if you are unsure.";
   return [
-    { id: `${key}_onset`, module: "symptoms", type: "single", required: true, title: `「${labelZh}」第一次出現，大約是多久以前？`, titleEn: `Roughly how long ago did ${labelEn} first start?`, note, noteEn, field: `${fieldBase}_onset`, options: giSymptomOnsetOptions, appliesIf: applies },
-    { id: `${key}_course`, module: "symptoms", type: "single", required: true, title: `「${labelZh}」的情況比較接近哪一種？`, titleEn: `Which best describes ${labelEn} since it began?`, note, noteEn, field: `${fieldBase}_course`, options: giSymptomCourseOptions, appliesIf: applies },
-    { id: `${key}_intake_effect`, module: "symptoms", type: "single", required: true, title: `「${labelZh}」有沒有讓您平常吃的量變少？`, titleEn: `Has ${labelEn} reduced how much you usually eat?`, note, noteEn, field: `${fieldBase}_intake_effect`, options: giSymptomIntakeOptions, appliesIf: applies }
+    { id: `${key}_onset`, inheritsPictureFrom: column, module: "symptoms", type: "single", required: true, title: `「${labelZh}」第一次出現，大約是多久以前？`, titleEn: `Roughly how long ago did ${labelEn} first start?`, note, noteEn, field: `${fieldBase}_onset`, options: giSymptomOnsetOptions, appliesIf: applies },
+    { id: `${key}_course`, inheritsPictureFrom: column, module: "symptoms", type: "single", required: true, title: `「${labelZh}」的情況比較接近哪一種？`, titleEn: `Which best describes ${labelEn} since it began?`, note, noteEn, field: `${fieldBase}_course`, options: giSymptomCourseOptions, appliesIf: applies },
+    { id: `${key}_intake_effect`, inheritsPictureFrom: column, module: "symptoms", type: "single", required: true, title: `「${labelZh}」有沒有讓您平常吃的量變少？`, titleEn: `Has ${labelEn} reduced how much you usually eat?`, note, noteEn, field: `${fieldBase}_intake_effect`, options: giSymptomIntakeOptions, appliesIf: applies }
   ];
 }
 const appetiteLossFollowUpQuestions = giSymptomFollowUps("symptom_appetite_loss", "appetite_loss", "食慾比平常下降", "the drop in appetite");
@@ -3229,14 +3302,7 @@ function combineSymptomStates(columns) {
 }
 
 function getRuleParentState(parent) {
-  const derivedParents = {
-    symptom_mass: ["symptom_mass", "symptom_neck_lump", "symptom_head_neck_mass", "symptom_nasal_mass", "symptom_breast_lump", "symptom_testicular_lump"],
-    symptom_abdominal_pain: ["symptom_persistent_abdominal_pain", "symptom_epigastric_pain", "symptom_upper_abdominal_discomfort", "symptom_right_upper_abdominal_discomfort"],
-    symptom_back_pain: ["symptom_persistent_back_pain"],
-    symptom_mouth_symptoms: ["symptom_oral_ulcer", "symptom_oral_white_red_patch"],
-    symptom_hn_lump: ["symptom_neck_lump", "symptom_head_neck_mass", "symptom_nasal_mass"]
-  };
-  return combineSymptomStates(derivedParents[parent] || [parent]);
+  return combineSymptomStates(derivedSymptomParents[parent] || [parent]);
 }
 
 function isRuleParentPositive(parent) {
