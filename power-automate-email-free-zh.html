@@ -72,6 +72,11 @@
           <p style="margin:0 0 20px;font-size:15px;line-height:1.9;color:#40514f;">只需 <strong style="color:#12312d;">US$10</strong>，即可取得一份 <strong style="color:#12312d;">50~70 頁</strong>的完整個人化 AI 癌症風險評估報告。報告結合 AI 模型與醫學文獻實證規則，依據您的健康史、生活型態與症狀等資訊，分析整體與各癌別風險，找出值得優先關注的癌症、重要風險因子與症狀警訊，並提供後續追蹤與健康管理方向，同時附有可供醫療專業人員快速參考的重點摘要與科學文獻依據。只需 US$10，換來一份更完整的健康風險全貌，以及更清楚的下一步。</p>
           <a href="https://mdi.eg-bio.com/product/full-reporteg-ai-10-cancer-risk-assessment/?add-to-cart=1062&amp;egbio_ticket=@{triggerBody()?['report_ticket']}" style="display:inline-block;padding:15px 32px;background:#0f766e;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;border-radius:999px;">立即取得完整報告</a>
           <p style="margin:16px 0 0;font-size:12px;line-height:1.7;color:#6b7976;">此連結僅對應您本次的評估結果，請勿轉寄他人。連結有效期限為 30 天。</p>
+          <div style="margin:18px 0 0;padding:14px 16px;background:#eef7f5;border:1px dashed #9cc9c2;border-radius:10px;">
+            <div style="font-size:13px;font-weight:800;color:#40514f;margin-bottom:6px;">報告編號</div>
+            <div style="font-family:'Courier New',Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:2px;color:#12312d;">@{substring(triggerBody()?['contact_row']?['record_id'],0,8)}</div>
+            <p style="margin:8px 0 0;font-size:12px;line-height:1.7;color:#6b7976;">若您在活動現場以其他方式購買完整報告，請提供這組編號，我們會據此寄出您的報告。</p>
+          </div>
         </div>
 
         <div style="background:#f4f7f6;border:1px solid #dce6e3;border-radius:14px;padding:18px 20px;">

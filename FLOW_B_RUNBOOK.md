@@ -242,6 +242,7 @@ power-automate-email-free-en.html
 |---|---|
 | **模型驗證摘要**（AUC、敏感度、543 筆測試資料那整段） | **整段移除** |
 | **付款區塊** | **新增**，就接在移除的位置 |
+| **報告編號**（`record_id` 前 8 碼） | **新增**，在付款區塊裡面 |
 | `/predict` 動作的名稱 | `body('HTTP')` → `body('HTTP_AI_predict')`，中文 7 處、英文 6 處 |
 | 其餘全部（標題、風險指數、分級、等級說明、各癌別完整排序、個人化建議、免責聲明） | **與付費版逐位元組相同** |
 
@@ -252,6 +253,38 @@ power-automate-email-free-en.html
 貼上時若出現「**動作 '傳送電子郵件_(V2)_1' 的輸入參數包含 'HTTP' 的無效參考**」，代表樣板裡的名字跟流程 B 裡的對不上。**不要在 HTML 檢視裡手動取代** —— 那是 13 處，漏一處就會在寄信當下才失敗。改 `scripts/build-email-templates.js` 裡的 `PREDICT_ACTION` 常數，重新產出。
 
 也就是說，收信的人看到的內容跟今天幾乎一樣，只是少了那張技術數據表、多了一個付款區塊。
+
+### 5.2c 報告編號
+
+付款區塊裡多了一行：
+
+```
+報告編號：327385fd
+```
+
+那是 `contact_row.record_id` 的前 8 個字元，運算式是
+
+```
+@{substring(triggerBody()?['contact_row']?['record_id'],0,8)}
+```
+
+**它是為了現場收現金的情況存在的。** 活動現場有人用其他方式付款買完整報告時，沒有
+WooCommerce 訂單可以掛，這組編號就是回到他那筆評估的唯一線索。拿著它到資料 API 的
+Azure SSH：
+
+```bash
+node /home/site/wwwroot/check-report-number.js 327385fd
+```
+
+會印出完整 `record_id`、那筆有沒有存下來的結果、`feature_row` 還在不在（少了它報告
+排不出來），以及是不是已經買過寄過。
+
+為什麼是 8 碼而不是整串 UUID：36 個字在櫃檯抄不下來，抄下來也會抄錯。8 個十六進位
+字元是 4 億種組合，一天的送件量不會撞號。編號裡不會出現 `o`、`i`、`l`，所以看到那
+幾個字母就是抄錯了。
+
+`contact_row` 與它的 `record_id` 在兩張 deployed trigger schema 裡都是必填，所以能
+走到這封信的送件一定有值，`substring` 不會因為缺值而失敗。
 
 ### 5.3 付款連結裡的商品 ID
 
