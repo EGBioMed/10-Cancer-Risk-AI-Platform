@@ -48,6 +48,32 @@ const REPORT_PRODUCT_URL =
 // edit the generated files.
 const PREDICT_ACTION = "HTTP_AI_predict";
 
+// The report number on the free email: the first 8 characters of record_id.
+//
+// It exists for one situation. At an event someone pays in cash for the full
+// report, so there is no WooCommerce order to hang the delivery on, and the
+// number on their email is the only thread back to their assessment --
+// `check-report-number.js` in the data API turns it back into a record_id.
+//
+// Eight characters because a 36-character UUID cannot be copied onto a form
+// at a counter without being copied wrong, and eight hex characters are four
+// billion combinations: a day's submissions will not collide.
+//
+// contact_row.record_id rather than any of the other copies: it is the UUID
+// the platform settled on after it overwrote record_id (server.js,
+// buildContactRow), and both deployed trigger schemas mark contact_row and
+// its record_id required -- so a submission that reaches this email always
+// has it, and substring cannot fail on a missing value.
+const REPORT_NUMBER = "@{substring(triggerBody()?['contact_row']?['record_id'],0,8)}";
+
+function reportNumberBlock({ label, note }) {
+  return `<div style="margin:18px 0 0;padding:14px 16px;background:#eef7f5;border:1px dashed #9cc9c2;border-radius:10px;">
+            <div style="font-size:13px;font-weight:800;color:#40514f;margin-bottom:6px;">${label}</div>
+            <div style="font-family:'Courier New',Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:2px;color:#12312d;">${REPORT_NUMBER}</div>
+            <p style="margin:8px 0 0;font-size:12px;line-height:1.7;color:#6b7976;">${note}</p>
+          </div>`;
+}
+
 // The free email is the paid email with one addition: this call to action,
 // placed immediately before the disclaimer.
 //
@@ -109,6 +135,10 @@ const LANGS = {
           <p style="margin:0 0 20px;font-size:15px;line-height:1.9;color:#40514f;">只需 <strong style="color:#12312d;">US$10</strong>，即可取得一份 <strong style="color:#12312d;">50~70 頁</strong>的完整個人化 AI 癌症風險評估報告。報告結合 AI 模型與醫學文獻實證規則，依據您的健康史、生活型態與症狀等資訊，分析整體與各癌別風險，找出值得優先關注的癌症、重要風險因子與症狀警訊，並提供後續追蹤與健康管理方向，同時附有可供醫療專業人員快速參考的重點摘要與科學文獻依據。只需 US$10，換來一份更完整的健康風險全貌，以及更清楚的下一步。</p>
           <a href="${REPORT_PRODUCT_URL}?add-to-cart=${REPORT_PRODUCT_ID}&amp;egbio_ticket=@{triggerBody()?['report_ticket']}" style="display:inline-block;padding:15px 32px;background:#0f766e;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;border-radius:999px;">立即取得完整報告</a>
           <p style="margin:16px 0 0;font-size:12px;line-height:1.7;color:#6b7976;">此連結僅對應您本次的評估結果，請勿轉寄他人。連結有效期限為 30 天。</p>
+          ${reportNumberBlock({
+      label: "報告編號",
+      note: "若您在活動現場以其他方式購買完整報告，請提供這組編號，我們會據此寄出您的報告。"
+    })}
         </div>
 
         `
@@ -136,6 +166,10 @@ const LANGS = {
           <p style="margin:0 0 20px;font-size:15px;line-height:1.9;color:#40514f;">For just <strong style="color:#12312d;">US$10</strong>, you can access a comprehensive Personalized AI Cancer Risk Assessment Report of <strong style="color:#12312d;">50&ndash;70 pages</strong>. By combining AI-based risk modeling with evidence from medical literature, the report evaluates your overall and cancer-specific risks based on your health history, lifestyle, and symptoms. It highlights the cancers that may deserve greater attention, identifies key personal risk factors and symptom alerts, and provides clear guidance for follow-up and health management. A concise summary for healthcare professionals and supporting scientific references are also included. For just US$10, gain a more complete picture of your health risks&mdash;and greater clarity on what to consider next.</p>
           <a href="${REPORT_PRODUCT_URL}?add-to-cart=${REPORT_PRODUCT_ID}&amp;egbio_ticket=@{triggerBody()?['report_ticket']}" style="display:inline-block;padding:15px 32px;background:#0f766e;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;border-radius:999px;">Access your full report</a>
           <p style="margin:16px 0 0;font-size:12px;line-height:1.7;color:#6b7976;">This link corresponds only to your own assessment. Please do not forward it. It expires after 30 days.</p>
+          ${reportNumberBlock({
+      label: "Report number",
+      note: "If you buy the full report another way at an event, give us this number and we will send your report using it."
+    })}
         </div>
 
         `
