@@ -370,6 +370,16 @@ const symptomGroups = [
 // the option's own label already says what the picture shows.
 // (The earlier hand-drawn SVG trial was withdrawn; it is in 3a78c28/b6b5b4b.)
 const optionIllustrations = Object.freeze({
+  "經常腹瀉（稀便或水便，持續或反覆）": "assets/illustrations/bowel-frequent-diarrhea.jpg",
+  "排便次數明顯增加": "assets/illustrations/bowel-increased-frequency.jpg",
+  "突然很想排便、難以忍住（排便急迫感）": "assets/illustrations/bowel-urgency.jpg",
+  "喝水或喝湯時容易嗆到": "assets/illustrations/oral-choking-on-liquids.jpg",
+  "不明原因流鼻血": "assets/illustrations/hn-unexplained-nosebleed.jpg",
+  "鼻涕或痰中帶血絲": "assets/illustrations/hn-blood-streaked-mucus.jpg",
+  "單側耳朵悶塞感或聽力變差": "assets/illustrations/hn-unilateral-ear-fullness.jpg",
+  "耳鳴": "assets/illustrations/hn-tinnitus.jpg",
+  "看東西出現雙影（複視）": "assets/illustrations/hn-double-vision.jpg",
+  "單側臉部麻木": "assets/illustrations/hn-unilateral-facial-numbness.jpg",
   "容易過早飽足（吃少量就飽）": "assets/illustrations/gi-early-satiety-color-v2.jpg",
   "上腹部悶脹或不適": "assets/illustrations/gi-upper-abdominal-discomfort-color-v2.jpg",
   "上腹部疼痛": "assets/illustrations/gi-epigastric-pain-color-v2.jpg",
@@ -475,8 +485,7 @@ const optionIllustrations = Object.freeze({
 });
 // Pictures that belong to one question only (2026-11-17), looked up by
 // question id first. Short options such as "不記得" recur across questions,
-// so a set keyed here never leaks into another question. (PSA history had a
-// set here; it was taken off on request the same day.)
+// so a set keyed here never leaks into another question.
 const questionOptionIllustrations = Object.freeze({
   personal_cancer_types: Object.freeze({
   "乳癌": "assets/illustrations/remaining-cancer-01.jpg",
@@ -490,7 +499,10 @@ const questionOptionIllustrations = Object.freeze({
   "子宮內膜癌": "assets/illustrations/remaining-cancer-09.jpg",
   "膀胱癌": "assets/illustrations/remaining-cancer-10.jpg",
   "腎癌": "assets/illustrations/remaining-cancer-11.jpg",
-  "其他癌種": "assets/illustrations/remaining-cancer-12.jpg"
+  "其他癌種": "assets/illustrations/remaining-cancer-12.jpg",
+  "鼻咽癌": "assets/illustrations/cancer-nasopharyngeal.jpg",
+  "卵巢癌": "assets/illustrations/cancer-ovarian.jpg",
+  "食道癌": "assets/illustrations/cancer-esophageal.jpg"
 }),
   family_self_types: Object.freeze({
   "乳癌": "assets/illustrations/remaining-cancer-01.jpg",
@@ -504,7 +516,10 @@ const questionOptionIllustrations = Object.freeze({
   "子宮內膜癌": "assets/illustrations/remaining-cancer-09.jpg",
   "膀胱癌": "assets/illustrations/remaining-cancer-10.jpg",
   "腎癌": "assets/illustrations/remaining-cancer-11.jpg",
-  "其他癌種": "assets/illustrations/remaining-cancer-12.jpg"
+  "其他癌種": "assets/illustrations/remaining-cancer-12.jpg",
+  "鼻咽癌": "assets/illustrations/cancer-nasopharyngeal.jpg",
+  "卵巢癌": "assets/illustrations/cancer-ovarian.jpg",
+  "食道癌": "assets/illustrations/cancer-esophageal.jpg"
 }),
   chronic_conditions: Object.freeze({
   "高血壓": "assets/illustrations/remaining-chronic-a-01.jpg",
@@ -546,6 +561,12 @@ const questionOptionIllustrations = Object.freeze({
   "其他原因": "assets/illustrations/remaining-acute-causes-05.jpg",
   "醫師沒有說明，或找不到原因": "assets/illustrations/remaining-acute-causes-06.jpg"
 }),
+  psa_history: Object.freeze({
+    "做過且曾被告知偏高": "assets/illustrations/psa-option-elevated.jpg",
+    "做過且結果正常": "assets/illustrations/psa-option-normal.jpg",
+    "沒做過": "assets/illustrations/psa-option-never-tested.jpg",
+    "不記得": "assets/illustrations/psa-option-do-not-remember.jpg"
+  }),
   diet_type: Object.freeze({
     "一般飲食（平常會吃肉類或海鮮）": "assets/illustrations/diettype-omnivore.jpg",
     "蔬食為主（主要吃植物性食物，但仍會吃肉類或海鮮）": "assets/illustrations/diettype-mostly-plant.jpg",
