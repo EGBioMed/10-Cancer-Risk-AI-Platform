@@ -4390,8 +4390,8 @@
 
 | code | 中文選項 | English |
 |---|---|---|
-| `nasal_polyp.option_01` | 是，但尚未治療 | 是，但尚未治療 |
-| `nasal_polyp.option_02` | 是，已接受治療 | 是，已接受治療 |
+| `nasal_polyp.option_01` | 是，但尚未治療 | Yes, but it has not been treated |
+| `nasal_polyp.option_02` | 是，已接受治療 | Yes, and it has been treated |
 | `no` | 否 | No |
 | `unknown` | 不確定 | Not sure |
 
