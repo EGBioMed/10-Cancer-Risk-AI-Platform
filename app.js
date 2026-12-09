@@ -1611,6 +1611,15 @@ const i18n = {
       "是，目前正在治療或追蹤中": "Yes, currently under treatment or follow-up",
       "是，過去曾被診斷，目前已完成治療或追蹤": "Yes, diagnosed in the past; treatment or follow-up has been completed",
       "否，未曾被診斷為癌症": "No, never diagnosed with cancer",
+      // Nasal polyp (PR #12). The two "yes" answers differ only by whether it
+      // was treated, and that difference is the rule input itself:
+      // nasal_polyp_untreated scores 1 for untreated and 0 for treated. Left
+      // untranslated, an English reader met two Chinese strings they could not
+      // tell apart and had to guess between them -- answering a different
+      // question from the Chinese reader, on a field that feeds the score. Both
+      // halves therefore carry the treatment status explicitly.
+      "是，但尚未治療": "Yes, but it has not been treated",
+      "是，已接受治療": "Yes, and it has been treated",
       "高血壓": "Hypertension", "糖尿病／高血糖": "Diabetes / high blood glucose", "高血脂／高膽固醇": "Hyperlipidemia / high cholesterol", "肝病（B 型肝炎／C 型肝炎／肝硬化）": "Liver disease (HBV / HCV / cirrhosis)", "胃食道逆流": "Gastroesophageal reflux disease", "心臟病／心律不整": "Heart disease / arrhythmia", "甲狀腺疾病": "Thyroid disease", "氣喘／慢性肺阻塞（COPD）": "Asthma / COPD", "痛風／高尿酸": "Gout / high uric acid", "關節炎（含類風濕性）": "Arthritis (including rheumatoid arthritis)", "憂鬱症／焦慮症": "Depression / anxiety", "中風病史": "History of stroke", "腎臟病／洗腎": "Kidney disease / dialysis", "自體免疫疾病（乾燥症、紅斑性狼瘡等）": "Autoimmune disease", "以上皆無": "None of the above", "其他慢性疾病": "Other chronic disease",
       "乳癌": "Breast cancer", "攝護腺癌": "Prostate cancer", "肺癌": "Lung cancer", "頭頸癌": "Head and neck cancer", "胰臟癌": "Pancreatic cancer", "肝癌": "Liver cancer", "大腸直腸癌": "Colorectal cancer", "胃癌": "Stomach cancer", "子宮內膜癌": "Endometrial cancer", "膀胱癌": "Bladder cancer", "腎癌": "Kidney cancer", "其他癌種": "Other cancer type", "鼻咽癌": "Nasopharyngeal cancer", "卵巢癌": "Ovarian cancer", "食道癌": "Esophageal cancer",
       "父親": "Father", "母親": "Mother", "兄弟姊妹": "Sibling", "子女": "Child",
