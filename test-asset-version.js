@@ -18,7 +18,7 @@ const {
 // 兩個頁面都要查，因為它們載入的腳本不同。chat.html 帶的是對話版那四支，而只查
 // index.html 正是它們被以字面上的 `?v=local` 送出、整整快取一小時的原因——上面那
 // 段事故在對話頁上原地重演了一次，才把這條測試擴大。
-const SERVED_PAGES = ["index.html", "chat.html"];
+const SERVED_PAGES = ["index.html", "chat.html", "read-aloud-trial.html"];
 
 test("every served page asks for its cached scripts with their current content hash", () => {
   const versioner = createAppAssetVersioner(__dirname);

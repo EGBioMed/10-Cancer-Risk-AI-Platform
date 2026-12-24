@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI十大癌症健康風險因子評估</title>
+    <link rel="stylesheet" href="styles.css?v=20260724-diet-frequency-v2" />
+    <link rel="stylesheet" href="read-aloud.css?v=local" />
+  </head>
+  <body class="read-aloud-trial">
+    <main class="app-shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <img class="hero__image" src="assets/health-guide-hero.png" alt="" />
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+          <div class="brand-row">
+            <span class="brand-mark" aria-hidden="true">
+              <img src="assets/eg-biomed-icon.png" alt="" />
+            </span>
+            <span>EG BioMed<!--BRAND:HOST_LOCAL_START--> 愛立基生醫<!--BRAND:HOST_LOCAL_END--></span>
+            <!--BRAND:PARTNER-->
+            <!--BRAND:INTAKE-->
+          </div>
+          <!--GATE:LANGSWITCH_START-->
+          <div class="language-switcher" aria-label="Language">
+            <button class="language-switcher__button is-active" type="button" data-lang="zh">中文</button>
+            <button class="language-switcher__button" type="button" data-lang="en">English</button>
+          </div>
+          <!--GATE:LANGSWITCH_END-->
+          <h1 id="hero-title">AI十大癌症健康風險因子評估</h1>
+          <p class="hero__subtitle">
+            透過 8-12 分鐘的互動問答，了解與你相關的癌症風險因子組合。
+          </p>
+          <div class="trust-strip" aria-label="評估說明">
+            <span>個人化因子整理</span>
+            <span>資料確認後才送出</span>
+            <span>中英文 Email 報告</span>
+          </div>
+          <!--GATE:CTA_START-->
+          <section class="validation-card" aria-labelledby="validationTitle">
+            <div class="validation-card__header">
+              <span class="validation-card__badge" id="validationBadge">內部研究驗證</span>
+              <div>
+                <h2 id="validationTitle">模型如何被評估？</h2>
+                <p id="validationIntro">以下為目前模型的內部研究驗證與評估架構摘要。</p>
+              </div>
+            </div>
+            <div class="validation-card__body">
+              <div class="validation-group validation-group--performance">
+                <p class="validation-group__label" id="validationPerformanceLabel">研究表現</p>
+                <div class="validation-metrics">
+                  <div class="validation-metric">
+                    <strong>0.875 ± 0.032</strong>
+                    <span id="metricAuc">ROC-AUC</span>
+                    <small id="metricAucNote">風險排序與區分能力</small>
+                  </div>
+                  <div class="validation-metric">
+                    <strong>91.2%</strong>
+                    <span id="metricSensitivity">敏感度</span>
+                    <small id="metricSensitivityNote">在既定設定下降低遺漏個案的能力</small>
+                  </div>
+                </div>
+              </div>
+              <div class="validation-group validation-group--evidence">
+                <p class="validation-group__label" id="validationEvidenceLabel">研究基礎</p>
+                <div class="validation-evidence">
+                  <div class="validation-evidence__item">
+                    <strong>1,227</strong>
+                    <div>
+                      <span id="trainingDatasetLabel">筆訓練資料</span>
+                      <small id="trainingDatasetNote">涵蓋十種癌症與健康對照</small>
+                    </div>
+                  </div>
+                  <div class="validation-evidence__item">
+                    <strong>100</strong>
+                    <div>
+                      <span id="modelTrainingLabel">次驗證</span>
+                      <small id="modelTrainingNote">重複評估模型表現與穩定性</small>
+                    </div>
+                  </div>
+                  <div class="validation-evidence__item">
+                    <strong>11</strong>
+                    <div>
+                      <span id="modelValidationLabel">個隨機森林模型</span>
+                      <small id="modelValidationNote">1 個 Pan-Cancer 加 10 個癌別模型</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="validation-group validation-group--scope">
+                <p class="validation-group__label" id="validationScopeLabel">評估架構</p>
+                <div class="validation-scope" aria-label="評估與模型規模">
+                  <div><strong>44</strong><span id="assessmentItemLabel">評估項目</span></div>
+                  <div><strong>120</strong><span id="modelFeatureLabel">模型特徵</span></div>
+                  <div><strong>SMOTE</strong><span id="imbalanceCorrectionLabel">類別不平衡校正</span></div>
+                </div>
+              </div>
+            </div>
+            <p class="validation-card__note" id="validationNote">以上為模型於內部研究資料中的驗證與建置摘要，不是個人罹癌機率，也不代表每份個人報告的準確率。</p>
+            <button class="validation-card__link text-link" id="validationInfoBtn" type="button" data-open-service-info>了解模型驗證方式</button>
+          </section>
+          <button class="primary-action" id="startBtn" type="button">
+            開始互動評估
+          </button>
+          <p class="disclaimer">
+            將您的生活習慣、病史與家族史整理成個人化癌症相關健康風險因子摘要。本服務不作為疾病診斷或篩檢。
+          </p>
+          <button class="hero-info-link text-link" id="heroServiceInfoBtn" type="button" data-open-service-info>查看完整服務說明</button>
+          <!--GATE:CTA_END-->
+        </div>
+      </section>
+
+      <header class="trial-banner">
+        <h1>問卷朗讀試聽</h1>
+        <p>共 10 題，用來試聽國語朗讀。您的回答不會儲存，也不會送出。</p>
+      </header>
+
+      <!--GATE:WORKSPACE_START-->
+      <section class="workspace" id="assessment" aria-live="polite">
+        <aside class="progress-panel" aria-label="評估進度">
+          <div>
+            <p class="eyebrow">目前章節</p>
+            <h2 id="sectionTitle">基本資料</h2>
+            <p id="sectionSummary">先確認基本填答資訊。</p>
+          </div>
+          <ol class="module-list" id="moduleList"></ol>
+        </aside>
+
+        <section class="conversation-panel">
+          <header class="panel-header">
+            <div class="guide-stage" id="guideStage" aria-hidden="true">
+              <div class="guide-stage__aura"></div>
+              <div class="guide-stage__portrait">
+                <img src="assets/ai-health-guide-character.png" alt="" />
+                <span class="guide-stage__scan"></span>
+              </div>
+              <div class="guide-stage__orb">
+                <span></span>
+              </div>
+              <div class="guide-stage__chip guide-stage__chip--one">生活習慣</div>
+              <div class="guide-stage__chip guide-stage__chip--two">家族史</div>
+              <div class="guide-stage__chip guide-stage__chip--three">身體狀況</div>
+            </div>
+            <div>
+              <div class="panel-header__title">
+                <p class="eyebrow">AI Health Guide</p>
+                <!--BRAND:INTAKE_PANEL-->
+              </div>
+              <p id="guideMessage">
+                接下來我會用幾個簡單問題，幫你整理和癌症風險相關的生活習慣、家族史與身體狀況。
+              </p>
+            </div>
+          </header>
+
+          <div class="question-area" id="questionArea"></div>
+
+          <div class="input-zone" id="inputZone">
+            <div class="mode-tabs" role="tablist" aria-label="回答方式">
+              <button class="mode-tab is-active" data-mode="quick" type="button">快速選項</button>
+              <button class="mode-tab" data-mode="text" type="button">文字回答</button>
+              <button class="mode-tab" data-mode="voice" type="button">語音回答（建立中）</button>
+            </div>
+            <div class="quick-options" id="quickOptions"></div>
+            <div class="free-answer" id="freeAnswer" hidden>
+              <textarea id="freeText" rows="4" placeholder="例如：我大學有抽菸，28 歲戒掉，現在聚餐偶爾一兩根。"></textarea>
+              <button class="secondary-action" id="parseTextBtn" type="button">儲存並繼續</button>
+            </div>
+            <div class="voice-answer" id="voiceAnswer" hidden>
+              <button class="voice-button" id="voiceBtn" type="button" aria-pressed="false">
+                <span class="voice-dot" aria-hidden="true"></span>
+                語音回答（建立中）
+              </button>
+              <p>語音回答功能（建立中），請先使用文字回答。</p>
+            </div>
+          </div>
+
+          <div class="parse-card" id="parseCard" hidden></div>
+
+          <footer class="panel-footer">
+            <button class="ghost-action" id="backBtn" type="button">上一題</button>
+            <button class="ghost-action" id="skipBtn" type="button">不確定怎麼回答</button>
+          </footer>
+        </section>
+      </section>
+      <!--GATE:WORKSPACE_END-->
+
+      <footer class="site-footer" id="service-information">
+        <div class="site-footer__inner">
+          <div>
+            <p class="site-footer__brand">EG BioMed<!--BRAND:HOST_LOCAL_START--> 愛立基生醫<!--BRAND:HOST_LOCAL_END--></p>
+            <p class="site-footer__summary" id="footerSummary">個人化癌症相關健康風險因子整理與健康教育資訊。</p>
+          </div>
+          <details class="service-details" id="serviceDetails">
+            <summary id="serviceDetailsSummary">服務說明與使用限制</summary>
+            <div class="service-details__content service-copy" data-service-copy="zh">
+              <h2>關於本服務</h2>
+              <p>本服務依據使用者自行填寫的年齡、生活型態、家族史、既往病史及其他健康資訊，運用統計與人工智慧方法，提供癌症相關風險因子的個人化整理與健康教育資訊。</p>
+              <p>問卷與健康研究資料會以代碼編號進行去識別化處理；Email 僅用於寄送結果報告，不會作為模型特徵或納入研究分析。</p>
+              <p>本結果不代表罹患癌症的機率，不用於癌症診斷、篩檢、早期偵測、疾病預測或治療決策，亦不能取代醫師評估或任何標準醫療檢查。</p>
+              <h2>模型現況與限制</h2>
+              <p>本服務使用內部概念驗證階段的統計與人工智慧模型。結果會受自行填寫資料的完整性、正確性、研究資料與模型方法限制影響，且仍需持續驗證與優化。</p>
+              <h2>研究驗證指標</h2>
+              <p>ROC-AUC 用於評估模型在研究資料中進行排序與區分的能力，不是個人預測正確率。敏感度反映模型在特定研究資料與判定設定下降低遺漏個案的能力，不能用於確認或排除個人是否罹患疾病。</p>
+              <p>現行系統使用 1,227 筆訓練資料、44 項評估項目與 120 個模型特徵，建立 11 個模型，並以 SMOTE 處理類別不平衡。</p>
+              <p>模型完成 100 次驗證；ROC-AUC 為 0.875 ± 0.032，敏感度為 91.2%。這些數值為研究資料中的模型驗證結果，不是個人的罹癌機率。</p>
+              <p>如有持續或明顯身體不適，請尋求合格醫療人員評估。</p>
+            </div>
+            <div class="service-details__content service-copy" data-service-copy="en" hidden>
+              <h2>About this service</h2>
+              <p>This service uses statistical and artificial intelligence methods based on age, lifestyle, family history, past medical history, and other health information self-reported by the user to provide personalized organization of cancer-related risk factors and health education information.</p>
+              <p>Questionnaire and health research data are assigned a coded record ID and handled in de-identified form. Your email address is used only to deliver the report and is not used as a model feature or included in research analysis.</p>
+              <p>The result does not represent the probability of developing cancer and is not intended for cancer diagnosis, screening, early detection, disease prediction, or treatment decision-making. It also cannot replace a physician's evaluation or any standard medical examination.</p>
+              <h2>Current model status and limitations</h2>
+              <p>This service uses statistical and artificial intelligence models at an internal proof-of-concept stage. Results may be affected by the completeness and accuracy of self-reported information, the research data, and methodological limitations. The models require continued validation and improvement.</p>
+              <h2>Research validation metrics</h2>
+              <p>ROC-AUC evaluates the model's ability to rank and distinguish groups within the research data; it is not an individual's prediction accuracy. Sensitivity reflects the model's ability to reduce missed cases under a particular research dataset and decision setting and cannot confirm or rule out whether an individual has a disease.</p>
+              <p>The current system uses 1,227 training records, 44 assessment items, and 120 model features to build 11 models, with SMOTE applied to address class imbalance.</p>
+              <p>The models completed 100 validation runs; the ROC-AUC was 0.875 ± 0.032 and sensitivity was 91.2%. These figures describe model validation performance within the research data and are not an individual's probability of developing cancer.</p>
+              <p>If you have persistent or significant physical discomfort, please seek an evaluation from a qualified healthcare professional.</p>
+            </div>
+          </details>
+          <p class="site-footer__contact">egbiomedai@eg-bio.com</p>
+          <!--BRAND:PARTNER_FOOTER-->
+        </div>
+      </footer>
+    </main>
+
+  <!--GATE:SCRIPTS_START-->
+  <!--
+    下面兩個 ?v= 只是本機直接開檔用的預設值：server.js 送出 HTML 時會用
+    lib/asset-version.js 把它們換成該檔案內容的 sha256 前 12 碼，所以不需要（也
+    請不要）手動維護。這裡曾經是手寫日期字串，2026-09-07 因此讓已修好並部署的
+    app.js 被瀏覽器快取擋在門外一小時，見 lib/asset-version.js 的說明。
+  -->
+  <script src="answer-codes.js?v=local"></script>
+  <!-- api-symptoms.js 必須在 app.js 之前：app.js 在頂層就取用 EGApiSymptoms。 -->
+  <script src="api-symptoms.js?v=local"></script>
+  <script src="app.js?v=local"></script>
+  <script src="read-aloud-clips.js?v=local"></script>
+  <script src="read-aloud.js?v=local"></script>
+  <script src="read-aloud-trial.js?v=local"></script>
+  <!--GATE:SCRIPTS_END-->
+  </body>
+</html>
