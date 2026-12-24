@@ -33,7 +33,9 @@ const EXCLUDED = new Map([
   ["PGDATABASE", "Local backup/export scripts."],
   ["PG_DUMP_PATH", "Local backup scripts."],
   ["LOCAL_BACKUP_DIR", "Local backup scripts."],
-  ["LOCAL_BACKUP_RETENTION_DAYS", "Local backup scripts."]
+  ["LOCAL_BACKUP_RETENTION_DAYS", "Local backup scripts."],
+  ["AZURE_SPEECH_KEY", "Read-aloud clip generator, run by hand on a workstation; the site only serves the finished MP3s."],
+  ["AZURE_SPEECH_REGION", "Read-aloud clip generator, run by hand on a workstation."]
 ]);
 
 const SOURCE_DIRS = ["lib", "scripts"];

@@ -44,3 +44,27 @@ test("the trial page is the current index.html plus the trial files", () => {
 test("the real questionnaire and chat pages do not load the trial", () => {
   for (const page of ["index.html", "chat.html"]) assert.doesNotMatch(read(page), /read-aloud/u);
 });
+
+test("the trial page says the voice is synthetic", () => {
+  assert.match(read("read-aloud-trial.html"), /朗讀聲音由電腦合成/u);
+});
+
+test("Azure requests are escaped, retried when throttled, and never leak the key", async () => {
+  const { synthesize, VOICE } = require("./lib/azure-speech");
+  const calls = [];
+  const replies = [new Response("", { status: 429 }), new Response(Buffer.alloc(3000, 1))];
+  const options = {
+    key: "test-only", region: "eastasia", wait: async () => {},
+    fetchImpl: async (url, init) => { calls.push({ url, init }); return replies.shift(); }
+  };
+  assert.equal((await synthesize("A<B & C", options)).length, 3000);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, "https://eastasia.tts.speech.microsoft.com/cognitiveservices/v1");
+  assert(calls[0].init.body.includes(`<voice name="${VOICE}">A&lt;B &amp; C</voice>`));
+
+  await assert.rejects(
+    synthesize("是", { ...options, fetchImpl: async () => new Response("", { status: 401 }) }),
+    (error) => /401/u.test(error.message) && !error.message.includes("test-only")
+  );
+  await assert.rejects(synthesize("是", { ...options, region: "evil.example/" }), /AZURE_SPEECH_REGION/u);
+});
