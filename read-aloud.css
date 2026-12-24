@@ -1,0 +1,25 @@
+.read-aloud-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 16px; }
+.read-aloud-bar button { min-height: 48px; border-radius: 999px; font-size: 17px; font-weight: 700; cursor: pointer; }
+.read-aloud-play { min-width: 150px; padding: 10px 24px; border: 2px solid var(--teal); background: var(--teal); color: #fff; }
+.read-aloud-play.is-playing { background: #fff; color: var(--teal-deep); }
+.read-aloud-toggle { padding: 10px 18px; border: 2px solid var(--line); background: #fff; color: var(--ink); }
+.read-aloud-toggle[aria-pressed="true"] { border-color: var(--teal); background: #e3f1ee; color: var(--teal-deep); }
+.read-aloud-toggle[aria-pressed="true"]::before { content: "✓ "; }
+.read-aloud-status { flex-basis: 100%; margin: 0; color: #a33a26; }
+.read-aloud-status:empty { display: none; }
+
+.read-aloud-option { position: relative; display: grid; }
+.read-aloud-option--full { grid-column: 1 / -1; }
+.read-aloud-option > .option-button:not(.option-button--illustrated) { min-height: 60px; padding-right: 66px; }
+.read-aloud-speaker { display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; font-size: 20px; cursor: pointer; }
+.read-aloud-option > .read-aloud-speaker { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+.read-aloud-option > .option-button--illustrated + .read-aloud-speaker { top: 16px; right: 16px; transform: none; box-shadow: 0 2px 8px rgba(18, 31, 31, 0.22); }
+.matrix-row-label > .read-aloud-speaker { margin-left: auto; }
+
+.is-being-read { outline: 4px solid var(--gold) !important; outline-offset: 3px; border-radius: 8px; }
+
+.read-aloud-trial .hero, .read-aloud-trial .site-footer, .read-aloud-trial .progress-panel { display: none; }
+.read-aloud-trial .workspace { display: block; max-width: 860px; margin: 0 auto; }
+.trial-banner { max-width: 860px; margin: 0 auto; padding: 20px 16px 4px; }
+.trial-banner h1 { margin: 0 0 6px; font-size: 24px; }
+.trial-banner p { margin: 0; color: var(--muted); }
