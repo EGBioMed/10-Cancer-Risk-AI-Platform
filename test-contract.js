@@ -645,10 +645,11 @@ function loadExcelRowBuilder() {
     return source.slice(start, end + 2);
   };
 
-  const sandbox = { answers: {}, currentLang: "zh" };
+  const sandbox = { answers: {}, currentLang: "zh", EGI18n: require("./i18n-core") };
   vm.createContext(sandbox);
   vm.runInContext(
     [
+      topLevelFunction("function languageInfo() {"),
       topLevelFunction("function getAnswerValue(answerStore, field) {"),
       // excel_row 與 ai_api_feature_row 共用這個運算式，所以它被抽成獨立函式；
       // 少了它 buildExcelRow 會 ReferenceError，而不是回一個看似合理的空字串。

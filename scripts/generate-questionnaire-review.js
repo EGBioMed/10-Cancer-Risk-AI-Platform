@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const answerCodeApi = require("../answer-codes");
+const { options: englishOptions, questions: englishQuestions } = require("../locales/en");
 const { getOptionCode } = answerCodeApi;
 
 const root = path.resolve(__dirname, "..");
@@ -25,17 +26,13 @@ vm.runInContext(`${appSource.slice(0, cutoff)}
 globalThis.__reviewSource = {
   questions,
   versions: SUBMISSION_VERSIONS,
-  symptomOptionTranslations,
-  englishOptions: i18n.en.options || {},
-  englishQuestions: i18n.en.questions || {}
+  symptomOptionTranslations
 };`, sandbox);
 
 const {
   questions: appQuestions,
   versions,
-  symptomOptionTranslations,
-  englishOptions,
-  englishQuestions
+  symptomOptionTranslations
 } = sandbox.__reviewSource;
 
 const moduleNames = {
@@ -330,149 +327,49 @@ function reviewFields(question) {
 const reviewChecklist = ["保留", "修改", "刪除", "待臨床／模型／法規確認"];
 
 // The informed-consent notice shown above the three confirmation checkboxes is
-// rendered as markup inside app.js's consent screen, not as an entry in the
-// `questions` array -- so it would otherwise be absent from a document meant
-// for ethics review, where it is the single most scrutinised text. Scraped
-// verbatim out of the same source of truth (both language variants) rather
-// than transcribed by hand, so it cannot drift from what participants read.
-function extractConsentNotice(headingText) {
-  const headingIndex = appSource.indexOf(`>${headingText}</h3>`);
-  if (headingIndex < 0) throw new Error(`Consent notice heading not found: ${headingText}`);
-  const endIndex = appSource.indexOf("consent-read-dock", headingIndex);
-  const region = appSource.slice(headingIndex, endIndex < 0 ? undefined : endIndex);
+// not an entry in the `questions` array, so it would otherwise be absent from
+// a document meant for ethics review, where it is the single most scrutinised
+// text. The words come from the locale files and their order from app.js's
+// consent screen, so neither can drift from what participants read.
+//
+// Two items say something different at an entrance whose reports all go to one
+// institution mailbox. Both wordings are listed: printing only one would hide
+// from the reviewer that the other exists.
+const consentMarkup = appSource.slice(
+  appSource.indexOf("function renderConsentNotice() {"),
+  appSource.indexOf("function renderModules() {")
+);
+const consentItemKeys = [...consentMarkup.matchAll(/<dt>\$\{ui\("(\w+)Title"\)\}<\/dt>/g)].map((match) => match[1]);
+if (consentItemKeys.length === 0) throw new Error("Consent notice items not found in app.js");
 
-  const zh = /[\u4e00-\u9fff]/.test(headingText);
-  const items = [];
-  for (const [, term, definition] of region.matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)) {
-    const label = stripMarkup(term);
-    for (const variant of expandConsentVariants(definition, zh)) {
-      items.push([label + variant.suffix, stripMarkup(variant.text)]);
-    }
-  }
-
-  // The trailing warning block carries the "not a diagnosis" statements.
-  const warningHeading = region.match(/consent-notice__section--warning">\s*<h3>([\s\S]*?)<\/h3>/);
-  const warningRegion = warningHeading ? region.slice(region.indexOf(warningHeading[0])) : "";
-  const warningParagraphs = [...warningRegion.matchAll(/<p>([\s\S]*?)<\/p>/g)]
-    .map(([, paragraph]) => stripMarkup(paragraph))
-    .filter(Boolean);
-
+function consentNotice(ui, zh) {
+  const plain = (text) => text
+    .replaceAll("{label}", zh ? "〔該機構名稱〕" : "[the institution's name]")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return {
-    heading: headingText,
+    heading: ui.consentNoticeTitle,
     // Chinese copy takes the full-width colon, English copy the ASCII one.
-    separator: /[一-鿿]/.test(headingText) ? "：" : ": ",
-    items,
-    warningHeading: warningHeading ? stripMarkup(warningHeading[1]) : null,
-    warningParagraphs
+    separator: zh ? "：" : ": ",
+    items: consentItemKeys.flatMap((key) => {
+      const title = plain(ui[`${key}Title`]);
+      const body = plain(ui[`${key}Body`]);
+      const forced = ui[`${key}BodyForced`];
+      if (!forced) return [[title, body]];
+      return [
+        [title + (zh ? "（一般入口）" : " (standard entrance)"), body],
+        [title + (zh ? "（機構指定收件者入口）" : " (institution-recipient entrance)"), plain(forced)]
+      ];
+    }),
+    warningHeading: plain(ui.consentModelTitle),
+    warningParagraphs: [plain(ui.consentModelBody1), plain(ui.consentModelBody2)]
   };
 }
 
-// Two of these items say something different at an entrance whose reports all
-// go to one institution mailbox: the respondent never supplies an email
-// address there, so the stock wording would have them consent to something
-// that does not happen to them. app.js therefore renders them as a ternary.
-//
-// Both wordings belong in a document written for ethics review. Printing only
-// one would hide from the reviewer that the other exists, and printing the
-// ternary raw -- which is what the old `${...}` strip did, because it stopped
-// at the first `}` and so cut a nested template literal in half -- put
-// fragments of JavaScript in front of them instead. So a conditional item is
-// expanded into one labelled bullet per branch.
-const FORCED_CONDITION = "${forcedReportRecipient";
-
-function expandConsentVariants(definition, zh) {
-  const start = definition.indexOf(FORCED_CONDITION);
-  if (start < 0) return [{ suffix: "", text: definition }];
-
-  const expression = balancedInterpolation(definition, start);
-  const inner = expression.slice(2, -1).trim();
-  const branches = ternaryBranches(inner);
-  if (!branches) throw new Error("Consent notice: unrecognised conditional wording in app.js");
-
-  const before = definition.slice(0, start);
-  const after = definition.slice(start + expression.length);
-  const [whenForced, otherwise] = branches;
-  return [
-    {
-      suffix: zh ? "（一般入口）" : " (standard entrance)",
-      text: before + unquote(otherwise, zh) + after
-    },
-    {
-      suffix: zh ? "（機構指定收件者入口）" : " (institution-recipient entrance)",
-      text: before + unquote(whenForced, zh) + after
-    }
-  ];
-}
-
-// Walks the braces rather than matching a pattern, so a nested template
-// literal (`...${escapeHtml(...)}...`) does not end the expression early.
-function balancedInterpolation(source, start) {
-  let depth = 0;
-  let quote = null;
-  for (let i = start + 1; i < source.length; i += 1) {
-    const char = source[i];
-    if (quote) {
-      if (char === "\\") i += 1;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") { quote = char; continue; }
-    if (char === "{") depth += 1;
-    else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) return source.slice(start, i + 1);
-    }
-  }
-  throw new Error("Consent notice: unterminated interpolation in app.js");
-}
-
-// Splits `cond ? A : B` at its own `?` and `:`, ignoring any that belong to
-// the wording itself.
-function ternaryBranches(expression) {
-  const question = scanTopLevel(expression, "?");
-  if (question < 0) return null;
-  const colon = scanTopLevel(expression, ":", question + 1);
-  if (colon < 0) return null;
-  return [expression.slice(question + 1, colon).trim(), expression.slice(colon + 1).trim()];
-}
-
-function scanTopLevel(source, target, from = 0) {
-  let depth = 0;
-  let quote = null;
-  for (let i = from; i < source.length; i += 1) {
-    const char = source[i];
-    if (quote) {
-      if (char === "\\") i += 1;
-      else if (char === quote) quote = null;
-      continue;
-    }
-    if (char === '"' || char === "'" || char === "`") { quote = char; continue; }
-    if (char === "(" || char === "{" || char === "[") depth += 1;
-    else if (char === ")" || char === "}" || char === "]") depth -= 1;
-    else if (char === target && depth === 0) return i;
-  }
-  return -1;
-}
-
-// The institution's name is only known at runtime, so it is named rather than
-// left blank -- a reviewer should see where it lands.
-function unquote(literal, zh) {
-  const body = literal.slice(1, -1);
-  const named = body.replace(/\$\{[^{}]*\}/g, zh ? "〔該機構名稱〕" : "[the institution's name]");
-  return named.replace(/\\n/g, " ").replace(/\\"/g, '"').replace(/\\`/g, "`");
-}
-
-function stripMarkup(html) {
-  return html
-    .replace(/<[^>]*>/g, "")
-    .replace(/\$\{[^}]*\}/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 const consentNotices = [
-  extractConsentNotice("資料使用與隱私告知事項"),
-  extractConsentNotice("Data Use and Privacy Notice")
+  consentNotice(require("../locales/zh").ui, true),
+  consentNotice(require("../locales/en").ui, false)
 ];
 
 module.exports = {

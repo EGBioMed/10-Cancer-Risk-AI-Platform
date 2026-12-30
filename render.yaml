@@ -52,6 +52,11 @@ services:
       - key: REPORT_TICKET_SECRET
         sync: false
 
+      # --- Languages ----------------------------------------------------------
+      # Comma-separated, e.g. "zh,en,id". Empty means Chinese and English.
+      - key: ENABLED_LANGUAGES
+        sync: false
+
       # --- Per-institution behaviour -----------------------------------------
       # INSTITUTION_BRANDING is the partner co-branding whitelist (Numia, Hua
       # Kang). Losing it strips every partner's mark from their entrance

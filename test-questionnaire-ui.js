@@ -4,15 +4,17 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const answerCodes = require("./answer-codes");
+const english = require("./locales/en");
+const chinese = require("./locales/zh");
 
 const source = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
 const cutoff = source.indexOf("const answers = {};");
 const sandbox = { EGAnswerCodes: answerCodes };
 vm.createContext(sandbox);
 vm.runInContext(`${source.slice(0, cutoff)}
-globalThis.__uiDefinitions = { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient, derivedSymptomParents };`, sandbox);
+globalThis.__uiDefinitions = { questions, symptomGroups, symptomOptionTranslations, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient, derivedSymptomParents };`, sandbox);
 
-const { questions, symptomGroups, symptomOptionTranslations, i18n, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient, derivedSymptomParents } = sandbox.__uiDefinitions;
+const { questions, symptomGroups, symptomOptionTranslations, canonicalAnswerQuestions, optionIllustrations, illustrationFor, answerIconFor, questionIllustrations, questionIllustrationFor, cancerOptions, consentOptions, consentDataUseOwnEmail, consentDataUseForcedRecipient, derivedSymptomParents } = sandbox.__uiDefinitions;
 const byId = (id) => questions.find((question) => question.id === id);
 
 test("mental matrix preserves all three canonical answer fields", () => {
@@ -100,7 +102,7 @@ test("symptom groups write their extraOption answers back to the standalone ques
 test("race question provides the requested bilingual choices", () => {
   const race = byId("race");
   assert.deepEqual([...race.options], ["亞洲裔", "白人", "黑人或非洲裔", "其他族群", "選擇不回答"]);
-  assert.deepEqual(Array.from(race.options, (option) => i18n.en.options[option]), [
+  assert.deepEqual(Array.from(race.options, (option) => english.options[option]), [
     "Asian",
     "White",
     "Black or of African descent",
@@ -118,7 +120,7 @@ test("participant name is a required contact-only bilingual field", () => {
   assert.equal(name.required, true);
   assert.equal(name.excludeFromCanonicalContract, true);
   assert.equal(questions[consentIndex + 1].id, "full_name");
-  assert.deepEqual([...i18n.en.questions.full_name], [
+  assert.deepEqual([...english.questions.full_name], [
     "Please enter the participant's full name",
     "The name is used only by the clinic to identify the participant and prepare the report. It is stored with the email in a restricted contact record and is not used as a model feature or research data.",
     "Full name"
@@ -177,7 +179,7 @@ test("country question is a canonical dropdown with the requested bilingual choi
   // every answer already stored under the old numbering with it. New
   // options go on the end.
   assert.deepEqual([...country.options], ["臺灣", "香港", "中國", "美國", "日本", "加拿大", "馬來西亞", "越南", "馬紹爾群島", "印度"]);
-  assert.deepEqual(Array.from(country.options, (option) => i18n.en.options[option]), [
+  assert.deepEqual(Array.from(country.options, (option) => english.options[option]), [
     "Taiwan",
     "Hong Kong",
     "China",
@@ -250,9 +252,10 @@ test("country reaches the API body and the server fallback agrees with the clien
 
 test("local-only acceptance does not falsely claim that a report was emailed", () => {
   assert(source.includes('submitResult.report_status === "pending_model_migration"'));
-  assert(source.includes("地端 AI 模型與寄信服務尚未完成移轉，因此本次暫不會寄出報告。"));
-  assert(source.includes("The local AI model and email service have not finished migration"));
-  assert(!source.includes("本次健康探索已完成，您的結果已寄送至"));
+  assert(source.includes('ui("resultStoredNote")'));
+  assert.equal(chinese.ui.resultStoredNote, "地端 AI 模型與寄信服務尚未完成移轉，因此本次暫不會寄出報告。");
+  assert.match(english.ui.resultStoredNote, /^The local AI model and email service have not finished migration/);
+  assert(!JSON.stringify([source, chinese]).includes("本次健康探索已完成，您的結果已寄送至"));
 });
 
 // Visual cues (2026-11-16). A picture keyed to an option that has since been
@@ -309,7 +312,7 @@ test("new cancer options are appended, so existing option codes keep their posit
   assert.equal(cancerOptions.indexOf("其他癌種"), 11);
   assert.deepEqual(Array.from(cancerOptions.slice(12)), ["鼻咽癌", "卵巢癌", "食道癌"]);
   for (const option of ["鼻咽癌", "卵巢癌", "食道癌"]) {
-    assert(typeof i18n.en.options[option] === "string", `${option} 沒有英文翻譯`);
+    assert(typeof english.options[option] === "string", `${option} 沒有英文翻譯`);
   }
 });
 
@@ -356,12 +359,12 @@ test("the consent item about name and email has a forced-recipient wording", () 
   assert(consentDataUseForcedRecipient.includes("機構信箱"));
 
   for (const sentence of [consentDataUseOwnEmail, consentDataUseForcedRecipient]) {
-    const english = i18n.en.options[sentence];
-    assert(typeof english === "string" && english.length > 0, "both wordings need a translation");
+    const translated = english.options[sentence];
+    assert(typeof translated === "string" && translated.length > 0, "both wordings need a translation");
   }
-  assert(i18n.en.options[consentDataUseOwnEmail].includes("email address"));
-  assert(!i18n.en.options[consentDataUseForcedRecipient].includes("and email address to identify"));
-  assert(i18n.en.options[consentDataUseForcedRecipient].includes("institution mailbox"));
+  assert(english.options[consentDataUseOwnEmail].includes("email address"));
+  assert(!english.options[consentDataUseForcedRecipient].includes("and email address to identify"));
+  assert(english.options[consentDataUseForcedRecipient].includes("institution mailbox"));
 });
 
 // 捲動行為只存在於瀏覽器裡，這裡能釘住的是「有沒有漏掉某一條換題路徑」——而那正是
@@ -452,13 +455,13 @@ test("the consent steps stay outside the box they tell you to scroll", () => {
   assert(consentNoticeSource, "找不到 renderConsentNotice");
   const markup = consentNoticeSource[0];
 
-  // 兩種語言各一份版面。
+  // 所有語言共用同一份版面，文字由語言檔提供。
   const guides = [...markup.matchAll(/class="consent-step-guide"/g)].map((m) => m.index);
   const panels = [...markup.matchAll(/class="consent-scroll-panel"/g)].map((m) => m.index);
-  assert.equal(guides.length, 2, "中英各應該有一份步驟條");
-  assert.equal(panels.length, 2, "中英各應該有一個閱讀框");
+  assert.equal(guides.length, 1, "應該只有一份步驟條");
+  assert.equal(panels.length, 1, "應該只有一個閱讀框");
 
-  for (let i = 0; i < 2; i += 1) {
+  for (let i = 0; i < guides.length; i += 1) {
     assert(
       guides[i] < panels[i],
       "步驟條又被放回閱讀框裡了。步驟 1 寫著『在框裡往下滑』，而它一旦在框裡，"
@@ -472,16 +475,16 @@ test("the consent box shows that there is more below it", () => {
 
   // 漸層：文字看起來是被遮住，不是結束了。
   assert.equal(
-    [...markup.matchAll(/consent-reader__veil/g)].length, 2,
-    "中英都要有框底的漸層"
+    [...markup.matchAll(/consent-reader__veil/g)].length, 1,
+    "要有框底的漸層"
   );
   // 一顆真的會幫你往下捲的按鈕——說明只能告訴人要做什麼，按鈕直接做掉。
   assert.equal(
-    [...markup.matchAll(/id="consentScrollMoreBtn"/g)].length, 2,
-    "中英都要有『繼續往下讀』按鈕"
+    [...markup.matchAll(/id="consentScrollMoreBtn"/g)].length, 1,
+    "要有『繼續往下讀』按鈕"
   );
   assert.equal(
-    [...markup.matchAll(/aria-controls="consentScrollPanel"/g)].length, 2,
+    [...markup.matchAll(/aria-controls="consentScrollPanel"/g)].length, 1,
     "那顆按鈕要指向它捲的那個框"
   );
 
@@ -495,17 +498,17 @@ test("the consent box shows that there is more below it", () => {
 
 test("reading progress is shown without being read out on every scroll", () => {
   const markup = consentNoticeSource[0];
-  assert.equal([...markup.matchAll(/id="consentReadProgressBar"/g)].length, 2);
-  assert.equal([...markup.matchAll(/role="progressbar"/g)].length, 2);
+  assert.equal([...markup.matchAll(/id="consentReadProgressBar"/g)].length, 1);
+  assert.equal([...markup.matchAll(/role="progressbar"/g)].length, 1);
 
   // 百分比每捲一下就變一次，而旁邊的狀態列是 aria-live。把百分比唸出來
   // ——「31%…34%…38%」——本身就會變成另一道障礙。
   const percentTags = [...markup.matchAll(/<span class="consent-read-percent"[^>]*>/g)].map((m) => m[0]);
-  assert.equal(percentTags.length, 2);
+  assert.equal(percentTags.length, 1);
   for (const tag of percentTags) assert.match(tag, /aria-hidden="true"/);
 
   const liveTags = [...markup.matchAll(/<span class="consent-scroll-status"[^>]*>/g)].map((m) => m[0]);
-  assert.equal(liveTags.length, 2);
+  assert.equal(liveTags.length, 1);
   for (const tag of liveTags) assert.match(tag, /aria-live="polite"/);
 });
 
