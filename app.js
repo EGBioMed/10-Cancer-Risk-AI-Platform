@@ -2258,6 +2258,12 @@ function renderModules() {
   sectionSummary.textContent = summary;
 }
 
+// A note is optional. Printed unconditionally, a question without one showed
+// the word "undefined" under its title (personal_cancer_other_care).
+function renderQuestionNote(note) {
+  return note ? `<p class="question-note">${note}</p>` : "";
+}
+
 function renderQuestion() {
   const question = getCurrentQuestion();
   parseCard.hidden = true;
@@ -2304,7 +2310,7 @@ function renderQuestion() {
           : "本頁以症狀項目呈現，請直接勾選符合的項目；若都沒有，請選「以上皆無」。"}</p>
       </div>
     ` : ""}
-    <p class="question-note">${questionCopy.note}</p>
+    ${renderQuestionNote(questionCopy.note)}
     ${question.id === "consent_acknowledgement" ? renderConsentNotice() : ""}
   `;
   moduleFeedback = "";

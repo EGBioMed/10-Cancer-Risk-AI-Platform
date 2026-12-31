@@ -161,3 +161,18 @@ test("the conversational version asks the name as typed text, then the follow-up
   assert.equal(app.answers["medical_history.personal_cancer_other_name"].value, "甲狀腺癌");
   assert.equal(session.next().question.id, "personal_cancer_other_care");
 });
+
+test("a question without a note shows nothing under its title, not \"undefined\"", () => {
+  for (const navigatorLanguage of ["zh-TW", "en"]) {
+    const app = loadApp({ navigatorLanguage });
+    const withoutNote = app.questions.find((question) => question.id === "personal_cancer_other_care");
+    assert.equal(app.getQuestionCopy(withoutNote).note, undefined);
+    app.questions.forEach((question) => {
+      const { note } = app.getQuestionCopy(question);
+      const html = app.renderQuestionNote(note);
+      assert.equal(html, note ? `<p class="question-note">${note}</p>` : "", question.id);
+    });
+  }
+  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "app.js"), "utf8");
+  assert(source.includes("${renderQuestionNote(questionCopy.note)}"), "renderQuestion must print the note through renderQuestionNote");
+});
