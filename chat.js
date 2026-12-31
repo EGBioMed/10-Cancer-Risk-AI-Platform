@@ -27,68 +27,7 @@
   const progressText = document.querySelector("#progressText");
 
   const lang = typeof currentLang === "string" ? currentLang : "zh";
-  const isEnglish = lang === "en";
-
-  const COPY = {
-    zh: {
-      intro: "您好，我會用對話的方式請教您一些健康相關的問題。您可以直接用自己的話回答，也可以點下面的選項。",
-      retry: "抱歉，我沒有把您的回答對應到任何一個選項。可以換個說法，或直接點下面的選項嗎？",
-      retryNoOptions: "抱歉，我沒有看懂。可以再說一次嗎？",
-      tooLong: (max) => `請精簡到 ${max} 字以內，再說一次。`,
-      retryNumber: "請給我一個數字就好。",
-      disambiguate: "您的意思比較接近哪一個？",
-      gaveUp: "這題先記成「不確定」，我們繼續往下。您之後可以再補。",
-      declined: "好的，這題記成「不確定」。",
-      blocked: "這一題不能跳過，需要您明確回答才能繼續。",
-      invalidEmail: "這看起來不是一個完整的 Email 地址。報告會寄到這裡，所以需要正確的地址（例如 name@example.com）。",
-      consentIncomplete: "三項都需要您同意才能繼續。還缺：",
-      contradictory: "您同時選了「以上皆無」和其他項目，這兩個意思互相矛盾。可以再選一次嗎？",
-      done: "問卷到這裡結束，謝謝您。正在送出⋯⋯",
-      submitted: "已送出。評估結果會寄到您填寫的 Email。",
-      failed: "送出失敗：",
-      multiHint: "可複選，選好後按「這些就是了」。",
-      multiConfirm: "這些就是了",
-      skip: "不確定",
-      readBackLead: "我記下的是",
-      readBackLeadUnclear: "想跟您再確認一次",
-      readBackAsk: "對嗎？請按「對」或「不對」，也可以直接說。",
-      corrected: "好的，那我們再一次。",
-      confirmYes: "對",
-      confirmNo: "不對",
-      send: "送出",
-      progress: (done, total) => `已完成 ${done} / ${total} 題`
-    },
-    en: {
-      intro: "Hello. I'll ask you some health questions in a conversation. Answer in your own words, or tap one of the options below.",
-      retry: "Sorry, I couldn't match that to any of the options. Could you put it another way, or tap one below?",
-      retryNoOptions: "Sorry, I didn't follow that. Could you say it again?",
-      tooLong: (max) => `Please keep it within ${max} characters and say it again.`,
-      retryNumber: "A number on its own, please.",
-      disambiguate: "Which of these is closer to what you meant?",
-      gaveUp: "I'll record this one as \"not sure\" and move on. You can come back to it later.",
-      declined: "That's fine, I'll record this one as \"not sure\".",
-      blocked: "This question can't be skipped -- I need a clear answer before we continue.",
-      invalidEmail: "That does not look like a complete email address. Your report is sent there, so it needs to be exact (for example name@example.com).",
-      consentIncomplete: "All three need your agreement before we can continue. Still missing: ",
-      contradictory: "You picked 'none of these' together with other items, which contradict each other. Could you choose again?",
-      done: "That's the end of the questionnaire. Thank you. Submitting...",
-      submitted: "Submitted. Your assessment will be emailed to the address you gave.",
-      failed: "Submission failed: ",
-      multiHint: "Choose as many as apply, then press \"That's all\".",
-      multiConfirm: "That's all",
-      skip: "Not sure",
-      readBackLead: "I have",
-      readBackLeadUnclear: "Just to check once more",
-      readBackAsk: "Is that right? Tap Yes or No, or just say so.",
-      corrected: "All right, let's try that one again.",
-      confirmYes: "Yes",
-      confirmNo: "No",
-      send: "Send",
-      progress: (done, total) => `${done} of ${total} answered`
-    }
-  };
-
-  const copy = COPY[isEnglish ? "en" : "zh"];
+  const copy = EGI18n.section(lang, "chat");
 
   // Escalation goes to the server, which holds the API key and builds the
   // request from its own copy of the questionnaire. This function sends the
@@ -180,7 +119,7 @@
       const written = getQuestionCopy(question);
       if (written && written.title) return written.title;
     }
-    return isEnglish && question.titleEn ? question.titleEn : question.title;
+    return lang !== "zh" && question.titleEn ? question.titleEn : question.title;
   }
 
   function clearOptions() {
@@ -280,7 +219,7 @@
     const percent = applicable === 0 ? 0 : Math.round((answered / applicable) * 100);
     progressBar.style.width = `${percent}%`;
     progressBar.parentElement.setAttribute("aria-valuenow", String(percent));
-    progressText.textContent = copy.progress(answered, applicable);
+    progressText.textContent = EGI18n.format(copy.progress, { done: answered, total: applicable });
   }
 
   function retryLine(question) {
@@ -298,11 +237,11 @@
   // weight error was exactly this).
   function readBackUnit(question) {
     if (!question) return { before: "", after: "" };
-    if (question.id === "birth_year") return isEnglish ? { before: "", after: "" } : { before: "西元 ", after: " 年" };
-    if (question.id === "height_cm") return { before: "", after: isEnglish ? " cm" : " 公分" };
-    if (question.id === "weight_kg") return { before: "", after: isEnglish ? " kg" : " 公斤" };
-    if (question.repeatCount) return { before: "", after: isEnglish ? " times" : " 次" };
-    if (question.intervalDays) return { before: "", after: isEnglish ? " days" : " 天" };
+    if (question.id === "birth_year") return { before: copy.birthYearBefore, after: copy.birthYearAfter };
+    if (question.id === "height_cm") return { before: "", after: copy.heightAfter };
+    if (question.id === "weight_kg") return { before: "", after: copy.weightAfter };
+    if (question.repeatCount) return { before: "", after: copy.countAfter };
+    if (question.intervalDays) return { before: "", after: copy.daysAfter };
     return { before: "", after: "" };
   }
 
@@ -370,7 +309,7 @@
       say(turn.pending && turn.pending.reason === "contradictory_selection"
         ? copy.contradictory
         : turn.pending && turn.pending.reason === "too_long"
-          ? copy.tooLong(turn.question.maxLength)
+          ? EGI18n.format(copy.tooLong, { max: turn.question.maxLength })
           : retryLine(turn.question), "bot");
     }
     else if (turn.kind === "disambiguate") say(copy.disambiguate, "bot");
@@ -502,7 +441,7 @@
   });
 
   document.querySelector("#skip").addEventListener("click", () => {
-    reply(isEnglish ? "unknown" : "不確定", copy.skip);
+    reply(lang === "zh" ? "不確定" : "unknown", copy.skip);
   });
 
   say(copy.intro, "bot");

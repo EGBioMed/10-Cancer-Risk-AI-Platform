@@ -30,8 +30,6 @@ const SUBMISSION_VERSIONS = Object.freeze({
   report_template_version: "email-report/2026-08-26-name"
 });
 
-const zhShortServiceNote = "將您的生活習慣、病史與家族史整理成個人化癌症相關健康風險因子摘要。本服務不作為疾病診斷或篩檢。";
-const enShortServiceNote = "Receive a personalized summary of cancer-related health risk factors based on your lifestyle, medical history, and family history. This service is not a medical diagnosis or screening test.";
 
 const modules = [
   { id: "consent", title: "知情同意", summary: "先確認個資告知與非診斷性質。" },
@@ -56,7 +54,7 @@ const modules = [
 // mailbox (INSTITUTION_REPORT_RECIPIENTS) the respondent never supplies an
 // email address, so the stock sentence asks them to consent to something that
 // does not happen. loadForcedReportRecipient swaps in the forced wording once
-// /api/session/delivery answers; both strings are translated in i18n.en.options.
+// /api/session/delivery answers; both strings are translated in locales/en.js.
 const consentDataUseOwnEmail = "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名與 Email 辨識受試者及寄送結果報告。";
 const consentDataUseForcedRecipient = "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名辨識受試者；我了解結果報告不會寄給我本人，而是統一寄送至本入口指定的機構信箱，再由該機構交付給我。";
 
@@ -95,8 +93,6 @@ function answerIconFor(option) {
   if (text.startsWith("否，")) return "no";
   return null;
 }
-const symptomReminderZh = "請回想最近 3 個月內的身體狀況。出血、腫塊或其他警示狀況即使只發生一次也請勾選；一般不適則請勾選持續、反覆或明顯新發生的情況。若個別選項或追問題目標示『最近 6 個月』，請以該題標示的時間範圍作答。";
-const symptomReminderEn = "Please think about your health during the past 3 months. Select bleeding, a lump, or another warning sign even if it occurred once. For common symptoms, select those that were persistent, recurrent, or clearly new. If an option or follow-up question specifies the past 6 months, answer using that stated timeframe.";
 
 // Declared above the symptom groups on purpose, and it has to stay there.
 // test-contract.js pins the frozen symptom vector by reading this file as
@@ -594,13 +590,9 @@ const servierIllustrations = new Set([
   "assets/illustrations/male-urinary-retention.jpg",
   "assets/illustrations/male-erectile-dysfunction.jpg"
 ]);
-const servierCredit = {
-  zh: "圖片改作自 Servier Medical Art（smart.servier.com），依 CC BY 4.0 授權使用；修改包含裁切、縮放與症狀標示，Servier 未為本改作背書。",
-  en: "Images adapted from Servier Medical Art (smart.servier.com), licensed under CC BY 4.0. Changes: cropping, resizing and symptom markers. No endorsement by Servier is implied."
-};
 function illustrationCreditFor(options) {
   return (options || []).some((option) => servierIllustrations.has(illustrationFor(option)))
-    ? (typeof currentLang !== "undefined" && currentLang === "en" ? servierCredit.en : servierCredit.zh)
+    ? ui("illustrationCredit")
     : null;
 }
 function illustrationCreditHtml(options) {
@@ -1378,258 +1370,6 @@ const questions = [
   ...staffIdentityQuestions
 ];
 
-const i18n = {
-  en: {
-    ui: {
-      // Not a literal rendering of the Chinese title: "AI Ten-Cancer Health
-      // Risk Factor Assessment" does not read as English, and this is the
-      // name the product is already sold under everywhere else the customer
-      // meets it -- the store listing, the ai-cancer-risk.eg-bio.com domain,
-      // and the report PDF. Someone who has just paid for "AI Cancer Risk
-      // Assessment" should not land on a page calling itself something else.
-      // The Chinese title is unchanged; the deliberately hedged "risk factor"
-      // framing still runs through the subtitle, trust badges and disclaimer
-      // directly below this, and through the consent items.
-      appTitle: "AI Cancer Risk Assessment",
-      heroTitle: "AI Cancer Risk Assessment",
-      heroSubtitle: "Complete an 8-12 minute guided health exploration to understand your cancer-related risk factor profile.",
-      trust1: "Personalized factor summary",
-      trust2: "Submit only after review",
-      trust3: "Bilingual email report",
-      start: "Start Assessment",
-      disclaimer: enShortServiceNote,
-      serviceInfo: "View full service information",
-      validationBadge: "Internal research validation",
-      validationTitle: "How was the model evaluated?",
-      validationIntro: "The summary below presents the current model's internal research validation and assessment framework.",
-      validationPerformanceLabel: "Research performance",
-      validationEvidenceLabel: "Research foundation",
-      validationScopeLabel: "Assessment framework",
-      metricAucNote: "Risk ranking and discrimination ability",
-      metricSensitivity: "Sensitivity",
-      metricSensitivityNote: "Ability to reduce missed cases under the selected setting",
-      trainingDatasetLabel: "training records",
-      trainingDatasetNote: "Covering ten cancer types and healthy controls",
-      modelTrainingLabel: "validation runs",
-      modelTrainingNote: "Repeated evaluation of model performance and stability",
-      modelValidationLabel: "random forest models",
-      modelValidationNote: "1 Pan-Cancer plus 10 cancer-specific models",
-      assessmentItemLabel: "Assessment items",
-      modelFeatureLabel: "Model features",
-      imbalanceCorrectionLabel: "Class imbalance correction",
-      validationNote: "This is a summary of model development and validation using internal research data. It is not an individual's probability of developing cancer or the accuracy of each personal report.",
-      validationInfo: "Learn about model validation",
-      currentSection: "Current Section",
-      quick: "Quick Options",
-      text: "Text Answer",
-      voice: "Voice Answer (In progress)",
-      back: "Back",
-      uncertain: "Not sure how to answer",
-      selectPlaceholder: "Please select",
-      guideIntro: "I will guide you through a few simple questions to organize lifestyle habits, family history, and health status related to cancer risk.",
-      guideDefault: "Previous question completed. Please answer based on your closest everyday situation.",
-      lifestyle: "Lifestyle",
-      familyHistory: "Family History",
-      bodyStatus: "Body Status",
-      progress: "Health exploration progress",
-      questionCount: "Question",
-      of: "of",
-      saveContinue: "Save and Continue",
-      submitReview: "Confirm and Submit",
-      voiceUnavailable: "Voice answer is in progress. Please use text answer for now.",
-      aiTypePrompt: "After you type, I will immediately organize the key points of your physical symptoms and ask one follow-up question if needed.",
-      aiSummaryReady: "I have organized your information",
-      aiSummaryDraft: "I am organizing your current information",
-      aiShortText: "The text is still brief. Please add the main discomfort if applicable.",
-      aiDisclaimer: "This only helps organize what you entered. It is not a medical diagnosis.",
-      confirmTitle: "Please Review Your Answers",
-      confirmSection: "Data Review",
-      confirmSummary: "Your answers have not been submitted yet. Please review all answers and press the final submit button.",
-      confirmGuide: "This is the final review step. Your information will be submitted only after you confirm all answers and press the button below.",
-      confirmPendingTitle: "Not submitted yet",
-      confirmPendingBody: "Please review every answer on this page. After you confirm the content is correct, press the button at the bottom to submit your information.",
-      submitFinal: "I have reviewed all answers. Submit now",
-      completedSection: "Completed",
-      completedSummary: "Thank you for your response.",
-      completedGuide: "Your answers have been submitted. Please check the email address you provided.",
-      completedTitle: "Thank you for completing the assessment",
-      completedNote: "This health exploration is complete. Your results have been sent to",
-      completedInbox: "Please check your inbox and spam folder.",
-      completedServiceInfo: "About the report and service limitations",
-      required: "Please enter your answer. If you have had no physical discomfort in the past three months, please enter \"None\".",
-      invalidEmail: "Please enter a valid email address.",
-      numberRequired: "Please enter a number, or use \"Not sure how to answer\".",
-      multiRequired: "Please select at least one option, or use \"Not sure how to answer\".",
-      consentRequired: "Please select all three confirmation statements before continuing.",
-      consentStepsTitle: "How to complete this page",
-      consentStep1: "Scroll through the whole notice inside the box below",
-      consentStep2: "Press the button once it unlocks",
-      consentStep3: "Select all three confirmation items",
-      consentKeepReading: "Keep reading",
-      consentReadProgress: "Reading progress",
-      consentReadPercent: "{percent}% read",
-      consentOptionsLocked: "The three confirmation items are locked. Scroll to the end inside the notice box above, then press the button below it.",
-      consentOptionsReady: "Now select all three confirmation items below.",
-      consentScrollPrompt: "Scroll to the bottom to finish reading and unlock this button.",
-      consentScrollReady: "You have reached the end. Press the button to continue.",
-      consentUnlock: "I have read this notice. Let me select the consent items",
-      consentUnlocked: "Consent items are now available",
-      consentContinue: "All three items are selected. Continue",
-      none: "None",
-      notFilled: "Not answered"
-    },
-    modules: {
-      consent: ["Informed Consent", "Review privacy notice and non-diagnostic nature."],
-      basic: ["Basic Information", "Collect the participant name, age, height, weight, exercise, sex, and race."],
-      symptoms: ["Recent Symptoms", "Review symptoms by body system. General questions use the past 3 months, while v19.4 follow-ups explicitly use the past 6 months."],
-      female: ["Female Health Information", "Questions on menstruation, pregnancy, breastfeeding, Pap smear, and hormone use."],
-      exposure: ["Tobacco and Environmental Exposure", "Record smoking, secondhand smoke, cooking fumes, air pollution, and radiation exposure."],
-      mental: ["Mental Health", "Record recent stress, sleep, and low mood frequency."],
-      diet: ["Dietary Habits", "Review dietary pattern, meat and processed foods, high-sugar and high-fat foods, plant foods, dairy, and beverages."],
-      history: ["Medical and Family History", "Confirm personal cancer history, chronic diseases, and family cancer history."],
-      contact: ["Contact Information", "Enter the email address for the report."],
-      staff: ["Research staff", "Participant's name, medical record number and hospital, entered by the research staff."],
-      confirm: ["Data Review", "Please review your answers before submission."],
-      result: ["Completed", "Thank you for your response."]
-    },
-    feedback: {
-      consent: "Informed consent completed. Next, we will organize basic information.",
-      basic: "Basic information completed. Next, we will review your recent physical symptoms.",
-      symptoms: "Recent symptom review completed. Next, we will continue with other health information.",
-      female: "Female health information completed. Next, we will ask about tobacco and environmental exposure.",
-      exposure: "Tobacco and environmental exposure completed. Next, we will ask about stress, sleep, and mood.",
-      mental: "Mental health completed. Next, we will ask about dietary habits.",
-      diet: "Dietary habits completed. Next, we will ask about personal and family medical history.",
-      history: "Medical and family history completed. Next, please enter the email address for the report.",
-      contact: "Contact information completed. Finally, please review your answers."
-    },
-    symptom: {
-      "最近三個月：無明顯身體不適": "Past three months: no obvious physical discomfort",
-      "部位": "Area",
-      "狀況": "Symptom",
-      "持續時間": "Duration",
-      "影響程度": "Impact level",
-      "就醫狀態": "Care status",
-      "尚未就醫": "Not yet seen a clinician",
-      "已就醫或已安排檢查": "Seen a clinician or arranged examination",
-      "明顯影響日常": "Clearly affects daily life",
-      "輕微或偶發": "Mild or occasional",
-      "影響程度未明": "Impact level unclear",
-      "頭頸部": "Head or neck",
-      "胸部或呼吸道": "Chest or respiratory tract",
-      "腹部或腸胃": "Abdomen or gastrointestinal tract",
-      "泌尿系統": "Urinary system",
-      "乳房": "Breast",
-      "皮膚或淋巴": "Skin or lymph nodes",
-      "全身狀況": "General condition",
-      "疼痛": "Pain",
-      "腫塊或硬塊": "Lump or hard mass",
-      "出血": "Bleeding",
-      "咳嗽或呼吸不適": "Cough or breathing discomfort",
-      "腸胃不適": "Gastrointestinal discomfort",
-      "體重或食慾改變": "Weight or appetite change",
-      "疲倦或睡眠受影響": "Fatigue or sleep affected"
-    },
-    questions: {
-      consent_acknowledgement: ["Before starting, please confirm that you have read and agree to the following items", "Please read the personal data notice and service information before completing the three confirmations below."],
-      birth_year: ["Year of birth", "Please enter a 4-digit year, for example 1980.", "Enter your answer"],
-      height_cm: ["Height (cm)", "Please enter your current height.", "For example, 165"],
-      weight_kg: ["Weight (kg)", "Please enter your current weight.", "For example, 60"],
-      weight_change: ["In the past six months, has your weight decreased significantly (more than 5%)?", "If you are unsure, please select not sure."],
-      exercise_time: ["Weekly exercise time", "Please select the option closest to your usual situation."],
-      sex: ["What is your sex?", "Applicable questions will be shown based on your selection."],
-      race: ["Which racial group do you identify with?", "Select the option that best describes you. You may choose not to answer."],
-      // 這一列會蓋掉題目物件上的 titleEn／noteEn（渲染時 copy[0] 優先），所以選項一旦增減，
-      // 這裡的文字也要跟著改。目前後端只有美國與加拿大的人口基準，其餘選項一律走台灣基準，
-      // 且英文報告會在人口尺度風險那一行印出 "(Taiwan baseline)"，故此處明講。
-      // 標題刻意與題目物件的 titleEn 逐字相同：contracts/v1/answer-code-manifest.json 的
-      // title_en 由這裡產生，改動字面會讓 canonical 合約檔跟著變動，而題目文字本身沒有要改。
-      country: ["Which country/region do you currently live in?", "This determines the population baseline used for the population-scale risk figure in your report and which country's screening guidance is cited. It does not affect your AI risk score. Selections other than the United States and Canada use the Taiwan baseline, which the report states explicitly."],
-      menarche_age: ["Age at first menstruation", "If unsure, you may use the not sure option."],
-      menopause_status: ["Current menopause status", "Please select the option closest to your current situation."],
-      first_pregnancy_age: ["Age at first pregnancy", "If you have never been pregnant, select never pregnant."],
-      breastfeeding: ["Have you breastfed after childbirth? If yes, for how long?", "If you have not given birth, select not applicable."],
-      pap_smear: ["Have you ever had a Pap smear? What was the result?", "This is used to organize cervical cancer-related risk factors."],
-      hormone_medication: ["Have you ever used hormone medication?", "Includes contraceptive pills and menopausal hormone replacement therapy (HRT)."],
-      smoking_ever: ["Have you ever had a smoking habit (currently or in the past)?", "Please select the option closest to your situation."],
-      smoking_quit: ["If you have smoked, have you quit?", "If yes to the previous question, please add your current status."],
-      secondhand_smoke: ["Have you been in a long-term secondhand smoke environment at home or work?", "For example, household members, workplace, or regular long-term exposure."],
-      betel_nut: ["Have you ever had a betel nut chewing habit (currently or in the past)?", "This is used for head and neck cancer-related risk factors."],
-      cooking_fume: ["Are you often exposed to cooking fumes at work or in daily life?", "For example, chefs or long-term cooking in the kitchen."],
-      cooking_frequency: ["Average weekly cooking frequency", "If you rarely cook, select less than once."],
-      air_pollution: ["Are you chronically exposed to air pollution at work or in daily life?", "For example, factory areas or heavy traffic areas."],
-      radiation: ["Are you often exposed to radiation at work or in daily life?", "For example, radiology staff."],
-      stress: ["In the past month, how often did you feel tense or anxious each week?", "Please answer based on your general situation in the past month."],
-      sleep_problem: ["In the past month, how often did you sleep poorly or have insomnia each week?", "Please answer based on your general situation in the past month."],
-      low_mood: ["In the past month, how often did you feel low or depressed each week?", "This is only for health risk factor organization and is not a mental health diagnosis."],
-      psych_rumination: ["In the past month, I have replayed past events in my mind, thinking about what I should have said or done differently.", "Answer based on your general situation in the past month. This is only for health risk factor organization and is not a mental health diagnosis."],
-      psych_social_support: ["When I have problems or need help, there is someone I can rely on.", "Answer based on your usual situation. This is only for health risk factor organization and is not a mental health diagnosis."],
-      psych_neuroticism_informant: ["People close to me (family, friends, colleagues) have told me that I worry too much, overthink, or take things too hard.", "Answer based on what others have said to you, not on how you see yourself. This is only for health risk factor organization and is not a mental health diagnosis."],
-      mental_frequency_matrix: ["Emotional wellbeing and sleep frequency in the past month", "Select the closest weekly frequency for every row. This is used only to organize health risk factors and is not a mental health diagnosis."],
-      diet_type: ["Which option best describes your usual dietary pattern?", "Choose one long-term pattern. If you mainly eat plant-based foods but still consume meat or seafood, select Mostly plant-based."],
-      meat_processed_foods: ["Meat, processed foods, and high-temperature cooking", "Answer based on your usual diet during the past 3 months. In this question, “frequent consumption” means an average of at least 3 times per week; each eating occasion counts as one time. You may select multiple."],
-      sugar_fat_foods: ["High-sugar and high-fat foods", "Answer based on your usual diet during the past 3 months. In this question, “frequent consumption” means an average of at least 3 times per week; each eating occasion counts as one time. You may select multiple."],
-      plant_dairy_habits: ["Fruit, vegetables, soy, and dairy", "Based on your usual diet during the past 3 months, select every item that meets the stated frequency. You may select multiple."],
-      beverage_habits: ["Beverage habits", "Select every item that matches your usual habits. You may select multiple."],
-      diet_frequency_matrix: ["Diet frequency during the past three months", "Items default to below the stated frequency. Change the items that match your usual habits to “Meets frequency,” then save and continue."],
-      personal_cancer: ["Are you currently living with cancer, or have you ever been diagnosed with cancer in the past?", "Please answer based on whether a healthcare professional has diagnosed you with cancer, either currently or in the past."],
-      personal_cancer_types: ["What type of cancer are you currently living with, or have you been diagnosed with in the past?", "You may select multiple. If you are unsure of the exact type, please select other cancer type."],
-      chronic_conditions: ["Do you have any of the following chronic diseases?", "You may select multiple. If none apply, select none of the above."],
-      family_cancer: ["Has any first-degree family member had cancer?", "First-degree relatives include parents, siblings, and children."],
-      family_self_types: ["If yes, what type of cancer did your first-degree family member have?", "You may select multiple."],
-      full_name: ["Please enter the participant's full name", "The name is used only by the clinic to identify the participant and prepare the report. It is stored with the email in a restricted contact record and is not used as a model feature or research data.", "Full name"],
-      email: ["Please enter your email", "The result report will be sent to this email.", "name@example.com"]
-    },
-    options: {
-      "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名與 Email 辨識受試者及寄送結果報告。": "I have read and understood the data use notice. I consent to EG BioMed Co. Ltd. processing my questionnaire and health data in de-identified form for the purposes stated above and using my name and email address to identify the participant and deliver the result report.",
-      "我已閱讀並了解資料使用說明，同意愛立基生醫股份有限公司依上述目的，以去識別化方式處理我的問卷與健康資料，並使用我提供的姓名辨識受試者；我了解結果報告不會寄給我本人，而是統一寄送至本入口指定的機構信箱，再由該機構交付給我。": "I have read and understood the data use notice. I consent to EG BioMed Co. Ltd. processing my questionnaire and health data in de-identified form for the purposes stated above and using my name to identify the participant. I understand that the result report is not sent to me directly: it goes to the institution mailbox set for this entrance, and that institution gives me my copy.",
-      "我了解本評估結果的準確度受限於數據庫與演算法，若風險不高不代表沒有風險，若風險較高也不代表已罹病。": "I understand that the accuracy of this assessment is limited by the database and algorithm. A lower risk does not mean no risk, and a higher risk does not mean I have cancer.",
-      "我了解本服務僅提供癌症相關風險因子的個人化整理與健康教育資訊；結果不代表罹患癌症的機率，不用於癌症診斷、篩檢、早期偵測、疾病預測或治療決策，亦不能取代醫師評估或任何標準醫療檢查。": "I understand that this service only provides personalized organization of cancer-related risk factors and health education information. The result does not represent the probability of developing cancer, is not used for cancer diagnosis, screening, early detection, disease prediction, or treatment decision-making, and cannot replace a physician’s evaluation or any standard medical examination.",
-      "從不": "Never", "很少": "Rarely", "有時": "Sometimes", "經常": "Often", "總是": "Always",
-      "是": "Yes", "否": "No", "不確定": "Not sure", "不清楚": "Not sure",
-      "1 個月內": "Within 1 month", "1–6 個月": "1-6 months ago", "6–12 個月": "6-12 months ago", "1 年以上": "Over 1 year ago",
-      "男性": "Male", "女性": "Female",
-      "亞洲裔": "Asian", "白人": "White", "黑人或非洲裔": "Black or of African descent", "其他族群": "Another racial group", "選擇不回答": "Prefer not to answer",
-      // 本對照表以中文原字串為鍵、全表共用，故泛用詞一旦在別題也拿來當選項就會互相蓋台。
-      // 下列國別字串目前全檔僅國別題使用（人種題用的是「其他族群」），新增選項前請先 grep。
-      "臺灣": "Taiwan", "香港": "Hong Kong", "中國": "China", "美國": "United States", "日本": "Japan", "加拿大": "Canada", "馬來西亞": "Malaysia", "越南": "Vietnam", "馬紹爾群島": "Marshall Islands", "印度": "India",
-      "幾乎不運動": "Almost no exercise", "30-60 分鐘": "30-60 minutes", "1-2 小時": "1-2 hours", "多於 2 小時": "More than 2 hours",
-      "12 歲以前（含 12 歲）": "Age 12 or younger", "13 歲以後（含 13 歲）": "Age 13 or older",
-      "尚未停經（仍有月經）": "Not menopausal (still menstruating)", "已停經（55 歲或以前停經）": "Menopause at age 55 or earlier", "已停經（55 歲或以後停經）": "Menopause after age 55", "已切除子宮或卵巢": "Uterus or ovaries removed",
-      "從未懷孕": "Never pregnant", "20 歲以下": "Age 20 or younger", "20-30 歲": "Age 20-30", "31-35 歲": "Age 31-35", "36 歲以上": "Age 36 or older",
-      "從未哺乳": "Never breastfed", "有哺乳，但少於 6 個月": "Breastfed, less than 6 months", "有哺乳，超過 6 個月（含 6 個月）": "Breastfed, 6 months or longer", "尚未生產，此題不適用": "Not applicable, have not given birth",
-      "是，歷次結果均正常": "Yes, all previous results were normal", "是，曾有異常報告（如 CIN、HPV 陽性等）": "Yes, had an abnormal report (such as CIN or HPV positive)", "否，從未做過": "No, never had one",
-      "是，使用超過 1 年": "Yes, used for more than 1 year", "是，使用不到 1 年": "Yes, used for less than 1 year", "否，從未使用": "No, never used",
-      "是，已戒菸": "Yes, quit smoking", "否，仍在抽菸": "No, still smoking",
-      "少於一次": "Less than once", "每週 1-3 次": "1-3 times per week", "每週 4-6 次": "4-6 times per week", "每週 6 次以上": "6 or more times per week",
-      "不到 1 天": "Less than 1 day", "2-3 天": "2-3 days", "4-5 天": "4-5 days", "幾乎每天": "Almost every day",
-      "一般飲食（平常會吃肉類或海鮮）": "General diet (usually includes meat or seafood)", "蔬食為主（主要吃植物性食物，但仍會吃肉類或海鮮）": "Mostly plant-based (still includes meat or seafood)", "魚素（不吃肉類，但會吃魚類或海鮮）": "Pescatarian (no meat, but includes fish or seafood)", "蛋奶素（不吃肉類及海鮮，但會吃蛋或乳製品）": "Ovo-lacto vegetarian (no meat or seafood, but includes eggs or dairy)", "全素（不吃肉類、海鮮、蛋及乳製品）": "Vegan (no meat, seafood, eggs, or dairy)",
-      "葷食（會食用肉類或海鮮，無特別飲食限制）": "Omnivorous diet (includes meat or seafood; no specific dietary restriction)", "全素": "Vegan", "蛋奶素": "Ovo-lacto vegetarian", "蛋素": "Ovo vegetarian", "奶素": "Lacto vegetarian", "植物五辛素": "Vegetarian including five pungent vegetables",
-      "地中海飲食（以蔬果、全穀、豆類、橄欖油、堅果為主，適量魚類）": "Mediterranean diet", "彈性蔬食（以植物性食物為主，但仍會食用肉類、魚類或海鮮）": "Flexitarian diet (mostly plant-based but still includes meat, fish, or seafood)", "健康蔬食／全植物飲食（以天然植物性食物為主，少加工食品）": "Whole-food plant-based diet", "高蔬果、低鹽飲食（以蔬菜、水果、全穀類、低脂乳品為主，減少鹽分及加工食品）": "High fruit/vegetable, low-salt diet", "生酮飲食（大幅減少澱粉與糖分，以肉類、蛋類、油脂及高脂肪食物為主）": "Ketogenic diet", "低醣飲食（減少飯、麵、麵包及含糖飲料攝取）": "Low-carbohydrate diet", "間歇性斷食（限制進食時間，例如每天只在固定時段進食）": "Intermittent fasting",
-      "飲酒（每週至少一次）": "Alcohol (at least once per week)", "燒烤或油炸食品": "Grilled or fried foods", "紅肉（牛、羊、豬等）": "Red meat (beef, lamb, pork, etc.)", "紅肉（牛、羊、豬等；平均每週至少 3 次）": "Red meat (beef, lamb, pork, etc.; at least 3 times per week on average)", "燒烤或油炸食品（平均每週至少 3 次）": "Grilled or fried foods (at least 3 times per week on average)", "醃漬類食品（泡菜、鹹魚等）": "Pickled foods", "醃漬或鹽漬食品（例如泡菜、鹹魚）": "Pickled or salted foods (such as kimchi or salted fish)", "醃漬或鹽漬食品（例如泡菜、鹹魚；平均每週至少 3 次）": "Pickled or salted foods (such as kimchi or salted fish; at least 3 times per week on average)", "加工肉品（例如香腸、火腿、培根）": "Processed meat (such as sausage, ham, or bacon)", "加工肉品（例如香腸、火腿、培根；平均每週至少 3 次）": "Processed meat (such as sausage, ham, or bacon; at least 3 times per week on average)", "甜食或高糖零食": "Sweets or high-sugar snacks", "甜食或高糖零食（平均每週至少 3 次）": "Sweets or high-sugar snacks (at least 3 times per week on average)", "含糖飲料": "Sugary drinks", "含糖飲料（平均每週至少 3 次）": "Sugary drinks (at least 3 times per week on average)", "高脂肪食物（速食、肥肉等）": "High-fat foods", "高脂肪食物（例如速食、肥肉）": "High-fat foods (such as fast food or fatty meat)", "高脂肪食物（例如速食、肥肉；平均每週至少 3 次）": "High-fat foods (such as fast food or fatty meat; at least 3 times per week on average)", "乳製品（起司、優格等）": "Dairy products", "蔬菜水果（每日攝取）": "Vegetables and fruits (daily)", "每天攝取蔬菜或水果": "Eat vegetables or fruit every day", "豆類或豆製品每週至少 3 次": "Soybeans or soy products at least 3 times per week", "每天飲用至少一杯 240 ml 牛奶": "At least one 240 ml cup of milk every day", "其他乳製品每週至少 3 次（例如優格、起司）": "Other dairy products at least 3 times per week (such as yogurt or cheese)", "益生菌食品或補充品每週至少 3 次": "Probiotic foods or supplements at least 3 times per week", "益生菌食品或補充品每週至少 3 次（例如標示含活菌的優格、發酵乳或乳酸菌飲品，以及益生菌粉包、膠囊）": "Probiotic foods or supplements at least 3 times per week (such as yogurt labeled with live cultures, fermented milk or probiotic drinks, and probiotic powder sachets or capsules)", "咖啡（每週至少 3 次）": "Coffee (at least 3 times per week)", "茶（每週至少 3 次）": "Tea (at least 3 times per week)", "素食飲食（不吃肉類與海鮮；含全素、蛋奶素、蛋素、奶素或植物五辛素）": "Vegetarian diet (no meat or seafood; includes vegan, ovo-lacto, ovo, lacto, or five-pungent vegetarian diets)", "無固定或少量": "No fixed pattern or small amount", "以上皆無或很少食用": "None of the above or rarely eaten", "以上皆無或很少攝取": "None of the above or rarely consumed", "以上皆未達每週 3 次": "None of the above reached 3 times per week",
-      "是，每天飲用": "Yes, daily", "否，偶爾或不飲用": "No, occasional or none", "是，每週 3 次以上": "Yes, at least 3 times per week", "否，較少食用": "No, rarely", "否，較少補充": "No, rarely",
-      "是，目前正在治療或追蹤中": "Yes, currently under treatment or follow-up",
-      "是，過去曾被診斷，目前已完成治療或追蹤": "Yes, diagnosed in the past; treatment or follow-up has been completed",
-      "否，未曾被診斷為癌症": "No, never diagnosed with cancer",
-      // Nasal polyp (PR #12). The two "yes" answers differ only by whether it
-      // was treated, and that difference is the rule input itself:
-      // nasal_polyp_untreated scores 1 for untreated and 0 for treated. Left
-      // untranslated, an English reader met two Chinese strings they could not
-      // tell apart and had to guess between them -- answering a different
-      // question from the Chinese reader, on a field that feeds the score. Both
-      // halves therefore carry the treatment status explicitly.
-      "是，但尚未治療": "Yes, but it has not been treated",
-      "是，已接受治療": "Yes, and it has been treated",
-      "高血壓": "Hypertension", "糖尿病／高血糖": "Diabetes / high blood glucose", "高血脂／高膽固醇": "Hyperlipidemia / high cholesterol", "肝病（B 型肝炎／C 型肝炎／肝硬化）": "Liver disease (HBV / HCV / cirrhosis)", "胃食道逆流": "Gastroesophageal reflux disease", "心臟病／心律不整": "Heart disease / arrhythmia", "甲狀腺疾病": "Thyroid disease", "氣喘／慢性肺阻塞（COPD）": "Asthma / COPD", "痛風／高尿酸": "Gout / high uric acid", "關節炎（含類風濕性）": "Arthritis (including rheumatoid arthritis)", "憂鬱症／焦慮症": "Depression / anxiety", "中風病史": "History of stroke", "腎臟病／洗腎": "Kidney disease / dialysis", "自體免疫疾病（乾燥症、紅斑性狼瘡等）": "Autoimmune disease", "以上皆無": "None of the above", "其他慢性疾病": "Other chronic disease",
-      "乳癌": "Breast cancer", "攝護腺癌": "Prostate cancer", "肺癌": "Lung cancer", "頭頸癌": "Head and neck cancer", "胰臟癌": "Pancreatic cancer", "肝癌": "Liver cancer", "大腸直腸癌": "Colorectal cancer", "胃癌": "Stomach cancer", "子宮內膜癌": "Endometrial cancer", "膀胱癌": "Bladder cancer", "腎癌": "Kidney cancer", "其他癌種": "Other cancer type", "鼻咽癌": "Nasopharyngeal cancer", "卵巢癌": "Ovarian cancer", "食道癌": "Esophageal cancer",
-      "父親": "Father", "母親": "Mother", "兄弟姊妹": "Sibling", "子女": "Child",
-      "一直都在，沒有消掉過": "It has stayed present the whole time and never went away", "消掉過，但後來又出現": "It went away but came back later", "消掉之後就沒有再出現": "It went away and has not come back", "不確定怎麼回答": "Not sure how to answer",
-      "不到2週": "Less than 2 weeks", "2週到不滿6週": "2 to less than 6 weeks", "6週到不滿6個月": "6 weeks to less than 6 months", "6個月以上": "6 months or more",
-      "頸部腫塊": "Neck lump", "頭臉頸腫塊": "Head/face/neck lump", "鼻部腫塊": "Nasal lump"
-    }
-  }
-};
-
 const optimizedFeatureColumns = [
   "record_id", "sex", "age", "height_cm", "weight_kg", "bmi", "diagnosis", "is_cancer_patient",
   "prev_cancer", "family_cancer_history", "first_degree_relative_cancer", "chronic_hypertension",
@@ -1729,12 +1469,10 @@ function getLongTextValidationMessage(question, value) {
   const normalized = normalizeLongText(value);
   const maxLength = getLongTextMaxLength(question);
   if (!normalized && question.required) {
-    return currentLang === "en" ? "Please enter your answer." : "請輸入您的回答。";
+    return ui("answerRequired");
   }
   if (normalized.length > maxLength) {
-    return currentLang === "en"
-      ? `Please keep your answer within ${maxLength} characters.`
-      : `請將回答控制在 ${maxLength} 字以內。`;
+    return ui("answerTooLong", { max: maxLength });
   }
   return "";
 }
@@ -1747,8 +1485,11 @@ let moduleFeedback = "";
 let llmDraft = null;
 let consentNoticeRead = false;
 let consentNoticeReachedEnd = false;
-const savedLang = localStorage.getItem("egbiomed_lang");
-let currentLang = savedLang || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+// The menu is the list of languages this deployment offers: the server writes
+// it (lib/language-config.js). chat.html has no menu and offers these two.
+const menuLanguages = Array.from(document.querySelectorAll(".language-switcher__button"), (button) => button.dataset.lang);
+const availableLanguages = menuLanguages.length ? menuLanguages : ["zh", "en"];
+let currentLang = EGI18n.pickLanguage(localStorage.getItem("egbiomed_lang"), navigator.language, availableLanguages);
 
 const startBtn = document.querySelector("#startBtn");
 const assessment = document.querySelector("#assessment");
@@ -1772,37 +1513,40 @@ const guideStage = document.querySelector("#guideStage");
 const languageButtons = document.querySelectorAll(".language-switcher__button");
 const serviceDetails = document.querySelector("#serviceDetails");
 
-const zhUi = {
-  guideIntro: "接下來我會用幾個簡單問題，幫你整理和癌症風險相關的生活習慣、家族史與健康狀況。",
-  guideDefault: "已完成前一題。請依照最接近日常狀況的答案填寫。",
-  progress: "健康探索進度",
-  questionCount: "第",
-  of: "題 / 共",
-  voice: "語音回答（建立中）",
-  saveContinue: "儲存並繼續",
-  consentKeepReading: "繼續往下讀",
-  consentReadProgress: "閱讀進度",
-  consentUnlock: "我已閱讀上述告知事項",
-  consentUnlocked: "已可勾選同意事項",
-  consentScrollPrompt: "請向下滑動閱讀完整內容，即可開啟此按鈕。",
-  consentScrollReady: "已閱讀至最後，請按下按鈕繼續。",
-  submitReview: "確認並送出",
-  notFilled: "未填寫",
-  selectPlaceholder: "請選擇"
-};
-
-function ui(key) {
-  return currentLang === "en" ? i18n.en.ui[key] || key : zhUi[key] || key;
+// Display text for the current language. See i18n-core.js for the fallback rules.
+function ui(key, params) {
+  return EGI18n.text(currentLang, key, params);
 }
 
+// Chinese is the language the questionnaire is defined in, so its text comes
+// from the definitions themselves; every other language goes through a lookup.
+function isChinese() {
+  return currentLang === "zh";
+}
+
+function languageInfo() {
+  return EGI18n.languageInfo(currentLang);
+}
+
+// The display text for a stored Chinese value.
 function tx(value) {
-  if (currentLang !== "en") return value;
-  return symptomOptionTranslations[value] || i18n.en.options[value] || i18n.en.symptom[value] || value;
+  if (isChinese()) return value;
+  return EGI18n.locales[currentLang]?.options?.[value]
+    || symptomOptionTranslations[value]
+    || EGI18n.lookup(currentLang, "options", value)
+    || EGI18n.lookup(currentLang, "symptom", value)
+    || value;
+}
+
+// Text written beside a definition in both languages, such as a matrix row's
+// matrixLabel and matrixLabelEn.
+function localField(definition, name) {
+  return isChinese() ? definition[name] : definition[`${name}En`];
 }
 
 function getModuleCopy(module) {
-  if (currentLang !== "en") return [module.title, module.summary];
-  return i18n.en.modules[module.id] || [module.title, module.summary];
+  const copy = isChinese() ? null : EGI18n.lookup(currentLang, "modules", module.id);
+  return copy || [module.title, module.summary];
 }
 
 // The entrance this session came through, when its reports go to one mailbox
@@ -1875,22 +1619,20 @@ function getQuestionCopy(question) {
   if (question.type === "email" && forcedReportRecipient) {
     const label = forcedReportRecipient.label;
     return {
-      title: currentLang === "en" ? "Where your report will be sent" : "您的報告將寄送至",
-      note: currentLang === "en"
-        ? `This entrance delivers every report to ${label}, which prints them and gives you yours. You do not need an email address.`
-        : `此入口的報告統一寄送至${label}，由院方印出後交付給您。您不需要提供個人 Email。`,
+      title: ui("forcedEmailTitle"),
+      note: ui("forcedEmailNote", { label }),
       placeholder: ""
     };
   }
 
   const dynamicTitle = question.dynamicTitle ? question.dynamicTitle(answers) : null;
   const dynamicTitleEn = question.dynamicTitleEn ? question.dynamicTitleEn(answers) : null;
-  if (currentLang !== "en") return {
+  if (isChinese()) return {
     title: dynamicTitle || question.title,
     note: question.note,
     placeholder: question.placeholder
   };
-  const copy = i18n.en.questions[question.id] || [];
+  const copy = EGI18n.lookup(currentLang, "questions", question.id) || [];
   return {
     title: dynamicTitleEn || copy[0] || question.titleEn || question.title,
     note: copy[1] || question.noteEn || question.note,
@@ -1899,78 +1641,78 @@ function getQuestionCopy(question) {
 }
 
 function formatDisplayValue(value) {
-  if (Array.isArray(value)) return value.map((item) => tx(item)).join(currentLang === "en" ? ", " : "、");
+  if (Array.isArray(value)) return value.map((item) => tx(item)).join(languageInfo().listSeparator);
   return value ? tx(value) : ui("notFilled");
 }
 
 function getEntryDisplayLabel(entry) {
   const question = questions.find((item) => item.id === entry.question_id);
-  return question ? getQuestionCopy(question).title : currentLang === "en" ? entry.display_label || entry.label : entry.label;
+  return question ? getQuestionCopy(question).title : isChinese() ? entry.label : entry.display_label || entry.label;
 }
 
 function applyStaticText() {
-  document.documentElement.lang = currentLang === "en" ? "en" : "zh-Hant";
-  document.title = currentLang === "en" ? i18n.en.ui.appTitle : "AI十大癌症健康風險因子評估";
-  document.querySelector("#hero-title").textContent = currentLang === "en" ? i18n.en.ui.heroTitle : "AI十大癌症健康風險因子評估";
-  document.querySelector(".hero__subtitle").textContent = currentLang === "en" ? i18n.en.ui.heroSubtitle : "透過 8-12 分鐘的互動問答，了解與你相關的癌症風險因子組合。";
+  document.documentElement.lang = languageInfo().htmlLang;
+  document.title = ui("appTitle");
+  document.querySelector("#hero-title").textContent = ui("heroTitle");
+  document.querySelector(".hero__subtitle").textContent = ui("heroSubtitle");
   const trustItems = document.querySelectorAll(".trust-strip span");
-  const trustCopy = currentLang === "en" ? [i18n.en.ui.trust1, i18n.en.ui.trust2, i18n.en.ui.trust3] : ["個人化因子整理", "資料確認後才送出", "中英文 Email 報告"];
+  const trustCopy = [ui("trust1"), ui("trust2"), ui("trust3")];
   trustItems.forEach((item, index) => { item.textContent = trustCopy[index]; });
-  startBtn.textContent = currentLang === "en" ? i18n.en.ui.start : "開始互動評估";
-  document.querySelector(".disclaimer").textContent = currentLang === "en" ? i18n.en.ui.disclaimer : zhShortServiceNote;
-  document.querySelector("#heroServiceInfoBtn").textContent = currentLang === "en" ? i18n.en.ui.serviceInfo : "查看完整服務說明";
-  document.querySelector("#validationBadge").textContent = currentLang === "en" ? i18n.en.ui.validationBadge : "內部研究驗證";
-  document.querySelector("#validationTitle").textContent = currentLang === "en" ? i18n.en.ui.validationTitle : "模型如何被評估？";
-  document.querySelector("#validationIntro").textContent = currentLang === "en" ? i18n.en.ui.validationIntro : "以下為目前模型的內部研究驗證與評估架構摘要。";
-  document.querySelector("#validationPerformanceLabel").textContent = currentLang === "en" ? i18n.en.ui.validationPerformanceLabel : "研究表現";
-  document.querySelector("#validationEvidenceLabel").textContent = currentLang === "en" ? i18n.en.ui.validationEvidenceLabel : "研究基礎";
-  document.querySelector("#validationScopeLabel").textContent = currentLang === "en" ? i18n.en.ui.validationScopeLabel : "評估架構";
-  document.querySelector("#metricAucNote").textContent = currentLang === "en" ? i18n.en.ui.metricAucNote : "風險排序與區分能力";
-  document.querySelector("#metricSensitivity").textContent = currentLang === "en" ? i18n.en.ui.metricSensitivity : "敏感度";
-  document.querySelector("#metricSensitivityNote").textContent = currentLang === "en" ? i18n.en.ui.metricSensitivityNote : "在既定設定下降低遺漏個案的能力";
-  document.querySelector("#trainingDatasetLabel").textContent = currentLang === "en" ? i18n.en.ui.trainingDatasetLabel : "筆訓練資料";
-  document.querySelector("#trainingDatasetNote").textContent = currentLang === "en" ? i18n.en.ui.trainingDatasetNote : "涵蓋十種癌症與健康對照";
-  document.querySelector("#modelTrainingLabel").textContent = currentLang === "en" ? i18n.en.ui.modelTrainingLabel : "次驗證";
-  document.querySelector("#modelTrainingNote").textContent = currentLang === "en" ? i18n.en.ui.modelTrainingNote : "重複評估模型表現與穩定性";
-  document.querySelector("#modelValidationLabel").textContent = currentLang === "en" ? i18n.en.ui.modelValidationLabel : "個隨機森林模型";
-  document.querySelector("#modelValidationNote").textContent = currentLang === "en" ? i18n.en.ui.modelValidationNote : "1 個 Pan-Cancer 加 10 個癌別模型";
-  document.querySelector("#assessmentItemLabel").textContent = currentLang === "en" ? i18n.en.ui.assessmentItemLabel : "評估項目";
-  document.querySelector("#modelFeatureLabel").textContent = currentLang === "en" ? i18n.en.ui.modelFeatureLabel : "模型特徵";
-  document.querySelector("#imbalanceCorrectionLabel").textContent = currentLang === "en" ? i18n.en.ui.imbalanceCorrectionLabel : "類別不平衡校正";
-  document.querySelector("#validationNote").textContent = currentLang === "en" ? i18n.en.ui.validationNote : "以上為模型於內部研究資料中的驗證與建置摘要，不是個人罹癌機率，也不代表每份個人報告的準確率。";
-  document.querySelector("#validationInfoBtn").textContent = currentLang === "en" ? i18n.en.ui.validationInfo : "了解模型驗證方式";
-  document.querySelector("#footerSummary").textContent = currentLang === "en"
-    ? "Personalized organization of cancer-related health risk factors and health education information."
-    : "個人化癌症相關健康風險因子整理與健康教育資訊。";
-  document.querySelector("#serviceDetailsSummary").textContent = currentLang === "en" ? "Service information and limitations" : "服務說明與使用限制";
+  startBtn.textContent = ui("start");
+  document.querySelector(".disclaimer").textContent = ui("disclaimer");
+  document.querySelector("#heroServiceInfoBtn").textContent = ui("serviceInfo");
+  document.querySelector("#validationBadge").textContent = ui("validationBadge");
+  document.querySelector("#validationTitle").textContent = ui("validationTitle");
+  document.querySelector("#validationIntro").textContent = ui("validationIntro");
+  document.querySelector("#validationPerformanceLabel").textContent = ui("validationPerformanceLabel");
+  document.querySelector("#validationEvidenceLabel").textContent = ui("validationEvidenceLabel");
+  document.querySelector("#validationScopeLabel").textContent = ui("validationScopeLabel");
+  document.querySelector("#metricAucNote").textContent = ui("metricAucNote");
+  document.querySelector("#metricSensitivity").textContent = ui("metricSensitivity");
+  document.querySelector("#metricSensitivityNote").textContent = ui("metricSensitivityNote");
+  document.querySelector("#trainingDatasetLabel").textContent = ui("trainingDatasetLabel");
+  document.querySelector("#trainingDatasetNote").textContent = ui("trainingDatasetNote");
+  document.querySelector("#modelTrainingLabel").textContent = ui("modelTrainingLabel");
+  document.querySelector("#modelTrainingNote").textContent = ui("modelTrainingNote");
+  document.querySelector("#modelValidationLabel").textContent = ui("modelValidationLabel");
+  document.querySelector("#modelValidationNote").textContent = ui("modelValidationNote");
+  document.querySelector("#assessmentItemLabel").textContent = ui("assessmentItemLabel");
+  document.querySelector("#modelFeatureLabel").textContent = ui("modelFeatureLabel");
+  document.querySelector("#imbalanceCorrectionLabel").textContent = ui("imbalanceCorrectionLabel");
+  document.querySelector("#validationNote").textContent = ui("validationNote");
+  document.querySelector("#validationInfoBtn").textContent = ui("validationInfo");
+  document.querySelector("#footerSummary").textContent = ui("footerSummary");
+  document.querySelector("#serviceDetailsSummary").textContent = ui("serviceDetailsSummary");
   // Only present on a co-branded entrance -- the server injects this block for
   // partners and leaves the page untouched for everyone else, so it is looked
   // up rather than assumed. The partner's own name is never translated.
   const partnerLabel = document.querySelector("#partnerLabel");
-  if (partnerLabel) partnerLabel.textContent = currentLang === "en" ? "In partnership with" : "合作夥伴";
+  if (partnerLabel) partnerLabel.textContent = ui("partnerLabel");
   // Everything the server wrote into the partner block in two languages --
   // the contact labels and the partner's own summary. Only those elements
   // carry these attributes, so this can be asked for by attribute rather than
   // by keeping a list of them here. Chinese left sitting on the English page
   // is how both of them first shipped.
   document.querySelectorAll("[data-label-zh]").forEach((element) => {
-    const text = currentLang === "en" ? element.dataset.labelEn : element.dataset.labelZh;
+    const text = isChinese() ? element.dataset.labelZh : element.dataset.labelEn;
     if (text) element.textContent = text;
   });
-  document.querySelectorAll("[data-service-copy]").forEach((copy) => {
-    copy.hidden = copy.dataset.serviceCopy !== currentLang;
+  const serviceCopies = Array.from(document.querySelectorAll("[data-service-copy]"));
+  const serviceLanguage = serviceCopies.some((copy) => copy.dataset.serviceCopy === currentLang) ? currentLang : "en";
+  serviceCopies.forEach((copy) => {
+    copy.hidden = copy.dataset.serviceCopy !== serviceLanguage;
   });
-  document.querySelector(".progress-panel .eyebrow").textContent = currentLang === "en" ? i18n.en.ui.currentSection : "目前章節";
-  document.querySelector('[data-mode="quick"]').textContent = currentLang === "en" ? i18n.en.ui.quick : "快速選項";
-  document.querySelector('[data-mode="text"]').textContent = currentLang === "en" ? i18n.en.ui.text : "文字回答";
-  document.querySelector('[data-mode="voice"]').textContent = currentLang === "en" ? i18n.en.ui.voice : "語音回答（建立中）";
-  voiceBtn.lastChild.textContent = currentLang === "en" ? i18n.en.ui.voice : "語音回答（建立中）";
-  document.querySelector(".voice-answer p").textContent = currentLang === "en" ? i18n.en.ui.voiceUnavailable : "語音回答功能（建立中），請先使用文字回答。";
-  backBtn.textContent = currentLang === "en" ? i18n.en.ui.back : "上一題";
-  skipBtn.textContent = currentLang === "en" ? i18n.en.ui.uncertain : "不確定怎麼回答";
-  document.querySelector(".guide-stage__chip--one").textContent = currentLang === "en" ? i18n.en.ui.lifestyle : "生活習慣";
-  document.querySelector(".guide-stage__chip--two").textContent = currentLang === "en" ? i18n.en.ui.familyHistory : "家族史";
-  document.querySelector(".guide-stage__chip--three").textContent = currentLang === "en" ? i18n.en.ui.bodyStatus : "身體狀況";
+  document.querySelector(".progress-panel .eyebrow").textContent = ui("currentSection");
+  document.querySelector('[data-mode="quick"]').textContent = ui("quick");
+  document.querySelector('[data-mode="text"]').textContent = ui("text");
+  document.querySelector('[data-mode="voice"]').textContent = ui("voice");
+  voiceBtn.lastChild.textContent = ui("voice");
+  document.querySelector(".voice-answer p").textContent = ui("voiceUnavailable");
+  backBtn.textContent = ui("back");
+  skipBtn.textContent = ui("uncertain");
+  document.querySelector(".guide-stage__chip--one").textContent = ui("lifestyle");
+  document.querySelector(".guide-stage__chip--two").textContent = ui("familyHistory");
+  document.querySelector(".guide-stage__chip--three").textContent = ui("bodyStatus");
   languageButtons.forEach((button) => button.classList.toggle("is-active", button.dataset.lang === currentLang));
 }
 
@@ -2115,125 +1857,56 @@ function getCurrentModuleIndex() {
 }
 
 function getModuleFeedback(fromModuleId, toModuleId) {
-  const feedback = {
-    consent: "已完成知情同意確認。接下來會整理基本資料。",
-    basic: "已完成基本資料。接下來會依身體系統詢問最近三個月的症狀。",
-    symptoms: "已完成近期症狀整理。接下來會繼續詢問其他健康資訊。",
-    female: "已完成女性相關資訊。接下來會詢問菸草與環境暴露。",
-    exposure: "已完成菸草與環境暴露評估。接下來會詢問近期壓力、睡眠與情緒狀況。",
-    mental: "已完成心理健康評估。接下來會詢問飲食習慣。",
-    diet: "已完成飲食習慣評估。接下來會詢問個人病史與家族史。",
-    history: "已完成病史與家族史評估。接下來請填寫接收報告的 Email。",
-    contact: "已完成聯絡資料。最後請確認本次填答內容。"
-  };
   if (!fromModuleId || fromModuleId === toModuleId) return "";
-  return currentLang === "en" ? i18n.en.feedback[fromModuleId] || "" : feedback[fromModuleId] || "";
+  return EGI18n.lookup(currentLang, "feedback", fromModuleId) || "";
 }
 
 function renderConsentNotice() {
-  if (currentLang === "en") {
-    return `
-      <section class="consent-notice" aria-labelledby="consentNoticeTitle">
-        <div class="consent-step-guide" id="consentStepGuide" aria-label="${i18n.en.ui.consentStepsTitle}">
-          <strong>${i18n.en.ui.consentStepsTitle}</strong>
-          <ol>
-            <li class="is-current"><span>${i18n.en.ui.consentStep1}</span></li>
-            <li><span>${i18n.en.ui.consentStep2}</span></li>
-            <li><span>${i18n.en.ui.consentStep3}</span></li>
-          </ol>
-        </div>
-        <div class="consent-reader" id="consentReader">
-        <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="Consent notice. Scroll to the bottom to continue.">
-        <div class="consent-notice__section">
-          <h3 id="consentNoticeTitle">Data Use and Privacy Notice</h3>
-          <dl>
-            <div><dt>Who handles the data</dt><dd>EG BioMed Co. Ltd.</dd></div>
-            <div><dt>Why we collect it</dt><dd>To organize personalized cancer-related health risk factors, produce your health information report, and support model training and validation.</dd></div>
-            <div><dt>What we collect</dt><dd>${forcedReportRecipient
-              ? "Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name for identification and report preparation. This entrance does not ask you for a personal email address."
-              : "Basic information such as age, sex, height, and weight; self-reported health information such as recent symptoms, medical history, family history, and lifestyle habits; and the participant name and email address for identification and report delivery."} Some partner institutions also ask for an identity document number (national ID, resident certificate or passport number), used only to match the questionnaire to that institution's medical record and kept in the same restricted contact record as the participant name.</dd></div>
-            <div><dt>How we protect your identity</dt><dd>${forcedReportRecipient
-              ? `All questionnaire and health data are de-identified, with a coded record ID used in place of the participant name. The name and code mapping is stored separately in a restricted contact record and is used only to identify the participant and prepare the result report; it is not used as a model feature or included in research analysis. Reports are delivered to the mailbox for ${escapeHtml(forcedReportRecipient.label)}, not to a personal address.`
-              : "All questionnaire and health data are de-identified, with a coded record ID used in place of the participant name and email address. The name, email, and code mapping are stored separately in a restricted contact record. The name and email are used only to identify the participant and prepare or deliver the report; they are not used as model features or included in research analysis."}</dd></div>
-            <div><dt>Where it is stored</dt><dd>Microsoft cloud servers in the United States, which meet GDPR and SOC 2 Type II security standards.</dd></div>
-            <div><dt>How long it is kept</dt><dd>Research and contact records are kept separately for 5 years from the date of completion. At the end of this period, the contact record and the mapping between your identity and coded record ID will be deleted. The research record will either be destroyed or retained only in a form that can no longer be linked back to you.</dd></div>
-            <div><dt>Who may use it</dt><dd>Only authorized EG BioMed staff responsible for research and model validation may use the de-identified data. We will not sell your data or provide it to other companies for advertising, marketing, or unrelated commercial use.</dd></div>
-            <div><dt>Overseas processing</dt><dd>Your data are transmitted to and processed on Microsoft servers in the United States.</dd></div>
-            <div><dt>Questions and your rights</dt><dd>During the 5-year retention period, authorized privacy staff can use the separately stored code mapping to locate your record and assist with a request to access, correct, or delete it. Contact egbiomedai@eg-bio.com; we aim to respond within 15 business days. After the retention period ends and the code mapping has been deleted, we will no longer be able to identify a specific record as yours.</dd></div>
-          </dl>
-        </div>
-        <div class="consent-notice__section consent-notice__section--warning">
-          <h3>Model and response information</h3>
-          <p>Please answer according to your actual situation. Incomplete or inaccurate self-reported information may affect the personalized summary.</p>
-          <p>This service uses models at an internal proof-of-concept stage. Results may be affected by research data and methodological limitations and require continued validation. The report provides health risk factor organization and health education information, not a diagnosis or screening result.</p>
-          <button class="text-link inline-info-link" type="button" data-open-service-info>View full service information and limitations</button>
-        </div>
-        </div>
-        <div class="consent-reader__veil" aria-hidden="true"></div>
-        <button class="consent-reader__more" id="consentScrollMoreBtn" type="button" aria-controls="consentScrollPanel">${i18n.en.ui.consentKeepReading}</button>
-        </div>
-        <div class="consent-read-dock" id="consentReadDock">
-          <div class="consent-read-meter">
-            <div class="consent-read-progress" id="consentReadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${i18n.en.ui.consentReadProgress}">
-              <span class="consent-read-progress__bar" id="consentReadProgressBar"></span>
-            </div>
-            <span class="consent-read-percent" id="consentReadPercent" aria-hidden="true">0%</span>
-          </div>
-          <span class="consent-scroll-status" id="consentScrollStatus" aria-live="polite">${ui("consentScrollPrompt")}</span>
-          <button class="secondary-action consent-read-action" id="unlockConsentBtn" type="button" disabled>${i18n.en.ui.consentUnlock}</button>
-        </div>
-      </section>
-    `;
-  }
   return `
     <section class="consent-notice" aria-labelledby="consentNoticeTitle">
-      <div class="consent-step-guide" id="consentStepGuide" aria-label="本頁操作方式">
-        <strong>請依照以下 3 個步驟完成知情同意</strong>
+      <div class="consent-step-guide" id="consentStepGuide" aria-label="${ui("consentStepsLabel")}">
+        <strong>${ui("consentStepsTitle")}</strong>
         <ol>
-          <li class="is-current"><span>在下面這個框<b>裡面</b>往下滑，讀完告知事項</span></li>
-          <li><span>按下開啟後的按鈕</span></li>
-          <li><span>勾選三個確認項目</span></li>
+          <li class="is-current"><span>${ui("consentStep1")}</span></li>
+          <li><span>${ui("consentStep2")}</span></li>
+          <li><span>${ui("consentStep3")}</span></li>
         </ol>
       </div>
       <div class="consent-reader" id="consentReader">
-      <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="知情同意告知事項，請滑動至最後以繼續">
+      <div class="consent-scroll-panel" id="consentScrollPanel" tabindex="0" aria-label="${ui("consentPanelLabel")}">
       <div class="consent-notice__section">
-        <h3 id="consentNoticeTitle">資料使用與隱私告知事項</h3>
+        <h3 id="consentNoticeTitle">${ui("consentNoticeTitle")}</h3>
         <dl>
-          <div><dt>由誰處理資料</dt><dd>愛立基生醫股份有限公司（EG BioMed Co. Ltd.）。</dd></div>
-          <div><dt>為什麼收集</dt><dd>用來整理個人化癌症相關健康風險因子、製作您的健康資訊報告，以及進行模型訓練與驗證。</dd></div>
-          <div><dt>會收集哪些資料</dt><dd>${forcedReportRecipient
-            ? "年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與製作報告所需的姓名。此入口不會向您索取個人 Email。"
-            : "年齡、性別、身高、體重等基本資料；近期症狀、病史、家族史與生活習慣等自行填寫的健康資料；以及辨識受試者與寄送報告所需的姓名及 Email。"}部分合作院所另會要求身分證明文件號碼（身分證字號，或居留證、護照號碼），僅用於與該院病歷核對，與姓名存放在同一份限制權限的聯絡資料表中。</dd></div>
-          <div><dt>如何保護您的身分</dt><dd>${forcedReportRecipient
-            ? `問卷與健康資料皆已去識別化處理，並以代碼編號取代姓名。姓名與代碼的對應資料會另外存放在限制權限的聯絡資料表中，只用來辨識受試者與製作結果報告，不會作為模型特徵，也不會納入研究分析。報告寄送使用的是${escapeHtml(forcedReportRecipient.label)}的信箱，不是您的個人信箱。`
-            : "問卷與健康資料皆已去識別化處理，並以代碼編號取代姓名與 Email。姓名、Email 與代碼的對應資料會另外存放在限制權限的聯絡資料表中。姓名與 Email 只用來辨識受試者、製作及寄送結果報告，不會作為模型特徵，也不會納入研究分析。"}</dd></div>
-          <div><dt>資料存放在哪裡</dt><dd>Microsoft 位於美國的雲端伺服器，符合 GDPR 與 SOC 2 Type II 安全標準。</dd></div>
-          <div><dt>保存多久</dt><dd>研究資料與聯絡資料會分開保存，自填寫日起保存 5 年。期滿後會刪除聯絡資料及可將代碼連回個人的對應關係；研究資料則會銷毀，或僅以無法再連回您的形式保留。</dd></div>
-          <div><dt>誰可以使用</dt><dd>只有愛立基生醫內部經授權、負責研究與模型驗證的工作人員可以使用去識別化資料。我們不會販售您的資料，也不會提供其他公司作廣告、行銷或與本服務無關的商業用途。</dd></div>
-          <div><dt>資料會傳到國外嗎</dt><dd>資料會傳送至 Microsoft 位於美國的伺服器儲存及處理。</dd></div>
-          <div><dt>有問題或想行使權利</dt><dd>在 5 年保存期間內，經授權的個資管理人員可透過分開保存的代碼對應資料找到您的紀錄，並協助辦理查閱、更正或刪除。請聯繫 egbiomedai@eg-bio.com，我們預計於 15 個工作日內回覆。保存期滿並刪除代碼對應關係後，我們將無法再確認哪一筆研究資料屬於您。</dd></div>
+          <div><dt>${ui("consentWhoTitle")}</dt><dd>${ui("consentWhoBody")}</dd></div>
+          <div><dt>${ui("consentWhyTitle")}</dt><dd>${ui("consentWhyBody")}</dd></div>
+          <div><dt>${ui("consentWhatTitle")}</dt><dd>${ui(forcedReportRecipient ? "consentWhatBodyForced" : "consentWhatBody")}</dd></div>
+          <div><dt>${ui("consentProtectTitle")}</dt><dd>${ui(forcedReportRecipient ? "consentProtectBodyForced" : "consentProtectBody", { label: escapeHtml(forcedReportRecipient?.label) })}</dd></div>
+          <div><dt>${ui("consentWhereTitle")}</dt><dd>${ui("consentWhereBody")}</dd></div>
+          <div><dt>${ui("consentRetentionTitle")}</dt><dd>${ui("consentRetentionBody")}</dd></div>
+          <div><dt>${ui("consentAccessTitle")}</dt><dd>${ui("consentAccessBody")}</dd></div>
+          <div><dt>${ui("consentOverseasTitle")}</dt><dd>${ui("consentOverseasBody")}</dd></div>
+          <div><dt>${ui("consentRightsTitle")}</dt><dd>${ui("consentRightsBody")}</dd></div>
         </dl>
       </div>
       <div class="consent-notice__section consent-notice__section--warning">
-        <h3>模型與填答說明</h3>
-        <p>請依照實際狀況填答。自行填寫的資料若不完整或不正確，可能影響個人化整理結果。</p>
-        <p>本服務使用內部概念驗證階段的模型，結果會受研究資料與方法限制影響，並仍需持續驗證。報告提供健康風險因子整理與健康教育資訊，不是診斷或篩檢結果。</p>
-        <button class="text-link inline-info-link" type="button" data-open-service-info>查看完整服務說明與限制</button>
+        <h3>${ui("consentModelTitle")}</h3>
+        <p>${ui("consentModelBody1")}</p>
+        <p>${ui("consentModelBody2")}</p>
+        <button class="text-link inline-info-link" type="button" data-open-service-info>${ui("consentServiceInfo")}</button>
       </div>
       </div>
       <div class="consent-reader__veil" aria-hidden="true"></div>
-      <button class="consent-reader__more" id="consentScrollMoreBtn" type="button" aria-controls="consentScrollPanel">繼續往下讀</button>
+      <button class="consent-reader__more" id="consentScrollMoreBtn" type="button" aria-controls="consentScrollPanel">${ui("consentKeepReading")}</button>
       </div>
       <div class="consent-read-dock" id="consentReadDock">
         <div class="consent-read-meter">
-          <div class="consent-read-progress" id="consentReadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="閱讀進度">
+          <div class="consent-read-progress" id="consentReadProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${ui("consentReadProgress")}">
             <span class="consent-read-progress__bar" id="consentReadProgressBar"></span>
           </div>
           <span class="consent-read-percent" id="consentReadPercent" aria-hidden="true">0%</span>
         </div>
         <span class="consent-scroll-status" id="consentScrollStatus" aria-live="polite">${ui("consentScrollPrompt")}</span>
-        <button class="secondary-action consent-read-action" id="unlockConsentBtn" type="button" disabled>我已閱讀上述告知事項</button>
+        <button class="secondary-action consent-read-action" id="unlockConsentBtn" type="button" disabled>${ui("consentUnlock")}</button>
       </div>
     </section>
   `;
@@ -2283,31 +1956,27 @@ function renderQuestion() {
   skipBtn.hidden = !question.required || cannotSkip;
   skipBtn.disabled = cannotSkip;
   guideMessage.textContent = question.module === "symptoms"
-    ? (currentLang === "en"
-      ? "I will help you review recent symptoms by body system. Select all symptoms that match your situation."
-      : "接下來會依身體系統整理近期症狀，請勾選所有符合您狀況的項目。")
+    ? ui("guideSymptoms")
     : currentIndex === 0 ? ui("guideIntro") : ui("guideDefault");
 
   const activeQuestions = getActiveQuestions();
   const progress = Math.round(((currentIndex + 1) / activeQuestions.length) * 100);
   const questionCopy = getQuestionCopy(question);
   questionArea.innerHTML = `
-    <div class="exploration-progress" aria-label="${currentLang === "en" ? ui("progress") : "健康探索進度"} ${progress}%">
+    <div class="exploration-progress" aria-label="${ui("progress")} ${progress}%">
       <div class="exploration-progress__track">
         <span class="exploration-progress__bar" style="--progress:${progress}%"></span>
       </div>
     </div>
     ${moduleFeedback ? `<p class="module-feedback">${moduleFeedback}</p>` : ""}
-    <p class="question-meta">${currentLang === "en" ? `${ui("questionCount")} ${currentIndex + 1} ${ui("of")} ${activeQuestions.length}` : `第 ${currentIndex + 1} 題 / 共 ${activeQuestions.length} 題`}</p>
+    <p class="question-meta">${ui("questionPosition", { current: currentIndex + 1, total: activeQuestions.length })}</p>
     <h2 class="question-title">${questionCopy.title}${question.required ? '<span class="required-mark"> *</span>' : ""}</h2>
     ${questionIllustrationFor(question) ? `<img class="question-illustration" src="${questionIllustrationFor(question)}" alt="" />` : ""}
     ${question.isSymptomGroup ? `
       <div class="symptom-reminder" role="note">
-        <strong>${currentLang === "en" ? "How to answer" : "填答提醒"}</strong>
-        <p>${currentLang === "en" ? symptomReminderEn : symptomReminderZh}</p>
-        <p>${currentLang === "en"
-          ? "On this page, select the symptom items directly. If none apply, select “None of the above.”"
-          : "本頁以症狀項目呈現，請直接勾選符合的項目；若都沒有，請選「以上皆無」。"}</p>
+        <strong>${ui("symptomReminderTitle")}</strong>
+        <p>${ui("symptomReminder")}</p>
+        <p>${ui("symptomReminderSelect")}</p>
       </div>
     ` : ""}
     ${renderQuestionNote(questionCopy.note)}
@@ -2506,8 +2175,8 @@ function setupConsentGate(question) {
     if (saveButton) saveButton.disabled = !consentNoticeRead || multiSelection.size < 3;
     if (optionHint) {
       optionHint.textContent = consentNoticeRead
-        ? (currentLang === "en" ? i18n.en.ui.consentOptionsReady : "現在請勾選下方三個確認項目。三項都勾選後，再按「三項都已勾選，繼續填寫」。")
-        : (currentLang === "en" ? i18n.en.ui.consentOptionsLocked : "下方三個確認項目目前尚未開啟。請在上方的閱讀框「裡面」往下滑到最後，再按下框下方的按鈕。");
+        ? ui("consentOptionsReady")
+        : ui("consentOptionsLocked");
       optionHint.classList.toggle("is-ready", consentNoticeRead);
     }
     if (unlockButton) {
@@ -2515,11 +2184,11 @@ function setupConsentGate(question) {
       unlockButton.classList.toggle("is-ready", consentNoticeReachedEnd && !consentNoticeRead);
       unlockButton.textContent = consentNoticeRead
         ? ui("consentUnlocked")
-        : (currentLang === "en" ? ui("consentUnlock") : "我已閱讀，開始勾選同意事項");
+        : ui("consentUnlockAction");
     }
     if (scrollStatus) {
       scrollStatus.textContent = consentNoticeRead
-        ? (currentLang === "en" ? i18n.en.ui.consentOptionsReady : "已完成閱讀，請勾選下方三個確認項目。")
+        ? ui("consentStatusUnlocked")
         : ui(consentNoticeReachedEnd ? "consentScrollReady" : "consentScrollPrompt");
     }
     markCurrentStep();
@@ -2586,7 +2255,7 @@ function configureAnswerModes(question) {
   quickTab.hidden = textAvailable;
   textTab.hidden = !textAvailable;
   voiceTab.hidden = !textAvailable;
-  voiceTab.textContent = currentLang === "en" ? ui("voice") : "語音回答（建立中）";
+  voiceTab.textContent = ui("voice");
 
   activeMode = textAvailable ? "text" : "quick";
   document.querySelectorAll(".mode-tab").forEach((item) => {
@@ -2596,7 +2265,7 @@ function configureAnswerModes(question) {
   quickOptions.hidden = textAvailable;
   freeAnswer.hidden = !textAvailable;
   voiceAnswer.hidden = true;
-  parseTextBtn.textContent = currentLang === "en" ? ui("saveContinue") : "儲存並繼續";
+  parseTextBtn.textContent = ui("saveContinue");
 }
 
 function renderLlmPanel(parsed) {
@@ -2609,7 +2278,7 @@ function renderLlmPanel(parsed) {
           </div>
           <div class="llm-chat-bubble">
             <p class="eyebrow">AI Health Guide</p>
-            <p>${currentLang === "en" ? i18n.en.ui.aiTypePrompt : "你輸入後，我會即時整理身體不適的重點，必要時再提出一個追問。"}</p>
+            <p>${ui("aiTypePrompt")}</p>
           </div>
         </div>
       </div>
@@ -2618,16 +2287,15 @@ function renderLlmPanel(parsed) {
     return;
   }
 
-  const joiner = currentLang === "en" ? ", " : "、";
-  const fieldLabel = (label) => currentLang === "en" ? i18n.en.symptom[label] || label : label;
+  const joiner = languageInfo().listSeparator;
   const summaryItems = parsed.no_symptom
     ? [tx("最近三個月：無明顯身體不適")]
     : [
-      parsed.body_parts.length ? `${fieldLabel("部位")}：${parsed.body_parts.map(tx).join(joiner)}` : "",
-      parsed.symptoms.length ? `${fieldLabel("狀況")}：${parsed.symptoms.map(tx).join(joiner)}` : "",
-      parsed.duration ? `${fieldLabel("持續時間")}：${parsed.duration}` : "",
-      parsed.severity ? `${fieldLabel("影響程度")}：${tx(parsed.severity)}` : "",
-      parsed.care_seeking ? `${fieldLabel("就醫狀態")}：${tx(parsed.care_seeking)}` : ""
+      parsed.body_parts.length ? `${tx("部位")}：${parsed.body_parts.map(tx).join(joiner)}` : "",
+      parsed.symptoms.length ? `${tx("狀況")}：${parsed.symptoms.map(tx).join(joiner)}` : "",
+      parsed.duration ? `${tx("持續時間")}：${parsed.duration}` : "",
+      parsed.severity ? `${tx("影響程度")}：${tx(parsed.severity)}` : "",
+      parsed.care_seeking ? `${tx("就醫狀態")}：${tx(parsed.care_seeking)}` : ""
     ].filter(Boolean);
 
   parseCard.innerHTML = `
@@ -2641,9 +2309,9 @@ function renderLlmPanel(parsed) {
         </div>
         <div class="llm-chat-bubble">
           <p class="eyebrow">AI Health Guide</p>
-          <h3>${parsed.ready_to_close ? (currentLang === "en" ? i18n.en.ui.aiSummaryReady : "我先幫你整理好了") : (currentLang === "en" ? i18n.en.ui.aiSummaryDraft : "我先幫你整理目前資訊")}</h3>
+          <h3>${parsed.ready_to_close ? ui("aiSummaryReady") : ui("aiSummaryDraft")}</h3>
           <ul class="llm-summary-list">
-            ${summaryItems.length ? summaryItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("") : `<li>${currentLang === "en" ? i18n.en.ui.aiShortText : "目前文字較簡短，尚需要補充主要不適內容。"}</li>`}
+            ${summaryItems.length ? summaryItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("") : `<li>${ui("aiShortText")}</li>`}
           </ul>
         </div>
       </div>
@@ -2651,9 +2319,9 @@ function renderLlmPanel(parsed) {
         <div class="llm-chat-avatar llm-chat-avatar--small" aria-hidden="true">
           <img src="assets/ai-health-guide-character.png" alt="" />
         </div>
-        <div class="llm-chat-bubble llm-chat-bubble--follow">${escapeHtml(currentLang === "en" ? translateFollowUp(parsed) : parsed.follow_up)}</div>
+        <div class="llm-chat-bubble llm-chat-bubble--follow">${escapeHtml(isChinese() ? parsed.follow_up : translateFollowUp(parsed))}</div>
       </div>
-      <p class="helper-text">${currentLang === "en" ? i18n.en.ui.aiDisclaimer : "這只是協助整理你輸入的內容，不代表醫療診斷。"}</p>
+      <p class="helper-text">${ui("aiDisclaimer")}</p>
     </div>
   `;
   parseCard.hidden = false;
@@ -2694,7 +2362,7 @@ function renderQuickInput(question) {
     document.querySelector("#saveEmailBtn").addEventListener("click", () => {
       const value = document.querySelector("#emailInput").value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        showInlineNotice(currentLang === "en" ? i18n.en.ui.invalidEmail : "請輸入有效的 Email。");
+        showInlineNotice(ui("invalidEmail"));
         return;
       }
       saveAnswer(value, "email_input");
@@ -2705,14 +2373,14 @@ function renderQuickInput(question) {
   if (question.type === "name") {
     quickOptions.innerHTML = `
       <div class="number-entry">
-        <input id="fullNameInput" type="text" autocomplete="name" maxlength="100" placeholder="${questionCopy.placeholder || (currentLang === "en" ? "Full name" : "請輸入姓名")}" />
+        <input id="fullNameInput" type="text" autocomplete="name" maxlength="100" placeholder="${questionCopy.placeholder || ui("namePlaceholder")}" />
         <button class="secondary-action" id="saveFullNameBtn" type="button">${ui("saveContinue")}</button>
       </div>
     `;
     document.querySelector("#saveFullNameBtn").addEventListener("click", () => {
       const value = document.querySelector("#fullNameInput").value.replace(/\s+/gu, " ").trim();
       if (!value || value.length > 100 || /[<>\u0000-\u001f\u007f]/u.test(value)) {
-        showInlineNotice(currentLang === "en" ? "Please enter a valid participant name." : "請輸入有效的受試者姓名。");
+        showInlineNotice(ui("invalidName"));
         return;
       }
       saveAnswer(value, "name_input");
@@ -2725,7 +2393,7 @@ function renderQuickInput(question) {
   // angle brackets or control characters -- with the question's own maxLength.
   if (question.type === "shorttext") {
     const maxLength = Number.isInteger(question.maxLength) ? question.maxLength : 50;
-    const placeholder = questionCopy.placeholder || (currentLang === "en" ? "Please enter your answer" : "請輸入您的回答");
+    const placeholder = questionCopy.placeholder || ui("answerPlaceholder");
     quickOptions.innerHTML = `
       <div class="number-entry">
         <input id="shortTextInput" type="text" autocomplete="off" maxlength="${maxLength}" placeholder="${escapeHtml(placeholder)}" />
@@ -2738,9 +2406,7 @@ function renderQuickInput(question) {
     document.querySelector("#saveShortTextBtn").addEventListener("click", () => {
       const value = normalizeShortText(input.value);
       if (!value || value.length > maxLength || /[<>]/u.test(value)) {
-        showInlineNotice(currentLang === "en"
-          ? `Please enter up to ${maxLength} characters, without < or >.`
-          : `請輸入 ${maxLength} 字以內，且不含 < 或 >。`);
+        showInlineNotice(ui("shortTextInvalid", { max: maxLength }));
         return;
       }
       saveAnswer(value, "shorttext_input");
@@ -2751,7 +2417,7 @@ function renderQuickInput(question) {
   if (question.type === "longtext") {
     const maxLength = getLongTextMaxLength(question);
     const savedValue = answers[question.field]?.source === "uncertain" ? "" : answers[question.field]?.value;
-    const placeholder = questionCopy.placeholder || (currentLang === "en" ? "Please enter your answer" : "請輸入您的回答");
+    const placeholder = questionCopy.placeholder || ui("answerPlaceholder");
     quickOptions.innerHTML = `
       <div class="longtext-entry">
         <textarea id="longTextInput" rows="5" maxlength="${maxLength}" placeholder="${escapeHtml(placeholder)}" aria-describedby="longTextCounter"></textarea>
@@ -2765,9 +2431,7 @@ function renderQuickInput(question) {
     // never pass through innerHTML.
     input.value = typeof savedValue === "string" ? savedValue : "";
     const updateCounter = () => {
-      counter.textContent = currentLang === "en"
-        ? `${input.value.length} / ${maxLength} characters`
-        : `${input.value.length} / ${maxLength} 字`;
+      counter.textContent = ui("characterCount", { count: input.value.length, max: maxLength });
     };
     input.addEventListener("input", updateCounter);
     updateCounter();
@@ -2784,7 +2448,7 @@ function renderQuickInput(question) {
   }
 
   if (question.type === "text") {
-    freeText.placeholder = questionCopy.placeholder || (currentLang === "en" ? "Please enter your answer" : "請輸入您的回答");
+    freeText.placeholder = questionCopy.placeholder || ui("answerPlaceholder");
     llmDraft = null;
     renderLlmPanel(null);
     return;
@@ -2794,14 +2458,14 @@ function renderQuickInput(question) {
     const bounds = getNumberBounds(question);
     quickOptions.innerHTML = `
       <div class="number-entry">
-        <input id="numberInput" type="number" inputmode="numeric"${bounds ? ` min="${bounds.min}" max="${bounds.max}" step="${bounds.step}"` : ""} placeholder="${questionCopy.placeholder || (currentLang === "en" ? "Enter a number" : "輸入數字")}" />
+        <input id="numberInput" type="number" inputmode="numeric"${bounds ? ` min="${bounds.min}" max="${bounds.max}" step="${bounds.step}"` : ""} placeholder="${questionCopy.placeholder || ui("numberPlaceholder")}" />
         <button class="secondary-action" id="saveNumberBtn" type="button">${ui("saveContinue")}</button>
       </div>
     `;
     document.querySelector("#saveNumberBtn").addEventListener("click", () => {
       const value = document.querySelector("#numberInput").value.trim();
       if (!value) {
-        showInlineNotice(currentLang === "en" ? i18n.en.ui.numberRequired : "請先輸入數字，或使用「不確定怎麼回答」。");
+        showInlineNotice(ui("numberRequired"));
         return;
       }
       const validationMessage = getNumberValidationMessage(question, value);
@@ -2847,7 +2511,7 @@ function renderQuickInput(question) {
         `).join("")}
       </div>
       ${illustrationCreditHtml(visibleOptions)}
-      <button class="secondary-action" id="saveMultiBtn" type="button">${isConsentQuestion ? (currentLang === "en" ? i18n.en.ui.consentContinue : "三項都已勾選，繼續填寫") : ui("saveContinue")}</button>
+      <button class="secondary-action" id="saveMultiBtn" type="button">${isConsentQuestion ? ui("consentContinue") : ui("saveContinue")}</button>
     `;
 
     const updateMultiButtons = () => {
@@ -2884,8 +2548,8 @@ function renderQuickInput(question) {
       const minSelected = question.minSelected || 1;
       if (selected.length < minSelected) {
         showInlineNotice(question.minSelected
-          ? (currentLang === "en" ? i18n.en.ui.consentRequired : "請完整勾選三項確認聲明後再繼續。")
-          : (currentLang === "en" ? i18n.en.ui.multiRequired : "請至少選擇一項，或使用「不確定怎麼回答」。"));
+          ? ui("consentRequired")
+          : ui("multiRequired"));
         return;
       }
       saveAnswer(selected, "multi_choice");
@@ -2970,7 +2634,7 @@ function renderFrequencyMatrix(question) {
       </div>
       ${rows.map((row) => `
         <div class="frequency-matrix__row" data-matrix-row="${row.id}" role="radiogroup" aria-labelledby="matrix-label-${row.id}">
-          <span class="matrix-row-label" id="matrix-label-${row.id}">${questionIllustrationFor(row) ? `<img class="mental-row-picture" src="${questionIllustrationFor(row)}" alt="" />` : ""}<span>${escapeHtml(currentLang === "en" ? row.matrixLabelEn : row.matrixLabel)}</span></span>
+          <span class="matrix-row-label" id="matrix-label-${row.id}">${questionIllustrationFor(row) ? `<img class="mental-row-picture" src="${questionIllustrationFor(row)}" alt="" />` : ""}<span>${escapeHtml(localField(row, "matrixLabel"))}</span></span>
           ${row.options.map((option) => {
             const checked = getAnswerValue(answers, row.field) === option;
             return `<label class="matrix-choice"><input type="radio" name="matrix-${row.id}" value="${escapeHtml(option)}"${checked ? " checked" : ""}><span>${escapeHtml(tx(option))}</span></label>`;
@@ -2983,7 +2647,7 @@ function renderFrequencyMatrix(question) {
   document.querySelector("#saveMatrixBtn").addEventListener("click", () => {
     const selections = rows.map((row) => quickOptions.querySelector(`input[name="matrix-${row.id}"]:checked`)?.value);
     if (selections.some((value) => !value)) {
-      showInlineNotice(currentLang === "en" ? "Please answer every row before continuing." : "請完成每一列後再繼續。");
+      showInlineNotice(ui("matrixRequired"));
       return;
     }
     rows.forEach((row, index) => { answers[row.field] = makeAnswerEntry(row, selections[index], "matrix_choice"); });
@@ -3008,7 +2672,7 @@ function renderGroupedMatrix(question) {
   rows.forEach((row) => {
     let group = groups.find((item) => item.key === row.matrixGroup);
     if (!group) {
-      group = { key: row.matrixGroup, label: currentLang === "en" ? row.matrixGroupLabelEn : row.matrixGroupLabel, rows: [] };
+      group = { key: row.matrixGroup, label: localField(row, "matrixGroupLabel"), rows: [] };
       groups.push(group);
     }
     group.rows.push(row);
@@ -3020,7 +2684,7 @@ function renderGroupedMatrix(question) {
           <h3 id="grouped-matrix-${group.key}">${escapeHtml(group.label)}</h3>
           ${group.rows.map((row) => `
             <div class="grouped-matrix__row" data-matrix-row="${row.id}" role="radiogroup" aria-labelledby="grouped-matrix-label-${row.id}">
-              <span class="grouped-matrix__label" id="grouped-matrix-label-${row.id}">${escapeHtml(currentLang === "en" ? row.matrixColumnLabelEn : row.matrixColumnLabel)}</span>
+              <span class="grouped-matrix__label" id="grouped-matrix-label-${row.id}">${escapeHtml(localField(row, "matrixColumnLabel"))}</span>
               <div class="grouped-matrix__choices">
                 ${row.options.map((option) => {
                   const checked = getAnswerValue(answers, row.field) === option;
@@ -3037,7 +2701,7 @@ function renderGroupedMatrix(question) {
   document.querySelector("#saveGroupedMatrixBtn").addEventListener("click", () => {
     const selections = rows.map((row) => quickOptions.querySelector(`input[name="matrix-${row.id}"]:checked`)?.value);
     if (selections.some((value) => !value)) {
-      showInlineNotice(currentLang === "en" ? "Please answer every row before continuing." : "請完成每一列後再繼續。");
+      showInlineNotice(ui("matrixRequired"));
       return;
     }
     saveGroupedMatrixAnswers(question, selections, "matrix_choice");
@@ -3061,7 +2725,7 @@ function renderDietMatrix(question) {
   const groups = getCompositeRows(question);
   quickOptions.innerHTML = `
     <div class="diet-frequency-matrix" role="group" aria-label="${escapeHtml(getQuestionCopy(question).title)}">
-      <div class="diet-frequency-matrix__header" aria-hidden="true"><span>${currentLang === "en" ? "Item" : "飲食項目"}</span><span>${currentLang === "en" ? "Meets frequency" : "達到頻率"}</span><span>${currentLang === "en" ? "Below frequency" : "未達頻率"}</span></div>
+      <div class="diet-frequency-matrix__header" aria-hidden="true"><span>${ui("dietItem")}</span><span>${ui("dietMeetsHeader")}</span><span>${ui("dietBelowHeader")}</span></div>
       ${groups.map((group) => {
         const selected = getAnswerValue(answers, group.field);
         const selectedItems = Array.isArray(selected) ? selected : [];
@@ -3071,8 +2735,8 @@ function renderDietMatrix(question) {
             const isMet = selectedItems.includes(option);
             return `<div class="diet-frequency-row" role="radiogroup" aria-labelledby="diet-label-${group.id}-${optionIndex}">
               <span class="matrix-row-label" id="diet-label-${group.id}-${optionIndex}">${illustrationFor(option) ? `<img class="diet-row-picture" src="${illustrationFor(option)}" alt="" />` : ""}<span>${escapeHtml(tx(option))}</span></span>
-              <label class="matrix-choice"><input type="radio" name="diet-${group.id}-${optionIndex}" value="met"${isMet ? " checked" : ""}><span>${currentLang === "en" ? "Meets" : "達到"}</span></label>
-              <label class="matrix-choice"><input type="radio" name="diet-${group.id}-${optionIndex}" value="below"${!isMet ? " checked" : ""}><span>${currentLang === "en" ? "Below" : "未達"}</span></label>
+              <label class="matrix-choice"><input type="radio" name="diet-${group.id}-${optionIndex}" value="met"${isMet ? " checked" : ""}><span>${ui("dietMeets")}</span></label>
+              <label class="matrix-choice"><input type="radio" name="diet-${group.id}-${optionIndex}" value="below"${!isMet ? " checked" : ""}><span>${ui("dietBelow")}</span></label>
             </div>`;
           }).join("")}
         </section>`;
@@ -3083,7 +2747,7 @@ function renderDietMatrix(question) {
   document.querySelector("#saveDietMatrixBtn").addEventListener("click", () => {
     const incomplete = groups.some((group) => group.options.filter((option) => option !== group.noneOption).some((_, optionIndex) => !quickOptions.querySelector(`input[name="diet-${group.id}-${optionIndex}"]:checked`)));
     if (incomplete) {
-      showInlineNotice(currentLang === "en" ? "Please answer every row before continuing." : "請完成每一列後再繼續。");
+      showInlineNotice(ui("matrixRequired"));
       return;
     }
     groups.forEach((group) => {
@@ -3115,35 +2779,27 @@ function getNumberBounds(question) {
 function getNumberValidationMessage(question, rawValue) {
   const value = Number(rawValue);
   if (!Number.isFinite(value)) {
-    return currentLang === "en" ? "Please enter a valid number." : "請輸入有效的數字。";
+    return ui("numberInvalid");
   }
 
   const bounds = getNumberBounds(question);
   if (!bounds) return "";
 
   if (bounds.step === 1 && !Number.isInteger(value)) {
-    return currentLang === "en" ? "Please enter a whole number." : "請輸入整數。";
+    return ui("numberWhole");
   }
 
   if (value < bounds.min || value > bounds.max) {
     if (question.id === "birth_year") {
-      return currentLang === "en"
-        ? `Please enter a four-digit year between ${bounds.min} and ${bounds.max}.`
-        : `請輸入 ${bounds.min} 至 ${bounds.max} 之間的四位數西元出生年。`;
+      return ui("birthYearRange", { min: bounds.min, max: bounds.max });
     }
     if (question.id === "height_cm") {
-      return currentLang === "en"
-        ? "Please enter a height between 100 and 250 cm."
-        : "請確認身高，應輸入 100 至 250 公分之間的數值。";
+      return ui("heightRange");
     }
     if (question.id === "weight_kg") {
-      return currentLang === "en"
-        ? "Please enter a weight between 20 and 300 kg."
-        : "請確認體重，應輸入 20 至 300 公斤之間的數值。";
+      return ui("weightRange");
     }
-    return currentLang === "en"
-      ? `Please enter a value between ${bounds.min} and ${bounds.max}.`
-      : `請輸入 ${bounds.min} 至 ${bounds.max} 之間的數值。`;
+    return ui("numberRange", { min: bounds.min, max: bounds.max });
   }
 
   return "";
@@ -3200,23 +2856,21 @@ function renderConfirmation() {
       <span>${getModuleCopy(module)[0]}</span>
     </li>
   `).join("");
-  sectionTitle.textContent = currentLang === "en" ? i18n.en.ui.confirmSection : "資料確認";
-  sectionSummary.textContent = currentLang === "en" ? i18n.en.ui.confirmSummary : "目前資料尚未送出。請確認所有填答答案後，按下頁面下方按鈕才會完成送出。";
-  guideMessage.textContent = currentLang === "en" ? i18n.en.ui.confirmGuide : "這是最後確認步驟。請逐項檢查本次填寫的題目與答案，確認無誤後按下送出按鈕，資料才會送出。";
+  sectionTitle.textContent = ui("confirmSection");
+  sectionSummary.textContent = ui("confirmSummary");
+  guideMessage.textContent = ui("confirmGuide");
 
   questionArea.innerHTML = `
     <div class="confirm-panel">
       ${moduleFeedback ? `<p class="module-feedback">${moduleFeedback}</p>` : ""}
-      <h2 class="question-title">${currentLang === "en" ? i18n.en.ui.confirmTitle : "請確認您的填答內容"}</h2>
+      <h2 class="question-title">${ui("confirmTitle")}</h2>
       <div class="confirm-submit-notice" role="status">
-        <strong>${currentLang === "en" ? i18n.en.ui.confirmPendingTitle : "目前尚未送出"}</strong>
-        <p>${currentLang === "en" ? i18n.en.ui.confirmPendingBody : "請先逐項確認本頁所有答案。確認內容正確後，請按最下方「我已確認所有答案，送出資料」按鈕，系統才會正式送出您的資料。"}</p>
+        <strong>${ui("confirmPendingTitle")}</strong>
+        <p>${ui("confirmPendingBody")}</p>
       </div>
       <div class="analysis-use-note">
-        <strong>${currentLang === "en" ? "How your information will be used" : "送出後如何整理資料"}</strong>
-        <p>${currentLang === "en"
-          ? "After submission, the information listed on this page will be converted into structured health risk factors and used to create a personalized summary with the ten-cancer models. The service does not use this information to determine whether you have cancer."
-          : "送出後，系統會將本頁資料轉換為結構化健康風險因子，並使用十大癌症模型產生個人化摘要。本服務不會依據這些資料判斷您是否罹患癌症。"}</p>
+        <strong>${ui("analysisUseTitle")}</strong>
+        <p>${ui("analysisUseBody")}</p>
       </div>
       <div class="answer-review-list">
         ${Object.values(answers).filter((entry) => !isDroppedInapplicableEntry(entry)).map((entry) => `
@@ -3229,7 +2883,7 @@ function renderConfirmation() {
         `).join("")}
       </div>
       <div class="result-actions">
-        <button class="secondary-action" id="runModelBtn" type="button">${currentLang === "en" ? i18n.en.ui.submitFinal : "我已確認所有答案，送出資料"}</button>
+        <button class="secondary-action" id="runModelBtn" type="button">${ui("submitFinal")}</button>
       </div>
     </div>
   `;
@@ -3261,9 +2915,7 @@ function calculateAge() {
 function validateContactEmail() {
   const email = String(getAnswerValue(answers, "contact.email") || "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return currentLang === "en"
-      ? "Please go back and enter a valid email address. The report cannot be sent without one."
-      : "請返回修改 Email 並輸入有效的電子郵件地址，否則系統無法寄送報告。";
+    return ui("backToEmail");
   }
   return "";
 }
@@ -3276,24 +2928,16 @@ function validateCoreMeasurements() {
   const bmi = calculateBmi();
 
   if (!Number.isInteger(birthYear) || birthYear < currentYear - 120 || birthYear > currentYear) {
-    return currentLang === "en"
-      ? `Please go back and enter a valid four-digit birth year between ${currentYear - 120} and ${currentYear}.`
-      : `請返回修改出生年，並輸入 ${currentYear - 120} 至 ${currentYear} 之間的四位數西元年份。`;
+    return ui("backToBirthYear", { min: currentYear - 120, max: currentYear });
   }
   if (height == null || height < 100 || height > 250) {
-    return currentLang === "en"
-      ? "Please go back and enter a height between 100 and 250 cm."
-      : "請返回修改身高，並輸入 100 至 250 公分之間的數值。";
+    return ui("backToHeight");
   }
   if (weight == null || weight < 20 || weight > 300) {
-    return currentLang === "en"
-      ? "Please go back and enter a weight between 20 and 300 kg."
-      : "請返回修改體重，並輸入 20 至 300 公斤之間的數值。";
+    return ui("backToWeight");
   }
   if (bmi === "" || bmi < 10 || bmi > 100) {
-    return currentLang === "en"
-      ? "The calculated BMI is outside the supported range. Please go back and verify your height and weight."
-      : "依身高與體重計算的 BMI 超出可接受範圍，請返回確認身高與體重是否正確。";
+    return ui("backToBmi");
   }
   return "";
 }
@@ -3840,7 +3484,7 @@ function buildExcelRow(optimizedFeatureRow, submittedAt, symptomFeatureRow, symp
     ...researchExcelFields,
     submitted_at: submittedAt,
     language: currentLang,
-    report_language: currentLang === "en" ? "en" : "zh-Hant",
+    report_language: languageInfo().reportLanguage,
     country: getAnswerValue(answers, "demographics.country") || "",
     psych_rumination: getAnswerValue(answers, "mental_health.psych_rumination") || "",
     ...buildGiFollowUpResearchColumns(),
@@ -3943,7 +3587,7 @@ function buildContactRow(optimizedFeatureRow, submittedAt) {
     email: getAnswerValue(answers, "contact.email") || "",
     submitted_at: submittedAt,
     language: currentLang,
-    report_language: currentLang === "en" ? "en" : "zh-Hant",
+    report_language: languageInfo().reportLanguage,
     // Only at a research-intake entrance, and only there does the server
     // accept them (lib/report-recipients.js, researchIdentifierProblems).
     ...(researchIntakeEntrance ? {
@@ -3979,7 +3623,7 @@ function storeSubmissionForIntegration() {
     full_name: getParticipantFullName(),
     email: getAnswerValue(answers, "contact.email") || "",
     language: currentLang,
-    report_language: currentLang === "en" ? "en" : "zh-Hant",
+    report_language: languageInfo().reportLanguage,
     consent_record: consentRecord,
     answer_code_rows: answerCodeRows,
     rows,
@@ -4096,14 +3740,10 @@ function validateSubmissionBeforeSend(submission) {
 function buildSubmitErrorMessage(responsePayload, status, lang) {
   if (responsePayload && responsePayload.code === "session_expired") {
     const hours = Number(responsePayload.session_ttl_hours) || 2;
-    return lang === "en"
-      ? `You have exceeded the ${hours}-hour limit for completing this questionnaire, so these answers were not sent. Please reload the page and answer again.`
-      : `已超過 ${hours} 小時的填答時間限制，這次的作答並未送出。請重新整理頁面後再次填答。`;
+    return EGI18n.text(lang, "submitExpired", { hours });
   }
 
-  return lang === "en"
-    ? `Submission failed (reference ${status}). Please try again or contact support.`
-    : `資料送出失敗（參考代碼 ${status}），請再試一次或聯繫服務人員。`;
+  return EGI18n.text(lang, "submitFailed", { status });
 }
 
 async function submitSubmission(submission) {
@@ -4160,7 +3800,7 @@ async function renderResult() {
   const runButton = document.querySelector("#runModelBtn");
   if (runButton) {
     runButton.disabled = true;
-    runButton.textContent = currentLang === "en" ? "Submitting..." : "送出中...";
+    runButton.textContent = ui("submitting");
   }
 
   let submitResult;
@@ -4173,35 +3813,23 @@ async function renderResult() {
     };
     if (runButton) {
       runButton.disabled = false;
-      runButton.textContent = currentLang === "en" ? i18n.en.ui.submitReview : "確認並送出";
+      runButton.textContent = ui("submitReview");
     }
-    showSubmitError(error.userMessage || (currentLang === "en"
-      ? "Submission data validation failed. Please refresh the page and try again."
-      : "送出資料格式驗證失敗，請重新整理頁面後再試一次。"));
+    showSubmitError(error.userMessage || ui("submitInvalid"));
     return;
   }
 
   const storedLocallyOnly = submitResult.report_status === "pending_model_migration";
   const referenceId = submitResult.record_id || submission.optimized_feature_row?.record_id || "";
   const resultGuide = storedLocallyOnly
-    ? (currentLang === "en"
-      ? "Your information has been securely stored on the on-premises server."
-      : "您的資料已安全保存於地端伺服器。")
-    : (currentLang === "en"
-      ? "Your submission was received. Please watch the email address you provided."
-      : "您的填答已完成送出。請留意您填寫的 Email 信箱。");
+    ? ui("resultGuideStored")
+    : ui("resultGuideSent");
   const resultPrimaryNote = storedLocallyOnly
-    ? (currentLang === "en"
-      ? `Your submission has been stored locally. Reference: ${referenceId}.`
-      : `本次填答已保存於地端，參考編號：${referenceId}。`)
-    : (currentLang === "en"
-      ? `Your submission was received. The report will be sent to ${submission.email} after processing.`
-      : `本次健康探索已收件，報告處理完成後將寄送至 ${submission.email}。`);
+    ? ui("resultStored", { reference: referenceId })
+    : ui("resultSent", { email: submission.email });
   const resultSecondaryNote = storedLocallyOnly
-    ? (currentLang === "en"
-      ? "The local AI model and email service have not finished migration, so this submission will not generate an email report yet."
-      : "地端 AI 模型與寄信服務尚未完成移轉，因此本次暫不會寄出報告。")
-    : (currentLang === "en" ? i18n.en.ui.completedInbox : "請留意信箱收件匣與垃圾郵件匣。");
+    ? ui("resultStoredNote")
+    : ui("completedInbox");
 
   const moduleIndex = getShownModules().findIndex((item) => item.id === "result");
   moduleList.innerHTML = getShownModules().map((module, index) => `
@@ -4210,17 +3838,17 @@ async function renderResult() {
       <span>${getModuleCopy(module)[0]}</span>
     </li>
   `).join("");
-  sectionTitle.textContent = currentLang === "en" ? i18n.en.ui.completedSection : "完成送出";
-  sectionSummary.textContent = currentLang === "en" ? i18n.en.ui.completedSummary : "感謝您的填答。";
+  sectionTitle.textContent = ui("completedSection");
+  sectionSummary.textContent = ui("completedSummary");
   guideMessage.textContent = resultGuide;
 
   questionArea.innerHTML = `
     <div class="result-panel">
-      <p class="eyebrow">${currentLang === "en" ? i18n.en.ui.completedSection : "已完成"}</p>
-      <h2 class="question-title">${currentLang === "en" ? i18n.en.ui.completedTitle : "感謝您的填答"}</h2>
+      <p class="eyebrow">${ui("completedEyebrow")}</p>
+      <h2 class="question-title">${ui("completedTitle")}</h2>
       <p class="question-note">${resultPrimaryNote}</p>
       <p class="question-note">${resultSecondaryNote}</p>
-      <button class="text-link result-info-link" type="button" data-open-service-info>${currentLang === "en" ? i18n.en.ui.completedServiceInfo : "了解報告內容與服務限制"}</button>
+      <button class="text-link result-info-link" type="button" data-open-service-info>${ui("completedServiceInfo")}</button>
       <script type="application/json" id="submissionRowsJson">${safeJsonForHtml(submission.rows)}</script>
       <script type="application/json" id="structuredFeaturesJson">${safeJsonForHtml({
         schema_version: "10Cancer_AI_structure_data_v1_compatible",
@@ -4278,7 +3906,7 @@ parseTextBtn.addEventListener("click", () => {
   if (question?.type === "text") {
     const value = freeText.value.trim();
     if (!value) {
-      showInlineNotice(currentLang === "en" ? i18n.en.ui.required : "請輸入您的回答。若最近三個月沒有身體不適，請填寫「無」。");
+      showInlineNotice(ui("required"));
       return;
     }
     const parsed = parseSymptomText(value);
@@ -4296,7 +3924,7 @@ parseTextBtn.addEventListener("click", () => {
 
 voiceBtn.addEventListener("click", () => {
   const question = getCurrentQuestion();
-  if (question?.type === "text") showInlineNotice(currentLang === "en" ? i18n.en.ui.voiceUnavailable : "語音回答功能（建立中），請先使用文字回答。");
+  if (question?.type === "text") showInlineNotice(ui("voiceUnavailable"));
 });
 
 if (guideStage) {

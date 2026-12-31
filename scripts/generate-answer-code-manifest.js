@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const answerCodeApi = require("../answer-codes");
+const { options: englishOptions, questions: englishQuestions } = require("../locales/en");
 const { getOptionCode } = answerCodeApi;
 
 const root = path.resolve(__dirname, "..");
@@ -18,17 +19,13 @@ vm.runInContext(`${source.slice(0, cutoff)}
 globalThis.__manifestSource = {
   versions: SUBMISSION_VERSIONS,
   questions,
-  symptomOptionTranslations,
-  englishOptions: i18n.en.options || {},
-  englishQuestions: i18n.en.questions || {}
+  symptomOptionTranslations
 };`, sandbox);
 
 const {
   versions,
   questions,
-  symptomOptionTranslations,
-  englishOptions,
-  englishQuestions
+  symptomOptionTranslations
 } = sandbox.__manifestSource;
 
 const numberConstraints = {

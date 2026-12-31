@@ -30,6 +30,7 @@ const {
 const { createFixedWindowLimiter } = require("./lib/rate-limiter");
 const { signReportTicket } = require("./lib/report-ticket");
 const { buildGatedIndexHtml: renderGatedIndexHtml } = require("./lib/access-gate-view");
+const { applyLanguageSwitcher, parseEnabledLanguages } = require("./lib/language-config");
 const { createAppAssetVersioner } = require("./lib/asset-version");
 const { createChatClassifyHandler } = require("./lib/chat-classify");
 const {
@@ -262,6 +263,10 @@ const institutionBranding = parseInstitutionBranding(process.env.INSTITUTION_BRA
 });
 for (const problem of institutionBranding.problems) console.error("Branding config: " + problem);
 const appAssets = createAppAssetVersioner(PUBLIC_DIR);
+// Languages offered in the menu. A new language stays out until its text has
+// been reviewed and it is added here.
+const ENABLED_LANGUAGES = parseEnabledLanguages(process.env.ENABLED_LANGUAGES);
+
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -744,7 +749,7 @@ function serveStatic(req, res) {
       // first thing they see. no-store above is what makes this safe to vary
       // per session -- a cached copy would hand one partner's page to the next
       // visitor.
-      const html = appAssets.applyTo(fs.readFileSync(filePath, "utf8"));
+      const html = applyLanguageSwitcher(appAssets.applyTo(fs.readFileSync(filePath, "utf8")), ENABLED_LANGUAGES);
       const sessionPayload = getSessionPayload(req);
       const isIntakeEntrance = Boolean(recipientForSession(sessionPayload)?.staffDiagnosis);
       res.end(applyIntakeBadge(applyInstitutionBranding(html, brandForSession(sessionPayload)), isIntakeEntrance));
@@ -762,7 +767,7 @@ function buildGatedIndexHtml() {
   // entrance to brand yet. Stripping the marker keeps it out of the cached
   // HTML rather than leaving a comment in the one page strangers can see.
   cachedGatedIndexHtml = applyIntakeBadge(applyInstitutionBranding(
-    renderGatedIndexHtml(appAssets.applyTo(indexHtml)),
+    renderGatedIndexHtml(appAssets.applyTo(indexHtml), ENABLED_LANGUAGES),
     null
   ), false);
   return cachedGatedIndexHtml;

@@ -176,17 +176,19 @@ test("both flags together: the staff page and the identity document number coexi
 });
 
 test("the consent notice says an identity document number may be collected, in both languages", () => {
-  // Said unconditionally, in both language branches of renderConsentNotice().
-  // It cannot be conditional: that function runs on the first paint while
-  // loadForcedReportRecipient() is still in flight, so a conditional sentence
-  // would be wrong at first paint, and re-rendering to correct it would reset
-  // the scroll panel the respondent is being asked to read to the end.
-  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "app.js"), "utf8");
-  assert(/身分證明文件號碼/.test(source), "the Chinese consent notice does not mention it");
-  assert(/identity document number/i.test(source), "the English consent notice does not mention it");
-  // Neither mention may be gated on the flag, or it is absent when it matters.
-  for (const line of source.split("\n")) {
-    if (!/身分證明文件號碼|identity document number/i.test(line)) continue;
-    assert(!/collectNationalIdEntrance/.test(line), "the consent sentence is conditional on the entrance flag");
+  // Said unconditionally. It cannot be conditional: renderConsentNotice() runs
+  // on the first paint while loadForcedReportRecipient() is still in flight, so
+  // a conditional sentence would be wrong at first paint, and re-rendering to
+  // correct it would reset the scroll panel the respondent is being asked to
+  // read to the end.
+  for (const [navigatorLanguage, sentence] of [["zh-TW", /身分證明文件號碼/], ["en", /identity document number/i]]) {
+    for (const collectNationalIdEntrance of [false, true]) {
+      const app = loadApp({ navigatorLanguage, collectNationalIdEntrance });
+      assert.match(app.renderConsentNotice(), sentence, `${navigatorLanguage}, entrance flag ${collectNationalIdEntrance}`);
+    }
+  }
+  // The mailbox entrances show another version of the same paragraph.
+  for (const [code, sentence] of [["zh", /身分證明文件號碼/], ["en", /identity document number/i]]) {
+    assert.match(require("./i18n-core").text(code, "consentWhatBodyForced"), sentence);
   }
 });

@@ -222,7 +222,7 @@ function loadMessageBuilder() {
   const end = source.indexOf("\n}\n", start);
   assert(end > start, "could not find the end of buildSubmitErrorMessage");
 
-  const sandbox = {};
+  const sandbox = { EGI18n: require("./i18n-core") };
   vm.createContext(sandbox);
   vm.runInContext(
     `${source.slice(start, end + 2)}\nglobalThis.__build = buildSubmitErrorMessage;`,
